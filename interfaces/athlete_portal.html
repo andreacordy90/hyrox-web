@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="9196c6429f81">
+  <meta name="build-sha" content="c6b6363f3861">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1464,6 +1464,21 @@
       </button>
     </nav>
 
+    <!-- BANNER SESSIONE GARMIN SCADUTA (ISSUE #370) -->
+    <div id="garmin-expired-banner" role="alert" aria-live="polite" class="hidden rounded-2xl p-4 sm:p-5 border border-amber-500/50 bg-gradient-to-r from-amber-950/60 via-red-950/40 to-slate-900/90 shadow-lg shadow-amber-950/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <span class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 shrink-0 text-base" aria-hidden="true">⚠️</span>
+        <div class="space-y-0.5">
+          <p class="text-sm font-bold text-amber-200">⚠️ Sessione Garmin scaduta — Effettua nuovamente il login per riprendere la sincronizzazione automatica.</p>
+          <p id="garmin-expired-banner-detail" class="text-xs text-slate-300">La connessione con Garmin Connect non è più valida. Ricollega il tuo account con email e password per riprendere la sincronizzazione di sonno, HRV e allenamenti.</p>
+        </div>
+      </div>
+      <button type="button" id="garmin-expired-banner-btn" onclick="openGarminReconnectFromBanner()" aria-label="Ricollega Garmin ora" class="btn-tactical btn-tactical--primary min-h-[44px] px-4 py-2.5 text-xs font-bold shrink-0 bg-amber-500/25 hover:bg-amber-500/35 text-amber-100 border border-amber-400/60">
+        <i class="fa-solid fa-plug-circle-exclamation" aria-hidden="true"></i>
+        <span>Ricollega Garmin ora</span>
+      </button>
+    </div>
+
     <!-- TAB 1: DASHBOARD DEL GIORNO -->
     <section id="athlete-dashboard-section" role="tabpanel" aria-labelledby="tab-btn-dashboard" class="portal-tab-panel space-y-6">
 
@@ -2424,10 +2439,10 @@
                 <span>Sincronizzazione Garmin Connect</span>
               </span>
             </div>
-            <h4 class="text-lg font-bold text-white flex items-center gap-2">
+            <h4 id="garmin-connect-title" class="text-lg font-bold text-white flex items-center gap-2">
               <span>⌚ Collega il tuo Account Garmin</span>
             </h4>
-            <p class="text-xs text-slate-300 leading-relaxed max-w-2xl">
+            <p id="garmin-connect-desc" class="text-xs text-slate-300 leading-relaxed max-w-2xl">
               Inserisci l'email e la password del tuo account Garmin Connect per sincronizzare automaticamente
               gli allenamenti registrati, il recupero, l'HRV notturna e il sonno con il Coach.
             </p>
@@ -2435,6 +2450,11 @@
           <button type="button" id="garmin-connect-close-btn" onclick="toggleGarminConnectCard(false)" class="hidden text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded bg-slate-800">
             Chiudi ✕
           </button>
+        </div>
+
+        <div id="garmin-expired-card-notice" class="hidden p-3.5 rounded-xl bg-amber-500/15 border border-amber-400/50 flex items-start gap-2.5 text-xs text-amber-100 leading-relaxed" role="alert">
+          <i class="fa-solid fa-triangle-exclamation text-amber-300 mt-0.5 shrink-0" aria-hidden="true"></i>
+          <span><strong>Sessione Garmin scaduta:</strong> il token di accesso non è più valido. Rieffettua il login inserendo email e password Garmin Connect qui sotto (non basta cliccare "Sincronizza Ora").</span>
         </div>
 
         <!-- FORM CREDENZIALI -->
@@ -4197,7 +4217,11 @@
             window.UIFeedback.applyPalette(res.data.hud_palette, true);
           }
           syncNotificationStateFromData(res.data);
+          if (!athleteGarminData && res.data.garmin && typeof res.data.garmin === "object") {
+            athleteGarminData = res.data.garmin;
+          }
           renderAthleteDashboard(res.data);
+          renderAthleteGarminStatus();
           await secondaryPromise;
           renderAthleteDashboard(res.data);
           renderSecondaryPortalViews();
@@ -4390,6 +4414,18 @@
         }
       }
       const dashGarminStatus = document.getElementById("athlete-garmin-status");
+      const dashGarminObj = (data && data.garmin) || athleteGarminData || null;
+      const dashGarminExpired = updateGarminExpiredBannerUI(dashGarminObj);
+      const healthGarminSync = document.getElementById("health-garmin-sync");
+      if (healthGarminSync) {
+        if (dashGarminExpired) {
+          healthGarminSync.className = "font-mono text-xs text-amber-300";
+          healthGarminSync.textContent = "SESSIONE SCADUTA";
+        } else {
+          healthGarminSync.className = "font-mono text-xs text-emerald-400";
+          healthGarminSync.textContent = "SYNC ATTIVO";
+        }
+      }
       if (dashGarminStatus) {
         const garminExplicit = (data.garmin && typeof data.garmin.connected === "boolean") ? data.garmin.connected : null;
         const lastSyncVal = data.last_sync || (data.garmin && data.garmin.last_sync) || "";
@@ -4398,7 +4434,9 @@
           gMetrics &&
           (gMetrics.hrv !== null || gMetrics.body_battery !== null || gMetrics.sleep_score !== null || gMetrics.readiness_score !== null)
         );
-        if (garminExplicit === false) {
+        if (dashGarminExpired) {
+          dashGarminStatus.textContent = "Garmin: Sessione scaduta — Rifai il login";
+        } else if (garminExplicit === false) {
           dashGarminStatus.textContent = "Garmin: Non collegato";
         } else if (lastSyncVal) {
           dashGarminStatus.textContent = `Garmin: Connesso (${formatGarminTimestamp(lastSyncVal)})`;
@@ -7022,7 +7060,61 @@
       });
     }
 
+    function isGarminAuthExpired(garminObj) {
+      const garmin = garminObj || null;
+      return Boolean(garmin && (garmin.auth_expired || garmin.sync_status === "auth_expired"));
+    }
+
+    function updateGarminExpiredBannerUI(garminObj) {
+      const garmin = garminObj || null;
+      const isAuthExpired = isGarminAuthExpired(garmin);
+      const banner = document.getElementById("garmin-expired-banner");
+      if (banner) {
+        banner.classList.toggle("hidden", !isAuthExpired);
+      }
+      const bannerDetail = document.getElementById("garmin-expired-banner-detail");
+      if (bannerDetail && isAuthExpired) {
+        const customErr = garmin && garmin.sync_error ? String(garmin.sync_error).trim() : "";
+        bannerDetail.textContent = customErr
+          ? `Dettaglio: ${customErr} — Effettua nuovamente il login con email e password per riprendere la sincronizzazione automatica.`
+          : "La connessione con Garmin Connect non è più valida. Effettua nuovamente il login con email e password per riprendere la sincronizzazione automatica.";
+      }
+      return isAuthExpired;
+    }
+
+    function focusGarminConnectForm() {
+      const emailInput = document.getElementById("garmin-input-email");
+      const pwdInput = document.getElementById("garmin-input-password");
+      const garmin = athleteGarminData || (athleteLatestData && athleteLatestData.garmin) || {};
+      if (emailInput && !String(emailInput.value || "").trim()) {
+        emailInput.value = garmin.email || (athleteLatestData && athleteLatestData.email) || "";
+      }
+      const hasEmail = Boolean(emailInput && String(emailInput.value || "").trim());
+      const focusTarget = hasEmail ? pwdInput : emailInput;
+      if (focusTarget && typeof focusTarget.focus === "function") {
+        focusTarget.focus();
+      }
+    }
+
+    function openGarminReconnectFromBanner() {
+      if (typeof switchPortalTab === "function") {
+        switchPortalTab("garmin");
+      }
+      const card = document.getElementById("garmin-connect-card");
+      if (card) {
+        card.classList.remove("hidden");
+        if (typeof card.scrollIntoView === "function") {
+          card.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+      focusGarminConnectForm();
+    }
+
     function renderAthleteGarminStatus() {
+      const garminOverride = arguments.length > 0 ? arguments[0] : undefined;
+      if (garminOverride && typeof garminOverride === "object") {
+        athleteGarminData = garminOverride;
+      }
       const garmin = athleteGarminData || {};
       const metrics = (garmin && typeof garmin.metrics === "object" && garmin.metrics) ? garmin.metrics : {};
       const workouts = Array.isArray(garmin.workouts) ? garmin.workouts : [];
@@ -7034,18 +7126,31 @@
       const lastSyncEl = document.getElementById("garmin-last-sync");
       const drawerGarminBadge = document.getElementById("drawer-badge-garmin");
       const dashGarminStatus = document.getElementById("athlete-garmin-status");
+      const syncBtn = document.getElementById("garmin-sync-btn");
 
-      const connected = Boolean(garmin.connected);
-      const syncRequested = Boolean(garmin.sync_requested) || garminSyncInFlight;
+      const isAuthExpired = Boolean(garmin && (garmin.auth_expired || garmin.sync_status === "auth_expired"));
+      const connected = Boolean(garmin.connected) && !isAuthExpired;
+      const syncRequested = !isAuthExpired && (Boolean(garmin.sync_requested) || garminSyncInFlight);
+
+      updateGarminExpiredBannerUI(garmin);
 
       if (connBadge) {
-        if (connected) {
+        if (isAuthExpired) {
+          connBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-500/15 text-amber-300 border border-red-500/50 text-xs font-bold";
+          connBadge.innerHTML = '<span>⚠️ Sessione Garmin scaduta — Rifai il login</span>';
+        } else if (connected) {
           connBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-bold";
           connBadge.innerHTML = '<span aria-hidden="true">🟢</span><span>Connesso / Sessione Attiva</span>';
         } else {
           connBadge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/40 text-xs font-bold";
           connBadge.innerHTML = '<span aria-hidden="true">🟡</span><span>In attesa di prima sincronizzazione</span>';
         }
+      }
+
+      if (syncBtn) {
+        syncBtn.disabled = isAuthExpired;
+        syncBtn.classList.toggle("hidden", isAuthExpired);
+        syncBtn.setAttribute("aria-disabled", isAuthExpired ? "true" : "false");
       }
 
       if (pendingBadge) {
@@ -7058,12 +7163,16 @@
         lastSyncEl.textContent = formatGarminTimestamp(garmin.last_sync);
       }
       if (drawerGarminBadge) {
-        drawerGarminBadge.textContent = syncRequested ? "CODA" : (connected ? "ON" : "OFF");
+        drawerGarminBadge.textContent = isAuthExpired ? "SCADUTO" : (syncRequested ? "CODA" : (connected ? "ON" : "OFF"));
       }
       if (dashGarminStatus) {
-        dashGarminStatus.textContent = connected
-          ? `Garmin: Connesso${garmin.last_sync ? ` (${formatGarminTimestamp(garmin.last_sync)})` : ""}`
-          : "Garmin: In attesa sync";
+        if (isAuthExpired) {
+          dashGarminStatus.textContent = "Garmin: Sessione scaduta — Rifai il login";
+        } else if (connected) {
+          dashGarminStatus.textContent = `Garmin: Connesso${garmin.last_sync ? ` (${formatGarminTimestamp(garmin.last_sync)})` : ""}`;
+        } else {
+          dashGarminStatus.textContent = "Garmin: In attesa sync";
+        }
       }
 
       // Gestione visualizzazione card collegamento Garmin (email e credenziali)
@@ -7075,39 +7184,47 @@
       const mfaContainer = document.getElementById("garmin-mfa-container");
       const credsForm = document.getElementById("garmin-credentials-form");
       const feedbackEl = document.getElementById("garmin-connect-feedback");
+      const expiredCardNotice = document.getElementById("garmin-expired-card-notice");
+      const connectTitle = document.getElementById("garmin-connect-title");
+      const connectDesc = document.getElementById("garmin-connect-desc");
+      if (connectDesc && !connectDesc.dataset.defaultText) {
+        connectDesc.dataset.defaultText = connectDesc.textContent || "";
+      }
 
-      const hasGarminAccount = connected || Boolean(garmin.email && garmin.email !== "Non associata") || Boolean(garmin.credentials_linked) || Boolean(garmin.last_sync);
+      const hasGarminAccount = connected || isAuthExpired || Boolean(garmin.email && garmin.email !== "Non associata") || Boolean(garmin.credentials_linked) || Boolean(garmin.last_sync);
 
-      if (connected) {
-        // Se è già stato fatto, quei campi non ci sono!
-        if (connectCard && !garminConnectCardManuallyOpened) {
-          connectCard.classList.add("hidden");
+      if (isAuthExpired) {
+        if (connectCard) connectCard.classList.remove("hidden");
+        if (reconnectBtn) reconnectBtn.classList.add("hidden");
+        if (disconnectBtn) disconnectBtn.classList.toggle("hidden", !hasGarminAccount);
+        if (closeBtn) closeBtn.classList.add("hidden");
+        if (expiredCardNotice) expiredCardNotice.classList.remove("hidden");
+        if (connectTitle) connectTitle.innerHTML = '<span>⚠️ Ricollega il tuo Account Garmin</span>';
+        if (connectDesc) {
+          connectDesc.textContent = 'La sessione Garmin salvata è scaduta o è stata revocata. Inserisci nuovamente email e password del tuo account Garmin Connect per ripristinare il sync automatico (non basta cliccare "Sincronizza Ora").';
         }
-        if (reconnectBtn) {
-          reconnectBtn.classList.remove("hidden");
-        }
-        if (disconnectBtn) {
-          disconnectBtn.classList.remove("hidden");
-        }
-        if (closeBtn) {
-          closeBtn.classList.remove("hidden");
+        if (emailInput && !String(emailInput.value || "").trim()) {
+          emailInput.value = garmin.email || (athleteLatestData && athleteLatestData.email) || "";
         }
       } else {
-        // Se manca la sincronizzazione con email ecc, lo si fa lì!
-        if (connectCard) {
-          connectCard.classList.remove("hidden");
+        if (expiredCardNotice) expiredCardNotice.classList.add("hidden");
+        if (connectTitle) connectTitle.innerHTML = '<span>⌚ Collega il tuo Account Garmin</span>';
+        if (connectDesc && connectDesc.dataset.defaultText) {
+          connectDesc.textContent = connectDesc.dataset.defaultText;
         }
-        if (reconnectBtn) {
-          reconnectBtn.classList.toggle("hidden", !hasGarminAccount);
-        }
-        if (disconnectBtn) {
-          disconnectBtn.classList.toggle("hidden", !hasGarminAccount);
-        }
-        if (closeBtn) {
-          closeBtn.classList.add("hidden");
-        }
-        if (emailInput && !emailInput.value) {
-          emailInput.value = garmin.email || (athleteLatestData && athleteLatestData.email) || "";
+        if (connected) {
+          if (connectCard && !garminConnectCardManuallyOpened) connectCard.classList.add("hidden");
+          if (reconnectBtn) reconnectBtn.classList.remove("hidden");
+          if (disconnectBtn) disconnectBtn.classList.remove("hidden");
+          if (closeBtn) closeBtn.classList.remove("hidden");
+        } else {
+          if (connectCard) connectCard.classList.remove("hidden");
+          if (reconnectBtn) reconnectBtn.classList.toggle("hidden", !hasGarminAccount);
+          if (disconnectBtn) disconnectBtn.classList.toggle("hidden", !hasGarminAccount);
+          if (closeBtn) closeBtn.classList.add("hidden");
+          if (emailInput && !emailInput.value) {
+            emailInput.value = garmin.email || (athleteLatestData && athleteLatestData.email) || "";
+          }
         }
       }
 
@@ -7490,6 +7607,9 @@
         const res = await response.json();
         if (res.status === "ok" && res.garmin) {
           athleteGarminData = res.garmin;
+          if (athleteLatestData && typeof athleteLatestData === "object") {
+            athleteLatestData.garmin = { ...(athleteLatestData.garmin || {}), ...res.garmin };
+          }
           renderAthleteGarminStatus();
         } else if (res.status === "unauthorized") {
           logoutAthlete();
@@ -7530,6 +7650,16 @@
         }
         await fetchAthleteGarminStatus(true);
         const g = athleteGarminData || {};
+        if (g.auth_expired || g.sync_status === "auth_expired") {
+          stopGarminSyncPolling();
+          renderAthleteGarminStatus(g);
+          if (athleteLatestData && typeof athleteLatestData === "object") {
+            athleteLatestData.garmin = { ...(athleteLatestData.garmin || {}), ...g };
+            renderAthleteDashboard(athleteLatestData);
+          }
+          showToast("⚠️ <strong>Sessione Garmin scaduta</strong><br><span class=\"text-xs text-slate-200\">Inserisci nuovamente email e password Garmin Connect per riprendere la sincronizzazione automatica.</span>", "warning");
+          return;
+        }
         if (!g.sync_requested) {
           stopGarminSyncPolling();
           if (g.sync_status === "missing_credentials" || g.sync_status === "error") {
@@ -7550,6 +7680,12 @@
       const token = getAthleteToken();
       if (!token) {
         lockPortalUI();
+        return;
+      }
+      if (isGarminAuthExpired(athleteGarminData)) {
+        renderAthleteGarminStatus();
+        focusGarminConnectForm();
+        showToast("⚠️ <strong>Sessione Garmin scaduta</strong><br><span class=\"text-xs text-slate-200\">Rieffettua il login con email e password Garmin Connect prima di sincronizzare.</span>", "warning");
         return;
       }
 
@@ -7761,13 +7897,25 @@
         }
         await fetchAthleteGarminStatus(true);
         const g = athleteGarminData || {};
-        if (g.connected && g.credentials_linked) {
+        if (g.connected && g.credentials_linked && !isGarminAuthExpired(g)) {
           stopGarminConnectPolling();
           stopGarminMfaCountdown();
           setGarminConnectLoading(false);
           garminConnectCardManuallyOpened = false;
           const card = document.getElementById("garmin-connect-card");
           if (card) card.classList.add("hidden");
+          if (athleteLatestData && typeof athleteLatestData === "object") {
+            athleteLatestData.garmin = {
+              ...(athleteLatestData.garmin || {}),
+              ...g,
+              connected: true,
+              auth_expired: false
+            };
+            renderAthleteDashboard(athleteLatestData);
+          } else {
+            updateGarminExpiredBannerUI(g);
+          }
+          renderAthleteGarminStatus();
           showToast("✅ <strong>Garmin Connect collegato con successo!</strong><br><span class=\"text-xs text-slate-200\">Attività e telemetria sincronizzate.</span>", "success");
         } else if (g.connect_request && (g.connect_request.status === "needs_mfa" || g.connect_request.status === "mfa_required")) {
           stopGarminConnectPolling();
