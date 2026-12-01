@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="118aa196f3b8">
+  <meta name="build-sha" content="28839e501ac5">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1523,8 +1523,8 @@
           </div>
           <div class="text-xs">
             <div class="font-bold text-[#f3d87a]">Promemoria Pre-Workout</div>
-            <div id="athlete-preworkout-tip" class="text-slate-300 mt-0.5">• Spuntino rapido: Gallette di Riso + Miele + 1 Banana</div>
-            <div class="text-slate-300">• 3-5g di Creatina con 400 ml d'acqua per garantire idratazione e forza esplosiva.</div>
+            <div id="athlete-preworkout-tip" class="text-slate-300 mt-0.5">• Se previsto dal tuo piano, prepara lo spuntino pre-allenamento</div>
+            <div class="text-slate-300">• 400 ml d'acqua (~55 min prima della seduta) per arrivare ben idratato.</div>
           </div>
         </div>
       </div>
@@ -2808,7 +2808,7 @@
 
         <div class="hud-summary-tile space-y-1.5">
           <div class="text-xs font-bold uppercase tracking-wider text-[var(--ds-accent)]">Protocollo Timing 55' Pre-Workout</div>
-          <p class="text-xs text-slate-300 leading-relaxed">Assumi 350–450 ml di acqua con elettroliti o creatina 55 minuti prima dell'allenamento per ottimizzare volume plasmatico e contrazione muscolare.</p>
+          <p class="text-xs text-slate-300 leading-relaxed">Assumi 350–450 ml di acqua circa 55 minuti prima dell'allenamento per ottimizzare volume plasmatico e idratazione muscolare.</p>
         </div>
       </div>
     </section>
@@ -4489,26 +4489,27 @@
             const div = document.createElement("div");
             const isToday = Boolean((itemDateIso && itemDateIso === weekBounds.todayIso) || (workoutStr && data.today_workout && workoutStr.includes(data.today_workout)));
             div.className = isToday
-              ? "p-3 bg-[rgba(var(--ds-accent-rgb),0.1)] rounded-xl border border-[rgba(var(--ds-accent-rgb),0.35)] flex items-center justify-between"
-              : "p-3 bg-[#10151c]/70 rounded-xl border border-brand-border flex items-center justify-between";
+              ? "p-3 bg-[rgba(var(--ds-accent-rgb),0.1)] rounded-xl border border-[rgba(var(--ds-accent-rgb),0.35)] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              : "p-3 bg-[#10151c]/70 rounded-xl border border-brand-border flex flex-col sm:flex-row sm:items-center justify-between gap-2";
 
             const parsed = splitWorkoutDateAndObjective(workoutStr);
             const sport = getSportMetaFromText(workoutStr);
-            const subtitle = item.feedback || (item.score ? `Voto Coach: ${item.score}/10` : '');
+            const readinessMeta = formatWeeklyReadinessBadge(item.readiness, "ATTIVO");
+            const subtitle = item.feedback || (item.score ? `Voto Coach: ${item.score}/10` : readinessMeta.detail);
 
             div.innerHTML = `
-              <div class="flex items-center gap-3 min-w-0">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
                 <span class="w-20 font-mono font-bold shrink-0 ${isToday ? 'text-brand-yellow' : 'text-slate-400'}">${escapeHtml(parsed.dateLabel)}</span>
                 <span class="w-8 h-8 rounded-lg bg-[#10151c] border border-brand-border flex items-center justify-center shrink-0 ${sport.colorCls}">
                   <i class="fa-solid ${sport.icon} text-xs" aria-hidden="true"></i>
                 </span>
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <span class="font-semibold text-white block truncate">${escapeHtml(parsed.objective)}</span>
                   ${subtitle ? `<span class="block text-xs text-slate-300 truncate">${escapeHtml(subtitle)}</span>` : ''}
                 </div>
               </div>
-              <span class="px-2 py-0.5 rounded-md ${isToday ? 'bg-[var(--ds-accent)] text-[var(--ds-accent-contrast)]' : 'bg-[#1e252f] text-slate-300 border border-brand-border'} font-bold text-xs shrink-0 ml-2">
-                ${isToday ? 'OGGI' : (item.readiness || 'ATTIVO')}
+              <span title="${escapeHtml(readinessMeta.detail || String(item.readiness || ''))}" class="px-2 py-0.5 rounded-md ${isToday ? 'bg-[var(--ds-accent)] text-[var(--ds-accent-contrast)]' : 'bg-[#1e252f] text-slate-300 border border-brand-border'} font-bold text-xs shrink-0 self-end sm:self-center max-w-full truncate">
+                ${isToday ? 'OGGI' : escapeHtml(readinessMeta.label)}
               </span>
             `;
             progContainer.appendChild(div);
@@ -6817,6 +6818,23 @@
       return { icon: "fa-person-running", label: "Corsa", colorCls: "text-[var(--ds-accent)]" };
     }
 
+    function formatWeeklyReadinessBadge(rawReadiness, fallbackLabel = "ATTIVO") {
+      const raw = String(rawReadiness || "").trim();
+      if (!raw) return { label: fallbackLabel, detail: "" };
+      const upper = raw.toUpperCase();
+      const parts = raw.split(/\s*[—–-]\s*/);
+      const detail = parts.length > 1 ? parts.slice(1).join(" — ").trim() : "";
+      if (upper.includes("VERDE")) return { label: "🟢 VERDE", detail };
+      if (upper.includes("GIALLO")) return { label: "🟡 GIALLO", detail };
+      if (upper.includes("ROSSO")) return { label: "🔴 ROSSO", detail };
+      if (upper.includes("FERIE")) return { label: "🏖️ FERIE", detail };
+      const short = parts[0].trim();
+      return {
+        label: short.length > 18 ? `${short.slice(0, 17)}…` : short,
+        detail: detail || (short.length > 18 ? raw : "")
+      };
+    }
+
     function splitWorkoutDateAndObjective(rawWorkout) {
       const text = String(rawWorkout || "").trim();
       if (!text) return { dateLabel: "Sessione", objective: "Allenamento programmato" };
@@ -8251,20 +8269,23 @@
             const parsed = splitWorkoutDateAndObjective(item.workout);
             const sport = getSportMetaFromText(item.workout);
             const isToday = Boolean(todayWorkout && item.workout && item.workout.includes(todayWorkout));
+            const readinessMeta = formatWeeklyReadinessBadge(item.readiness, "PIANO");
+            const badgeText = isToday ? "OGGI" : (item.score ? `Voto ${String(item.score)}` : readinessMeta.label);
+            const subFeedback = item.feedback || readinessMeta.detail;
             return `
               <div class="${isToday ? "p-3.5 bg-[rgba(var(--ds-accent-rgb),0.1)] rounded-xl border border-[rgba(var(--ds-accent-rgb),0.45)]" : "race-card-surface rounded-xl p-3.5"} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="flex items-center gap-3 min-w-0">
+                <div class="flex items-center gap-3 min-w-0 flex-1">
                   <span class="w-9 h-9 rounded-xl bg-[#10151c] border border-brand-border flex items-center justify-center shrink-0 ${sport.colorCls}">
                     <i class="fa-solid ${sport.icon}" aria-hidden="true"></i>
                   </span>
-                  <div class="min-w-0">
+                  <div class="min-w-0 flex-1">
                     <div class="text-xs font-mono font-bold ${isToday ? "text-[var(--ds-accent)]" : "text-slate-400"}">${escapeHtml(parsed.dateLabel)}</div>
                     <div class="text-sm font-bold text-white break-words">${escapeHtml(parsed.objective)}</div>
-                    ${item.feedback ? `<div class="text-xs text-slate-300 mt-0.5">${escapeHtml(item.feedback)}</div>` : ""}
+                    ${subFeedback ? `<div class="text-xs text-slate-300 mt-0.5 truncate">${escapeHtml(subFeedback)}</div>` : ""}
                   </div>
                 </div>
-                <span class="px-2.5 py-1 rounded-lg ${isToday ? "bg-[var(--ds-accent)] text-[var(--ds-accent-contrast)]" : "bg-[#1e252f] text-slate-200 border border-brand-border"} font-bold text-xs self-end sm:self-center shrink-0">
-                  ${isToday ? "OGGI" : (item.score ? `Voto ${escapeHtml(String(item.score))}` : (item.readiness || "PIANO"))}
+                <span title="${escapeHtml(readinessMeta.detail || String(item.readiness || ""))}" class="px-2.5 py-1 rounded-lg ${isToday ? "bg-[var(--ds-accent)] text-[var(--ds-accent-contrast)]" : "bg-[#1e252f] text-slate-200 border border-brand-border"} font-bold text-xs self-end sm:self-center shrink-0 max-w-full truncate">
+                  ${escapeHtml(badgeText)}
                 </span>
               </div>
             `;
