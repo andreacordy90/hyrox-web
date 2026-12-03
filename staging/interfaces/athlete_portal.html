@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="ef8614ff495f">
+  <meta name="build-sha" content="4cc26e67ef89">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1248,21 +1248,21 @@
           <button type="button" data-drawer-tab="dashboard" onclick="navigateFromDrawer('dashboard')" class="hud-drawer-item is-active">
             <span class="flex items-center gap-2.5 min-w-0">
               <span aria-hidden="true">⚡</span>
-              <span class="truncate">Oggi &amp; Workout</span>
+              <span class="truncate">Oggi</span>
             </span>
             <span class="hud-drawer-cmd-badge">/oggi</span>
           </button>
           <button type="button" data-drawer-tab="calendar" onclick="navigateFromDrawer('calendar')" class="hud-drawer-item">
             <span class="flex items-center gap-2.5 min-w-0">
               <span aria-hidden="true">📅</span>
-              <span class="truncate">Calendario Settimanale</span>
+              <span class="truncate">Settimana</span>
             </span>
             <span class="hud-drawer-cmd-badge">/settimana</span>
           </button>
           <button type="button" data-drawer-tab="races" onclick="navigateFromDrawer('races')" class="hud-drawer-item">
             <span class="flex items-center gap-2.5 min-w-0">
               <span aria-hidden="true">🏁</span>
-              <span class="truncate">Gare &amp; Obiettivi</span>
+              <span class="truncate">Gare</span>
             </span>
             <span class="flex items-center gap-1.5 shrink-0">
               <span id="drawer-badge-races" class="px-2 py-0.5 text-xs font-bold rounded-full bg-[#d4af37]/15 text-[#f3d87a] border border-[#d4af37]/35">0</span>
@@ -1276,7 +1276,7 @@
           <button type="button" data-drawer-tab="garmin" onclick="navigateFromDrawer('garmin')" class="hud-drawer-item">
             <span class="flex items-center gap-2.5 min-w-0">
               <span aria-hidden="true">⌚</span>
-              <span class="truncate">Garmin &amp; Wearable</span>
+              <span class="truncate">Garmin</span>
             </span>
             <span class="flex items-center gap-1.5 shrink-0">
               <span id="drawer-badge-garmin" class="px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">SYNC</span>
@@ -1286,14 +1286,14 @@
           <button type="button" data-drawer-tab="history" onclick="navigateFromDrawer('history')" class="hud-drawer-item">
             <span class="flex items-center gap-2.5 min-w-0">
               <span aria-hidden="true">📊</span>
-              <span class="truncate">Storico Attività</span>
+              <span class="truncate">Storico</span>
             </span>
             <span class="hud-drawer-cmd-badge">/storico</span>
           </button>
           <button type="button" data-drawer-tab="questionnaire" onclick="navigateFromDrawer('questionnaire')" class="hud-drawer-item">
             <span class="flex items-center gap-2.5 min-w-0">
               <span aria-hidden="true">📋</span>
-              <span class="truncate">Profilo Tecnico</span>
+              <span class="truncate">Profilo</span>
             </span>
             <span class="hud-drawer-cmd-badge">/questionario</span>
           </button>
@@ -1307,11 +1307,11 @@
         </div>
 
         <div class="space-y-1.5">
-          <div class="hud-drawer-group-title">03 // Stagione, Carichi &amp; Coach</div>
+          <div class="hud-drawer-group-title">03 // Stagione, Carichi &amp; Impostazioni</div>
           <button type="button" data-drawer-tab="vacations" onclick="navigateFromDrawer('vacations')" class="hud-drawer-item">
             <span class="flex items-center gap-2.5 min-w-0">
               <span aria-hidden="true">🏖️</span>
-              <span class="truncate">Ferie &amp; Pause</span>
+              <span class="truncate">Ferie</span>
             </span>
             <span class="flex items-center gap-1.5 shrink-0">
               <span id="drawer-badge-vacations" class="px-2 py-0.5 text-xs font-bold rounded-full bg-purple-500/15 text-purple-300 border border-purple-400/35">0</span>
@@ -1324,13 +1324,6 @@
               <span class="truncate">Statistiche &amp; Carichi</span>
             </span>
             <span class="hud-drawer-cmd-badge">/report</span>
-          </button>
-          <button type="button" data-drawer-tab="notes" onclick="navigateFromDrawer('notes')" class="hud-drawer-item">
-            <span class="flex items-center gap-2.5 min-w-0">
-              <span aria-hidden="true">💬</span>
-              <span class="truncate">Note al Coach</span>
-            </span>
-            <span class="hud-drawer-cmd-badge">/coach</span>
           </button>
           <button type="button" data-drawer-tab="notifications" onclick="navigateFromDrawer('notifications')" class="hud-drawer-item">
             <span class="flex items-center gap-2.5 min-w-0">
@@ -1762,20 +1755,20 @@
       </div>
 
       <!-- DIRECT NOTE TO COACH -->
-      <div class="glass-card rounded-2xl p-5 flex flex-col justify-between">
+      <div id="athlete-coach-note-card" class="glass-card rounded-2xl p-5 flex flex-col justify-between">
         <div>
           <h3 class="text-sm font-bold text-white flex items-center gap-2 mb-1">
-            <i class="fa-solid fa-message text-brand-yellow" aria-hidden="true"></i> Nota Diretta al Coach 
+            <i class="fa-solid fa-message text-brand-yellow" aria-hidden="true"></i> Feedback Allenamenti &amp; Nota al Coach
           </h3>
-          <p class="text-xs text-slate-300">Hai un fastidio muscolare, una domanda o un imprevisto? Scrivi qui sotto: la nota arriverà istantaneamente nella Coach Inbox privata di .</p>
+          <p class="text-xs text-slate-300">Com'è andata la seduta o come percepisci il carico di questa settimana? Scrivi qui il tuo feedback o una domanda per il Coach.</p>
         </div>
 
         <div class="mt-3 space-y-2">
-          <label for="athlete-note" class="sr-only">Scrivi un messaggio o segnala un fastidio al Coach </label>
-          <textarea id="athlete-note" rows="2" placeholder="es. Oggi sento tirare il polpaccio destro al 4° lap..." aria-label="Scrivi un messaggio o segnala un fastidio al Coach " class="auth-hud-input resize-none text-xs py-2.5 px-3"></textarea>
+          <label for="athlete-note" class="sr-only">Scrivi un feedback sugli allenamenti o sul carico per il Coach</label>
+          <textarea id="athlete-note" rows="2" placeholder="es. Seduta gestita bene, carico della settimana sostenibile / ritmi impegnativi nel finale..." aria-label="Scrivi un feedback sugli allenamenti o sul carico per il Coach" class="auth-hud-input resize-none text-xs py-2.5 px-3"></textarea>
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs text-slate-300">Notifica istantanea via Telegram</span>
-            <button id="athlete-send-note-btn" onclick="sendAthleteNote()" aria-label="Invia nota istantanea al Coach " class="btn-tactical btn-tactical--primary px-4 py-2 text-xs">
+            <button id="athlete-send-note-btn" onclick="sendAthleteNote()" aria-label="Invia feedback o nota al Coach" class="btn-tactical btn-tactical--primary px-4 py-2 text-xs">
               <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> <span>Invia al Coach</span>
             </button>
           </div>
@@ -3181,51 +3174,6 @@
       </div>
     </section>
 
-    <!-- VISTA DRAWER: NOTE AL COACH (/coach) -->
-    <section id="athlete-notes-section" role="region" aria-label="Note al Coach" class="portal-tab-panel space-y-5 hidden">
-      <div class="hud-wizard-shell rounded-2xl p-6 space-y-4">
-        <div class="border-b border-brand-border pb-4">
-          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[rgba(var(--ds-accent-rgb),0.15)] border border-[rgba(var(--ds-accent-rgb),0.4)] text-[var(--ds-accent)] text-xs font-mono font-bold uppercase tracking-wider mb-1.5">
-            <span>DIRECT UPLINK // /coach</span>
-          </div>
-          <h3 class="text-lg font-bold text-white flex items-center gap-2">
-            <span aria-hidden="true">💬</span>
-            <span>Nota Diretta al Coach </span>
-          </h3>
-          <p class="text-xs text-slate-300 mt-0.5">Canale prioritario verso la Coach Inbox privata su Telegram per fastidi, cambi programma o feedback.</p>
-        </div>
-
-        <div class="flex flex-wrap gap-2" role="group" aria-label="Modelli rapidi per nota al coach">
-          <button type="button" onclick="appendQuickCoachTopic('Fastidio muscolare: ')" class="hud-toggle-pill text-xs">
-            <span>🩹 Fastidio muscolare</span>
-          </button>
-          <button type="button" onclick="appendQuickCoachTopic('Cambio orario/giorno: ')" class="hud-toggle-pill text-xs">
-            <span>🗓️ Cambio orario</span>
-          </button>
-          <button type="button" onclick="appendQuickCoachTopic('Feedback carico settimana: ')" class="hud-toggle-pill text-xs">
-            <span>📊 Feedback carico</span>
-          </button>
-          <button type="button" onclick="appendQuickCoachTopic('Richiesta ferie/pausa: ')" class="hud-toggle-pill text-xs">
-            <span>🏖️ Ferie/pausa</span>
-          </button>
-        </div>
-
-        <div class="space-y-3">
-          <label for="athlete-notes-page-textarea" class="block text-xs font-bold uppercase tracking-wider text-slate-200">
-            Messaggio per Coach 
-          </label>
-          <textarea id="athlete-notes-page-textarea" rows="4" maxlength="1000" placeholder="Scrivi qui dettagli su sensazioni, dolori, stanchezza o disponibilità..." class="auth-hud-input py-3 px-3.5 resize-none text-xs"></textarea>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs text-slate-300">Consegna istantanea nella Coach Inbox Telegram</span>
-            <button type="button" id="athlete-notes-page-send-btn" onclick="sendAthleteNoteFromSection()" class="btn-tactical btn-tactical--primary px-5 py-2.5 text-xs">
-              <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
-              <span>Invia al Coach</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- VISTA DRAWER: NOTIFICHE & PROMEMORIA (/notifiche) -->
     <section id="athlete-notifications-section" role="region" aria-label="Notifiche e Promemoria" class="portal-tab-panel space-y-5 hidden">
       <div class="hud-wizard-shell rounded-2xl p-6 space-y-6">
@@ -3255,23 +3203,23 @@
             <button type="button" data-verbosity-option="zen" onclick="selectNotificationVerbosity('zen')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] h-auto py-3.5 px-4 text-left flex flex-col items-start gap-1 rounded-xl">
               <span class="text-sm font-bold flex items-center gap-2">
                 <span aria-hidden="true">🔕</span>
-                <span>Zen</span>
+                <span>Zen (Silenzioso)</span>
               </span>
-              <span class="text-xs text-slate-300 font-normal leading-snug">Silenzioso, solo essenziale su tua richiesta.</span>
+              <span class="text-xs text-slate-300 font-normal leading-snug">Spegne check-in mattutino, acqua e promemoria serale. Scrive solo su tua richiesta o dopo un allenamento Garmin.</span>
             </button>
             <button type="button" data-verbosity-option="smart" onclick="selectNotificationVerbosity('smart')" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] h-auto py-3.5 px-4 text-left flex flex-col items-start gap-1 rounded-xl">
               <span class="text-sm font-bold flex items-center gap-2">
                 <span aria-hidden="true">⚡</span>
-                <span>Smart</span>
+                <span>Smart (Consigliata)</span>
               </span>
-              <span class="text-xs font-normal leading-snug">Consigli contestuali e Smart Silence automatico.</span>
+              <span class="text-xs font-normal leading-snug">Check-in mattutino compatto (semaforo, meteo, seduta) + promemoria acqua e serale attivi.</span>
             </button>
             <button type="button" data-verbosity-option="pro" onclick="selectNotificationVerbosity('pro')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] h-auto py-3.5 px-4 text-left flex flex-col items-start gap-1 rounded-xl">
               <span class="text-sm font-bold flex items-center gap-2">
                 <span aria-hidden="true">📊</span>
-                <span>Pro</span>
+                <span>Pro (Dettagliato)</span>
               </span>
-              <span class="text-xs text-slate-300 font-normal leading-snug">Massimo dettaglio, telemetria completa e ACWR.</span>
+              <span class="text-xs text-slate-300 font-normal leading-snug">Come Smart, ma il check-in mattutino include subito HRV ms, sonno dettagliato, Body Battery e ACWR.</span>
             </button>
           </div>
         </div>
@@ -3280,13 +3228,17 @@
         <div class="pt-4 border-t border-brand-border space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h4 class="text-sm font-bold text-white">Promemoria Serale</h4>
-              <p class="text-xs text-slate-300 mt-0.5">Anteprima dell'allenamento del giorno dopo con attrezzatura e consigli logistici.</p>
+              <h4 class="text-sm font-bold text-white">Promemoria Serale — Allenamento di Domani</h4>
+              <p class="text-xs text-slate-300 mt-0.5">Anteprima serale della seduta di domani con attrezzatura da preparare, note del Coach e logistica.</p>
             </div>
             <button type="button" id="athlete-evening-reminder-toggle" onclick="toggleEveningReminderEnabled()" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] px-4 text-xs shrink-0">
               <span id="athlete-evening-reminder-toggle-label">Attivo</span>
             </button>
           </div>
+
+          <p id="athlete-notif-zen-evening-warning" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-2">
+            ℹ️ Con la modalità <strong>Zen</strong> selezionata sopra, anche il promemoria serale è temporaneamente sospeso. Passa a <strong>Smart</strong> o <strong>Pro</strong> per riceverlo.
+          </p>
 
           <div id="athlete-evening-reminder-times-wrap" class="space-y-2">
             <div class="text-xs font-bold uppercase tracking-wider text-slate-200">Orario di invio (18:00 - 23:00)</div>
@@ -3297,6 +3249,37 @@
               <button type="button" data-reminder-time="21:00" onclick="selectEveningReminderTime('21:00')" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] text-sm font-mono font-bold">21:00</button>
               <button type="button" data-reminder-time="22:00" onclick="selectEveningReminderTime('22:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-sm font-mono font-bold">22:00</button>
               <button type="button" data-reminder-time="23:00" onclick="selectEveningReminderTime('23:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-sm font-mono font-bold">23:00</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-bis. Riepilogo Chiaro delle Notifiche Attive -->
+        <div id="athlete-notif-live-summary" class="pt-4 border-t border-brand-border space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white">Cosa riceverai su Telegram con queste impostazioni</h4>
+              <p class="text-xs text-slate-400">Riepilogo in tempo reale di tutti i messaggi automatici del bot.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="rounded-xl bg-[#10151c] border border-brand-border p-3 space-y-1">
+              <div class="font-bold text-white">☀️ Check-in Mattutino</div>
+              <div id="notif-summary-checkin" class="text-slate-300">✅ Attivo (compatto, 4h prima dell'allenamento)</div>
+            </div>
+            <div class="rounded-xl bg-[#10151c] border border-brand-border p-3 space-y-1">
+              <div class="font-bold text-white">🌙 Promemoria Serale</div>
+              <div id="notif-summary-evening" class="text-slate-300">✅ Attivo ogni sera alle 21:00</div>
+            </div>
+            <div class="rounded-xl bg-[#10151c] border border-brand-border p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-white">💧 Promemoria Acqua &amp; Pre/Post</span>
+                <button type="button" onclick="openHydrationSettingsFromNotifications()" class="text-[11px] font-semibold text-[#2dd4bf] hover:underline">Modifica in Oggi →</button>
+              </div>
+              <div id="notif-summary-water" class="text-slate-300">✅ Standard (10:00, 13:45, 18:30 + Pre/Post)</div>
+            </div>
+            <div class="rounded-xl bg-[#10151c] border border-brand-border p-3 space-y-1">
+              <div class="font-bold text-white">🏁 Analisi Allenamento Garmin</div>
+              <div id="notif-summary-garmin" class="text-slate-300">✅ Sempre attivo quando completi una seduta</div>
             </div>
           </div>
         </div>
@@ -3343,8 +3326,9 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label for="race-form-discipline" class="race-field-label">Disciplina</label>
-            <select id="race-form-discipline" name="race_discipline" class="auth-hud-input py-2.5 px-3.5">
+            <select id="race-form-discipline" name="race_discipline" onchange="handleRaceDisciplineChange(true)" class="auth-hud-input py-2.5 px-3.5">
               <option value="Hyrox">Hyrox</option>
+              <option value="Spartan Race">Spartan Race</option>
               <option value="Trail / Montagna">Trail / Montagna</option>
               <option value="Corsa su Strada">Corsa su Strada</option>
               <option value="Altro">Altro</option>
@@ -3355,6 +3339,50 @@
             <label for="race-form-date" class="race-field-label">Data</label>
             <input type="date" id="race-form-date" name="race_date" class="auth-hud-input py-2.5 px-3.5">
           </div>
+        </div>
+
+        <!-- SOTTO-OPZIONI SPARTAN RACE (Ultra / Beast / Super / Sprint) -->
+        <div id="race-spartan-format-wrap" class="hidden space-y-2 rounded-xl bg-[#10151c] border border-orange-400/30 p-3.5">
+          <label for="race-form-spartan-format" class="race-field-label text-orange-300">Formato Spartan Race *</label>
+          <select id="race-form-spartan-format" name="race_spartan_format" class="sr-only" tabindex="-1">
+            <option value="Sprint">Sprint (5 km)</option>
+            <option value="Super">Super (10 km)</option>
+            <option value="Beast">Beast (21 km)</option>
+            <option value="Ultra">Ultra (50 km)</option>
+          </select>
+          <div id="race-spartan-format-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-label="Formato Spartan Race">
+            <button type="button" data-spartan-format="Sprint" onclick="selectSpartanRaceFormat('Sprint', true)" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-2 text-xs flex-col gap-0.5">
+              <span class="font-bold">Sprint</span><span class="text-[10px] opacity-80">5 km</span>
+            </button>
+            <button type="button" data-spartan-format="Super" onclick="selectSpartanRaceFormat('Super', true)" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-2 text-xs flex-col gap-0.5">
+              <span class="font-bold">Super</span><span class="text-[10px] opacity-80">10 km</span>
+            </button>
+            <button type="button" data-spartan-format="Beast" onclick="selectSpartanRaceFormat('Beast', true)" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] px-2.5 py-2 text-xs flex-col gap-0.5">
+              <span class="font-bold">Beast</span><span class="text-[10px] opacity-80">21 km</span>
+            </button>
+            <button type="button" data-spartan-format="Ultra" onclick="selectSpartanRaceFormat('Ultra', true)" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-2 text-xs flex-col gap-0.5">
+              <span class="font-bold">Ultra</span><span class="text-[10px] opacity-80">50 km</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">Imposta automaticamente la distanza standard (sempre modificabile qui sotto se diversa).</p>
+        </div>
+
+        <!-- SOTTO-OPZIONI HYROX (Categoria ufficiale) -->
+        <div id="race-hyrox-category-wrap" class="space-y-2 rounded-xl bg-[#10151c] border border-lime-400/30 p-3.5">
+          <label for="race-form-hyrox-category" class="race-field-label text-lime-300">Categoria HYROX *</label>
+          <select id="race-form-hyrox-category" name="race_hyrox_category" class="auth-hud-input py-2.5 px-3.5">
+            <option value="Open Men">Open Men (Slitta 152/103 kg · WB 6 kg)</option>
+            <option value="Open Women">Open Women (Slitta 102/78 kg · WB 4 kg)</option>
+            <option value="Pro Men">Pro Men (Slitta 202/153 kg · WB 9 kg)</option>
+            <option value="Pro Women">Pro Women (Slitta 152/103 kg · WB 6 kg)</option>
+            <option value="Doubles Men">Doubles Men</option>
+            <option value="Doubles Women">Doubles Women</option>
+            <option value="Doubles Mixed">Doubles Mixed</option>
+            <option value="Pro Doubles Men">Pro Doubles Men</option>
+            <option value="Pro Doubles Women">Pro Doubles Women</option>
+            <option value="Relay">Relay (Staffetta 4)</option>
+          </select>
+          <p class="text-[11px] text-slate-400">Serve per calibrare i pesi ufficiali (slitte, wall ball, farmer carry) anche senza scriverlo nel titolo.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -5108,6 +5136,9 @@
           `<button type="button" onclick="removeCustomWaterTime('${escapeHtml(t)}')" class="btn-tactical btn-tactical--primary min-h-[44px] px-2.5 py-1 text-xs font-mono" aria-label="Rimuovi orario ${escapeHtml(t)}">${escapeHtml(t)} ✕</button>`
         )).join("");
       }
+      if (typeof renderNotificationSettingsUI === "function") {
+        renderNotificationSettingsUI();
+      }
     }
 
     async function salvaImpostazioniAcqua(opts = {}) {
@@ -5851,6 +5882,14 @@
           icon: "fa-dumbbell"
         };
       }
+      if (lower.includes("spartan") || lower.includes("ocr")) {
+        return {
+          label: raw || "Spartan Race",
+          badgeClass: "race-badge race-badge-gold",
+          accentBorder: "border-l-4 border-l-orange-400",
+          icon: "fa-shield-halved"
+        };
+      }
       if (lower.includes("trail") || lower.includes("utmb") || lower.includes("ultra") || lower.includes("montagna") || lower.includes("sky")) {
         return {
           label: raw || "Trail / Montagna",
@@ -5910,12 +5949,101 @@
       };
     }
 
+    const SPARTAN_FORMAT_DISTANCES_KM = {
+      Sprint: 5,
+      Super: 10,
+      Beast: 21,
+      Ultra: 50
+    };
+    const RACE_HYROX_CATEGORIES = [
+      "Open Men",
+      "Open Women",
+      "Pro Men",
+      "Pro Women",
+      "Doubles Men",
+      "Doubles Women",
+      "Doubles Mixed",
+      "Pro Doubles Men",
+      "Pro Doubles Women",
+      "Relay"
+    ];
+
     function normalizeDisciplineSelectValue(raw) {
       const lower = String(raw || "").trim().toLowerCase();
       if (lower.includes("hyrox")) return "Hyrox";
+      if (lower.includes("spartan") || lower.includes("ocr")) return "Spartan Race";
       if (lower.includes("trail") || lower.includes("utmb") || lower.includes("ultra") || lower.includes("montagna")) return "Trail / Montagna";
       if (lower.includes("strada") || lower.includes("corsa") || lower.includes("maratona")) return "Corsa su Strada";
       return "Altro";
+    }
+
+    function extractSpartanFormatFromRace(disciplineRaw, nameRaw, distRaw) {
+      const combined = `${disciplineRaw || ""} ${nameRaw || ""}`.toLowerCase();
+      if (combined.includes("ultra")) return "Ultra";
+      if (combined.includes("beast")) return "Beast";
+      if (combined.includes("super")) return "Super";
+      if (combined.includes("sprint")) return "Sprint";
+      const d = parseFloat(String(distRaw || "").replace(",", "."));
+      if (!Number.isNaN(d)) {
+        if (d >= 40) return "Ultra";
+        if (d >= 18) return "Beast";
+        if (d >= 8) return "Super";
+        if (d > 0) return "Sprint";
+      }
+      return "Beast";
+    }
+
+    function extractHyroxCategoryFromRace(disciplineRaw, nameRaw) {
+      const combined = `${disciplineRaw || ""} ${nameRaw || ""}`.toLowerCase();
+      if (combined.includes("relay") || combined.includes("staffetta")) return "Relay";
+      if (combined.includes("pro") && (combined.includes("double") || combined.includes("doppio"))) {
+        return combined.includes("women") || combined.includes("femmin") ? "Pro Doubles Women" : "Pro Doubles Men";
+      }
+      if (combined.includes("double") || combined.includes("doppio")) {
+        if (combined.includes("mix") || combined.includes("misto")) return "Doubles Mixed";
+        if (combined.includes("women") || combined.includes("femmin")) return "Doubles Women";
+        return "Doubles Men";
+      }
+      if (combined.includes("pro")) {
+        return combined.includes("women") || combined.includes("femmin") ? "Pro Women" : "Pro Men";
+      }
+      if (combined.includes("women") || combined.includes("femmin")) return "Open Women";
+      return "Open Men";
+    }
+
+    function selectSpartanRaceFormat(formatKey, autoFillDistance = false) {
+      const valid = Object.prototype.hasOwnProperty.call(SPARTAN_FORMAT_DISTANCES_KM, formatKey) ? formatKey : "Beast";
+      const sel = document.getElementById("race-form-spartan-format");
+      if (sel) sel.value = valid;
+      document.querySelectorAll("#race-spartan-format-buttons [data-spartan-format]").forEach((btn) => {
+        const active = btn.getAttribute("data-spartan-format") === valid;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+        btn.classList.remove("btn-tactical--primary", "btn-tactical--secondary");
+        btn.classList.add(active ? "btn-tactical--primary" : "btn-tactical--secondary");
+      });
+      if (autoFillDistance) {
+        const distInput = document.getElementById("race-form-distance");
+        if (distInput) distInput.value = String(SPARTAN_FORMAT_DISTANCES_KM[valid]);
+      }
+    }
+
+    function handleRaceDisciplineChange(autoFillDistance = false) {
+      const disc = (document.getElementById("race-form-discipline")?.value || "Hyrox").trim();
+      const spartanWrap = document.getElementById("race-spartan-format-wrap");
+      const hyroxWrap = document.getElementById("race-hyrox-category-wrap");
+      const isSpartan = disc === "Spartan Race";
+      const isHyrox = disc === "Hyrox";
+      if (spartanWrap) spartanWrap.classList.toggle("hidden", !isSpartan);
+      if (hyroxWrap) hyroxWrap.classList.toggle("hidden", !isHyrox);
+      if (isSpartan) {
+        const curFmt = document.getElementById("race-form-spartan-format")?.value || "Beast";
+        selectSpartanRaceFormat(curFmt, autoFillDistance);
+      } else if (isHyrox && autoFillDistance) {
+        const distInput = document.getElementById("race-form-distance");
+        if (distInput && !String(distInput.value || "").trim()) {
+          distInput.value = "8";
+        }
+      }
     }
 
     function normalizePrioritySelectValue(raw) {
@@ -6155,10 +6283,18 @@
         if (submitBtn) submitBtn.innerHTML = "<span>Salva Modifiche</span>";
         if (rowIdxInput) rowIdxInput.value = String(existing.row_index);
         if (nameInput) nameInput.value = existing.name || "";
-        if (discSelect) discSelect.value = normalizeDisciplineSelectValue(existing.discipline);
+        const normDisc = normalizeDisciplineSelectValue(existing.discipline);
+        if (discSelect) discSelect.value = normDisc;
         if (dateInput) dateInput.value = toIsoDateInput(existing.date);
         if (distInput) distInput.value = existing.distance_km !== null && existing.distance_km !== undefined ? String(existing.distance_km) : "";
         if (elevInput) elevInput.value = existing.elevation_gain_m !== null && existing.elevation_gain_m !== undefined ? String(existing.elevation_gain_m) : "";
+        if (normDisc === "Spartan Race") {
+          selectSpartanRaceFormat(extractSpartanFormatFromRace(existing.discipline, existing.name, existing.distance_km), false);
+        } else if (normDisc === "Hyrox") {
+          const hyroxSel = document.getElementById("race-form-hyrox-category");
+          if (hyroxSel) hyroxSel.value = extractHyroxCategoryFromRace(existing.discipline, existing.name);
+        }
+        handleRaceDisciplineChange(false);
         selectRacePriority(existing.priority || "A - Target Principale");
         if (notesInput) notesInput.value = existing.notes || "";
       } else {
@@ -6167,9 +6303,13 @@
         if (rowIdxInput) rowIdxInput.value = "";
         if (nameInput) nameInput.value = "";
         if (discSelect) discSelect.value = "Hyrox";
+        const hyroxSel = document.getElementById("race-form-hyrox-category");
+        if (hyroxSel) hyroxSel.value = "Open Men";
+        selectSpartanRaceFormat("Beast", false);
         if (dateInput) dateInput.value = "";
         if (distInput) distInput.value = "";
         if (elevInput) elevInput.value = "";
+        handleRaceDisciplineChange(false);
         selectRacePriority("A - Target Principale");
         if (notesInput) notesInput.value = "";
       }
@@ -6204,9 +6344,20 @@
 
       const rowIdxRaw = (document.getElementById("race-form-row-index")?.value || "").trim();
       const name = (document.getElementById("race-form-name")?.value || "").trim();
-      const discipline = (document.getElementById("race-form-discipline")?.value || "Hyrox").trim();
+      const baseDiscipline = (document.getElementById("race-form-discipline")?.value || "Hyrox").trim();
+      const spartanFormat = (document.getElementById("race-form-spartan-format")?.value || "Beast").trim();
+      const hyroxCategory = (document.getElementById("race-form-hyrox-category")?.value || "Open Men").trim();
+      let discipline = baseDiscipline;
+      if (baseDiscipline === "Spartan Race") {
+        discipline = `Spartan Race — ${spartanFormat}`;
+      } else if (baseDiscipline === "Hyrox") {
+        discipline = `Hyrox — ${hyroxCategory}`;
+      }
       const date = (document.getElementById("race-form-date")?.value || "").trim();
       const distRaw = (document.getElementById("race-form-distance")?.value || "").trim();
+      const resolvedDist = distRaw === ""
+        ? (baseDiscipline === "Spartan Race" ? SPARTAN_FORMAT_DISTANCES_KM[spartanFormat] : null)
+        : Number(distRaw);
       const elevRaw = (document.getElementById("race-form-elevation")?.value || "").trim();
       const priority = (document.getElementById("race-form-priority")?.value || "A - Target Principale").trim();
       const notes = (document.getElementById("race-form-notes")?.value || "").trim();
@@ -6233,8 +6384,10 @@
         race: {
           name,
           discipline,
+          spartan_format: baseDiscipline === "Spartan Race" ? spartanFormat : "",
+          hyrox_category: baseDiscipline === "Hyrox" ? hyroxCategory : "",
           date,
-          distance_km: distRaw === "" ? null : Number(distRaw),
+          distance_km: resolvedDist,
           elevation_gain_m: elevRaw === "" ? null : Number(elevRaw),
           priority,
           notes
@@ -6911,7 +7064,6 @@
       weight: "athlete-weight-section",
       vacations: "athlete-vacations-section",
       stats: "athlete-stats-section",
-      notes: "athlete-notes-section",
       notifications: "athlete-notifications-section"
     };
     const QUICK_TAB_NAMES = ["dashboard", "week", "history", "questionnaire", "garmin", "vacations", "races"];
@@ -6959,9 +7111,10 @@
       report: "stats",
       carichi: "stats",
       "athlete-stats-section": "stats",
-      notes: "notes",
-      coach: "notes",
-      "athlete-notes-section": "notes",
+      notes: "dashboard",
+      coach: "dashboard",
+      nota: "dashboard",
+      "athlete-notes-section": "dashboard",
       notifiche: "notifications",
       promemoria: "notifications",
       notifications: "notifications",
@@ -7186,10 +7339,16 @@
       if (!resolved) return;
       switchPortalTab(resolved, { updateHash: false });
       const isWaterRoute = ["water", "acqua", "hydration", "athlete-water-section"].includes(raw);
+      const isNoteRoute = ["notes", "coach", "nota", "athlete-notes-section"].includes(raw);
       if (isWaterRoute) {
         const hydCard = document.getElementById("athlete-hydration-card");
         if (hydCard && typeof hydCard.scrollIntoView === "function") {
           setTimeout(() => hydCard.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+        }
+      } else if (isNoteRoute) {
+        const noteCard = document.getElementById("athlete-coach-note-card");
+        if (noteCard && typeof noteCard.scrollIntoView === "function") {
+          setTimeout(() => noteCard.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
         }
       } else if (scrollIntoView) {
         const panelId = PORTAL_TAB_PANELS[resolved];
@@ -7368,7 +7527,68 @@
       const statusBadge = document.getElementById("athlete-notif-status-badge");
       if (statusBadge) {
         const modeLabel = vMode === "zen" ? "Zen" : (vMode === "pro" ? "Pro" : "Smart");
-        statusBadge.textContent = enabled ? `${modeLabel} · ${timeStr}` : `${modeLabel} · Disattivo`;
+        statusBadge.textContent = (vMode === "zen" || !enabled) ? `${modeLabel} · Serale OFF` : `${modeLabel} · Serale ${timeStr}`;
+      }
+
+      const zenWarn = document.getElementById("athlete-notif-zen-evening-warning");
+      if (zenWarn) zenWarn.classList.toggle("hidden", vMode !== "zen");
+
+      const sumCheckin = document.getElementById("notif-summary-checkin");
+      if (sumCheckin) {
+        if (vMode === "zen") {
+          sumCheckin.textContent = "❌ Spento (lo apri solo tu con /check)";
+        } else if (vMode === "pro") {
+          sumCheckin.textContent = "✅ Attivo (dettagliato con HRV ms, sonno e ACWR · 4h prima dell'allenamento)";
+        } else {
+          sumCheckin.textContent = "✅ Attivo (compatto: semaforo, meteo e seduta · 4h prima dell'allenamento)";
+        }
+      }
+
+      const sumEvening = document.getElementById("notif-summary-evening");
+      if (sumEvening) {
+        if (vMode === "zen") {
+          sumEvening.textContent = "❌ Sospeso in modalità Zen";
+        } else if (!enabled) {
+          sumEvening.textContent = "❌ Disattivato";
+        } else {
+          sumEvening.textContent = `✅ Attivo ogni sera alle ${timeStr}`;
+        }
+      }
+
+      const sumWater = document.getElementById("notif-summary-water");
+      if (sumWater) {
+        const hSet = typeof athleteHydrationSettings === "object" && athleteHydrationSettings ? athleteHydrationSettings : {};
+        if (vMode === "zen") {
+          sumWater.textContent = "❌ Sospesi in modalità Zen";
+        } else if (hSet.tracking_enabled === false) {
+          sumWater.textContent = "❌ Monitoraggio acqua disattivato";
+        } else if (hSet.reminders_mode === "off") {
+          sumWater.textContent = "❌ Spenti (tracking attivo senza notifiche)";
+        } else if (hSet.reminders_mode === "workout_only") {
+          sumWater.textContent = "✅ Solo Pre (-55') e Post (+75') allenamento";
+        } else {
+          const tList = Array.isArray(hSet.reminder_times) && hSet.reminder_times.length ? hSet.reminder_times.join(", ") : "10:00, 13:45, 18:30";
+          sumWater.textContent = `✅ Attivi (${tList}${hSet.pre_post_workout ? " + Pre/Post" : ""})`;
+        }
+      }
+    }
+
+    function openHydrationSettingsFromNotifications() {
+      switchPortalTab("dashboard");
+      const targetEl = athleteHydrationSettings.tracking_enabled === false
+        ? document.getElementById("athlete-hydration-disabled-bar")
+        : document.getElementById("athlete-hydration-card");
+      if (athleteHydrationSettings.tracking_enabled !== false) {
+        const panel = document.getElementById("water-settings-panel");
+        const btn = document.getElementById("water-settings-toggle-btn");
+        if (panel && panel.classList.contains("hidden")) {
+          panel.classList.remove("hidden");
+          if (btn) btn.setAttribute("aria-expanded", "true");
+          renderWaterSettingsUI();
+        }
+      }
+      if (targetEl && typeof targetEl.scrollIntoView === "function") {
+        setTimeout(() => targetEl.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
       }
     }
 
@@ -9001,60 +9221,6 @@
         } else {
           nextRaceEl.textContent = "--";
           nextRaceCdEl.textContent = "Nessuna gara imminente";
-        }
-      }
-    }
-
-    function appendQuickCoachTopic(prefix) {
-      const textarea = document.getElementById("athlete-notes-page-textarea");
-      if (!textarea) return;
-      const cur = textarea.value.trim();
-      textarea.value = cur ? `${cur}\n${prefix}` : prefix;
-      textarea.focus();
-    }
-
-    async function sendAthleteNoteFromSection() {
-      const token = getAthleteToken();
-      if (!token) {
-        lockPortalUI();
-        return;
-      }
-      const noteInput = document.getElementById("athlete-notes-page-textarea");
-      const note = (noteInput ? noteInput.value : "").trim();
-      if (!note) {
-        showToast("⚠️ Inserisci un messaggio per il Coach prima di inviare.", "warning");
-        if (noteInput) noteInput.focus();
-        return;
-      }
-
-      const btn = document.getElementById("athlete-notes-page-send-btn");
-      setButtonLoading(btn, true, "Invio...");
-      let noteSent = false;
-      if (typeof showHudLoader === "function") {
-        showHudLoader("INVIO NOTA AL COACH...", "RECAPITO PRIORITARIO IN COACH INBOX");
-      }
-      try {
-        const response = await fetch(GAS_API_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "send_athlete_note", athlete_token: token, note: note })
-        });
-        const res = await response.json();
-        if (res.status === "ok") {
-          noteSent = true;
-          showToast("✅ <strong>Nota inviata al Coach !</strong>", "success");
-          if (noteInput) noteInput.value = "";
-        } else if (res.status === "unauthorized") {
-          logoutAthlete();
-        } else {
-          showToast(res.message || "Errore durante l'invio della nota.", "error");
-        }
-      } catch (err) {
-        showToast("Errore di rete durante l'invio della nota.", "error");
-      } finally {
-        setButtonLoading(btn, false, "Invia al Coach");
-        if (typeof hideHudLoader === "function") {
-          hideHudLoader(noteSent ? "NOTA RECAPITATA AL COACH" : null, !noteSent);
         }
       }
     }
