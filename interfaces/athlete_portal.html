@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="5802d6d6c74e">
+  <meta name="build-sha" content="8ccc0ebd61fd">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -2547,13 +2547,32 @@
             </div>
           </div>
 
+          <!-- TOGGLE OROLOGIO 24/7 (NOTTE + GIORNATA) -->
+          <div class="hud-summary-tile flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
+                <i class="fa-solid fa-clock text-[var(--ds-accent)]" aria-hidden="true"></i>
+                <span>Orologio 24/7 (Notte + Giornata)</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-0.5">Indossi lo smartwatch anche di notte e durante tutta la giornata per sonno, HRV e Body Battery?</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0" role="group" aria-label="Uso orologio notte e giornata">
+              <button type="button" id="q-watch-247-yes-btn" onclick="setQuestionnaireWatchAllDay(true)" aria-pressed="true" class="hud-toggle-pill px-4 is-selected">
+                <span>Sì, 24/7</span>
+              </button>
+              <button type="button" id="q-watch-247-no-btn" onclick="setQuestionnaireWatchAllDay(false)" aria-pressed="false" class="hud-toggle-pill px-4">
+                <span>Solo allenamento</span>
+              </button>
+            </div>
+          </div>
+
           <!-- TOGGLE DISPOSITIVO BASE SENZA HRV/SENSORI -->
           <div class="p-3.5 rounded-xl bg-[#10151c]/70 border border-brand-border">
             <label class="flex items-center gap-3 min-h-[44px] cursor-pointer text-xs text-slate-200">
               <input type="checkbox" id="q-device-basic" onchange="questionnaireDraft.deviceBasic = this.checked" class="w-4 h-4 accent-[#f3d87a] rounded shrink-0">
               <div>
-                <div class="font-bold text-slate-100">Orologio GPS base / Dati incompleti (senza HRV notturna né fascia FC)</div>
-                <div class="text-slate-400">Calibra i workout su passo/RPE percepito invece che su zone di potenza o HRV.</div>
+                <div class="font-bold text-slate-100">Orologio senza cardio / fascia FC (solo passo e RPE)</div>
+                <div class="text-slate-400">Attiva solo se non registri la frequenza cardiaca (FC). Se usi Garmin con FC al polso o fascia, lascia spento anche se non monitori il sonno notturno.</div>
               </div>
             </label>
           </div>
@@ -2653,8 +2672,8 @@
             <label class="flex items-center gap-3 min-h-[44px] cursor-pointer text-xs text-slate-200">
               <input type="checkbox" id="q-conservative-swap" onchange="questionnaireDraft.conservativeSwap = this.checked" class="w-4 h-4 accent-[#f3d87a] rounded shrink-0">
               <div>
-                <div class="font-bold text-slate-100">Sostituzione Conservativa Bici / Nuoto al posto di Corsa/Trail</div>
-                <div class="text-slate-400">Mantiene durata e fascia aerobica riducendo gli impatti articolari in fase di scarico o recupero.</div>
+                <div class="font-bold text-slate-100">Disponibilità Sostituzione Conservativa (Bici / Nuoto quando serve)</div>
+                <div class="text-slate-400">Quando serve scaricare le articolazioni (settimane di scarico, recupero post-gara, affaticamento o dolore) sostituisce automaticamente la corsa con Bici/Nuoto Z2. Nelle settimane normali Corsa e Trail restano invariati.</div>
               </div>
             </label>
           </div>
@@ -7396,6 +7415,7 @@
         waterTargetMode: "physio",
         waterLiters: 1.5,
         sleepHours: 7.5,
+        watchAllDay: true,
         smartScale: false,
         deviceBasic: false,
         nutrition: "",
@@ -9761,6 +9781,7 @@
         waterTargetMode: String(rawQ.water_target_mode || "").toLowerCase() === "off" || rawQ.hydration_tracking === false ? "off" : (rawQ.water_target_mode === "custom" ? "custom" : "physio"),
         waterLiters,
         sleepHours: _parseSleepHoursFromRaw(rawQ),
+        watchAllDay: rawQ.sleep_tracking !== false && String(rawQ.sleep_tracking || "").trim().toUpperCase() !== "NO",
         smartScale: Boolean(rawQ.smart_scale),
         deviceBasic: String(rawQ.device_profile || "").trim().toLowerCase() === "basic",
         nutrition: String(rawQ.nutrition || "").trim(),
@@ -9865,9 +9886,10 @@
       const baselineHtml = baselineParts.length > 0
         ? `<div class="text-xs text-slate-300 mt-1">Baseline: <span class="text-white font-mono">${escapeHtml(baselineParts.join(" · "))}</span></div>`
         : "";
-      const deviceSummaryBadge = parsed.deviceBasic
-        ? '<div class="text-xs text-amber-300 mt-1">Telemetria: <span class="font-mono">Orologio base (passo/RPE)</span></div>'
-        : "";
+      const watchSummaryBadge = `<div class="text-xs text-slate-300 mt-1">Orologio: <span class="text-white font-mono">${parsed.watchAllDay ? "24/7 (Notte + Giornata · HRV/Sonno)" : "Solo in allenamento (Check-in soggettivo)"}</span></div>`;
+      const deviceSummaryBadge = watchSummaryBadge + (parsed.deviceBasic
+        ? '<div class="text-xs text-amber-300 mt-1">Cardio: <span class="font-mono">Senza sensore FC (passo/RPE)</span></div>'
+        : "");
       const swapSummaryBadge = parsed.conservativeSwap
         ? '<div class="text-xs text-amber-300 mt-1">Tutela articolare: <span class="font-mono">Sostituzione Bici/Nuoto ON</span></div>'
         : "";
@@ -10228,6 +10250,11 @@
       syncWizardControls();
     }
 
+    function setQuestionnaireWatchAllDay(enabled) {
+      questionnaireDraft.watchAllDay = Boolean(enabled);
+      syncWizardControls();
+    }
+
     function toggleQuestionnaireInjury(zone) {
       if (zone === "Nessuno fastidio") {
         const already = questionnaireDraft.injuryZones.includes("Nessuno fastidio");
@@ -10427,6 +10454,18 @@
       if (clinEl) clinEl.value = questionnaireDraft.injuries || "";
       const mobEl = document.getElementById("q-mobility-routine");
       if (mobEl) mobEl.checked = questionnaireDraft.mobilityRoutine !== false;
+      const watchYes = document.getElementById("q-watch-247-yes-btn");
+      const watchNo = document.getElementById("q-watch-247-no-btn");
+      const watchOn = questionnaireDraft.watchAllDay !== false;
+      if (watchYes) {
+        watchYes.classList.toggle("is-selected", watchOn);
+        watchYes.setAttribute("aria-pressed", watchOn ? "true" : "false");
+      }
+      if (watchNo) {
+        watchNo.classList.toggle("is-selected-teal", !watchOn);
+        watchNo.setAttribute("aria-pressed", !watchOn ? "true" : "false");
+      }
+
       const devBasicEl = document.getElementById("q-device-basic");
       if (devBasicEl) devBasicEl.checked = Boolean(questionnaireDraft.deviceBasic);
       const swapEl = document.getElementById("q-conservative-swap");
@@ -10535,7 +10574,7 @@
         water_target_mode: questionnaireDraft.waterTargetMode || "physio",
         habitual_water_liters: questionnaireDraft.waterLiters,
         water_liters: questionnaireDraft.waterLiters,
-        sleep_tracking: !questionnaireDraft.deviceBasic && questionnaireDraft.sleepHours > 0,
+        sleep_tracking: Boolean(questionnaireDraft.watchAllDay),
         sleep_hours: questionnaireDraft.sleepHours,
         smart_scale: questionnaireDraft.smartScale,
         device_profile: questionnaireDraft.deviceBasic ? "basic" : "full_telemetry",
