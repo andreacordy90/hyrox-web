@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="28839e501ac5">
+  <meta name="build-sha" content="ef8614ff495f">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HYROX & UTMB Coach HQ | Coach</title>
@@ -703,8 +703,11 @@
         </button>
       </div>
 
-      <!-- QUICK LINK HUB ANAGRAFICA -->
-      <div class="flex items-center gap-2 shrink-0">
+      <!-- QUICK LINK VISTA PIANI & ANAGRAFICA HUB -->
+      <div class="flex items-center gap-2 shrink-0 flex-wrap">
+        <button type="button" id="btn-open-coach-plans" onclick="openCoachPlansViewer()" aria-label="Apri visualizzatore piani completi atleti stile Sandbox" class="min-h-[44px] whitespace-nowrap px-3 py-2 text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 rounded-lg flex items-center gap-1.5 transition shadow-sm" title="Visualizza tutti i piani e macrocicli degli atleti">
+          <i class="fa-solid fa-calendar-check text-cyan-400" aria-hidden="true"></i> Piani Atleti
+        </button>
         <a id="btn-anagrafica-hub" href="https://docs.google.com/spreadsheets/d/1yG5GAx8fg4zPkXwJvzJGXkWYnI2OoBzN_g-sczs6Mss/edit" target="_blank" rel="noopener noreferrer" aria-label="Apri Anagrafica Hub su Google Sheets in nuova scheda" class="min-h-[44px] whitespace-nowrap px-3 py-2 text-xs font-semibold bg-slate-800/90 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg flex items-center gap-1.5 transition shadow-sm" title="Registro Atleti e Hub Anagrafica Generale">
           <i class="fa-solid fa-table-list text-amber-400" aria-hidden="true"></i> Anagrafica Hub
           <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70" aria-hidden="true"></i>
@@ -2308,6 +2311,36 @@
       return badgesHtml ? `<div class="flex flex-wrap gap-1.5 mt-2.5">${badgesHtml}</div>` : "";
     }
 
+    const COACH_PAST_RACE_CAT_LABELS = {
+      hyrox_single_open: "HYROX Single Open",
+      hyrox_single_pro: "HYROX Single Pro",
+      hyrox_doubles: "HYROX Doubles",
+      trail_utmb_itra: "Trail UTMB / ITRA"
+    };
+
+    function renderRaceProfileSummary(ath) {
+      if (!ath || typeof ath !== "object") return "";
+      const rawCats = Array.isArray(ath.past_race_categories) ? ath.past_race_categories : [];
+      const catLabels = rawCats.map(k => COACH_PAST_RACE_CAT_LABELS[String(k).trim()] || String(k).trim()).filter(Boolean);
+      const goalTxt = String(ath.race_improvement_goal || "").trim();
+      const impSummary = String(ath.race_history_import_summary || "").trim();
+      const ext = (ath.external_race_links && typeof ath.external_race_links === "object") ? ath.external_race_links : {};
+      const activeLinks = [
+        ext.hyresult_url ? "Hyresult" : "",
+        ext.utmb_url ? "UTMB" : "",
+        ext.itra_url ? "ITRA" : ""
+      ].filter(Boolean);
+
+      if (!catLabels.length && !goalTxt && !impSummary && !activeLinks.length) return "";
+
+      return `
+        <div class="mt-2.5 p-2.5 rounded-lg bg-slate-900/70 border border-slate-700/60 text-xs text-slate-300 space-y-1">
+          ${catLabels.length ? `<div><span class="text-slate-400">Gare pregresse:</span> <span class="text-amber-300 font-medium">${escapeHtml(catLabels.join(" • "))}</span></div>` : ""}
+          ${goalTxt ? `<div><span class="text-slate-400">Obiettivo miglioramento:</span> <span class="text-slate-100">${escapeHtml(goalTxt)}</span></div>` : ""}
+          ${(impSummary || activeLinks.length) ? `<div class="flex flex-wrap items-center gap-2 text-slate-300">${impSummary ? `<span class="text-emerald-300 font-mono">${escapeHtml(impSummary)}</span>` : ""}${activeLinks.length ? `<span class="text-sky-300">Link collegati: ${escapeHtml(activeLinks.join(", "))}</span>` : ""}</div>` : ""}
+        </div>`;
+    }
+
     function buildAthleteQuestionnaireUrl(chatId, name) {
       const baseUrl = resolvePublicOnboardingUrl();
       const cleanChatId = String(chatId || "").trim();
@@ -2385,6 +2418,7 @@
                   ${safeCity ? `<span><i class="fa-solid fa-location-dot text-slate-300" aria-hidden="true"></i> ${safeCity}</span>` : ""}
                   ${safeGoals ? `<span><i class="fa-solid fa-medal text-brand-yellow" aria-hidden="true"></i> ${safeGoals}</span>` : ""}
                 </p>
+                ${renderRaceProfileSummary(owner)}
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -2392,6 +2426,9 @@
               <button type="button" onclick="focusWeeklyAdaptation('${escapeHtml(ownerAdaptationId)}')" class="min-h-[44px] px-3 py-2 text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-lg flex items-center gap-1.5 transition animate-pulse" title="Proposta di adattamento settimanale pendente: clicca per revisionare e approvare">
                 <i class="fa-solid fa-lightbulb text-amber-400" aria-hidden="true"></i> Adattamento Settimanale
               </button>` : ""}
+              <button type="button" data-athlete-id="${escapeHtml(ownerPlanId)}" onclick="openCoachPlansViewer(this.getAttribute('data-athlete-id'))" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-lg flex items-center gap-1.5 transition" title="Visualizza piano completo e macrociclo stile Sandbox">
+                <i class="fa-solid fa-calendar-check text-cyan-400" aria-hidden="true"></i> Vedi Piano
+              </button>
               <button type="button" data-athlete-id="${escapeHtml(ownerPlanId)}" onclick="openPlanGeneratorModal(this.getAttribute('data-athlete-id'), '${escapeHtml(sheetId || '')}', '${safeName}')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-lg flex items-center gap-1.5 transition" title="Genera o aggiorna il piano di allenamento">
                 <i class="fa-solid fa-wand-magic-sparkles text-emerald-400" aria-hidden="true"></i> Genera Piano
               </button>
@@ -2403,6 +2440,9 @@
               </button>
               <button type="button" onclick="openHyroxRaceModal('${safeOwnerTarget}', '${safeName}')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg flex items-center gap-1.5 transition" title="Pianifica Gara HYROX su Garmin (Cardio 31 step) e avvisa l'atleta">
                 <i class="fa-solid fa-flag-checkered text-amber-400" aria-hidden="true"></i> Gara HYROX
+              </button>
+              <button type="button" onclick="openRaceImportModal('${safeOwnerTarget}', '${safeName}')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/30 rounded-lg flex items-center gap-1.5 transition" title="Gestisci link Hyresult / UTMB / ITRA e importa lo storico gare su Google Sheet">
+                <i class="fa-solid fa-trophy text-teal-400" aria-hidden="true"></i> Storico Gare (Link)
               </button>
               <button onclick="sendQuestionnaireToAthlete('${safeName}', '${escapeHtml(owner.chat_id || '')}', this)" data-questionnaire-url="${escapeHtml(questionnaireUrl)}" class="btn-sm btn-outline btn-secondary min-h-[44px] px-3 py-2 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg flex items-center gap-1.5 transition" title="Invia link questionario Telegram">
                 <i class="fa-solid fa-clipboard-question"></i> Invia Questionario
@@ -2546,6 +2586,7 @@
                     </p>
                     ${readinessBadgesHtml}
                     ${disciplinesHtml}
+                    ${renderRaceProfileSummary(ath)}
                     ${nextRaceHtml}
                     ${vacationHtml}
                   </div>
@@ -2556,6 +2597,9 @@
                   <button type="button" onclick="focusWeeklyAdaptation('${escapeHtml(athleteId)}')" class="min-h-[44px] px-3 py-2 text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-lg flex items-center gap-1.5 transition animate-pulse" title="Proposta di adattamento settimanale pendente: clicca per revisionare e approvare">
                     <i class="fa-solid fa-lightbulb text-amber-400" aria-hidden="true"></i> Adattamento Settimanale
                   </button>` : ""}
+                  <button type="button" data-athlete-id="${escapeHtml(athleteId)}" onclick="openCoachPlansViewer(this.getAttribute('data-athlete-id'))" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-lg flex items-center gap-1.5 transition" title="Visualizza piano completo, foglio reale e macrociclo di questo atleta">
+                    <i class="fa-solid fa-calendar-check text-cyan-400" aria-hidden="true"></i> Vedi Piano
+                  </button>
                   <button type="button" data-athlete-id="${escapeHtml(athleteId)}" onclick="openPlanGeneratorModal(this.getAttribute('data-athlete-id'))" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-lg flex items-center gap-1.5 transition" title="Genera o aggiorna il piano di allenamento per questo atleta">
                     <i class="fa-solid fa-wand-magic-sparkles text-emerald-400" aria-hidden="true"></i> Genera Piano
                   </button>
@@ -2567,6 +2611,9 @@
                   </button>
                   <button type="button" onclick="openHyroxRaceModal('${escapeHtml(ath.user_id || ath.chat_id || ath.name || ath.garmin_email || '')}', '${safeName}')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg flex items-center gap-1.5 transition" title="Pianifica Gara HYROX su Garmin (Cardio 31 step) e invia notifica Telegram all'atleta">
                     <i class="fa-solid fa-flag-checkered text-amber-400" aria-hidden="true"></i> Gara HYROX
+                  </button>
+                  <button type="button" onclick="openRaceImportModal('${escapeHtml(ath.user_id || ath.chat_id || ath.name || ath.garmin_email || '')}', '${safeName}')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/30 rounded-lg flex items-center gap-1.5 transition" title="Inserisci link Hyresult / UTMB / ITRA e importa storico gare su Google Sheet">
+                    <i class="fa-solid fa-trophy text-teal-400" aria-hidden="true"></i> Storico Gare (Link)
                   </button>
                   <button onclick="sendQuestionnaireToAthlete('${escapeHtml(ath.name)}', '${escapeHtml(ath.chat_id || '')}', this)" data-questionnaire-url="${escapeHtml(questionnaireUrl)}" class="btn-sm btn-outline btn-secondary min-h-[44px] px-3 py-2 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg flex items-center gap-1.5 transition" title="Invia link questionario Telegram all'atleta">
                     <i class="fa-solid fa-clipboard-question"></i> Invia Questionario
@@ -4276,6 +4323,9 @@
         if (previewData && previewData.estimated_phase) {
           parts.push(`Fase attuale: <strong class="text-emerald-300">${escapeHtml(previewData.estimated_phase)}</strong>`);
         }
+        if (previewData && previewData.current_week_number && previewData.total_weeks) {
+          parts.push(`Settimana ciclo: <strong class="text-slate-100">${escapeHtml(String(previewData.current_week_number))}/${escapeHtml(String(previewData.total_weeks))}</strong>`);
+        }
         if (ctx.days_per_week) {
           parts.push(`${escapeHtml(String(ctx.days_per_week))} gg/sett`);
         }
@@ -4292,6 +4342,48 @@
           constraintsEl.innerHTML = "";
           constraintsEl.classList.add("hidden");
         }
+      }
+
+      window._currentPlanVariableSchedule = Boolean(ctx.variable_schedule || (ath && ath.variable_schedule));
+      if (window._currentPlanVariableSchedule) {
+        const currRadioEl = document.getElementById("plan-mode-current-week");
+        const fullRadioEl = document.getElementById("plan-mode-full");
+        if (currRadioEl) currRadioEl.checked = true;
+        if (fullRadioEl) fullRadioEl.checked = false;
+      }
+      const clinicalEl = document.getElementById("plan-clinical-block-warning");
+      if (clinicalEl) {
+        const blocked = Boolean(previewData && previewData.plan_blocked);
+        const reasons = (previewData && Array.isArray(previewData.blocking_reasons)) ? previewData.blocking_reasons : [];
+        if (blocked) {
+          clinicalEl.innerHTML = `<i class="fa-solid fa-octagon-exclamation mr-1.5" aria-hidden="true"></i><strong>Blocco clinico attivo (0 min allenanti):</strong> ${escapeHtml(reasons.join(" • ") || "Verificare dolore VAS / tutela fisiologica.")}`;
+          clinicalEl.classList.remove("hidden");
+        } else {
+          clinicalEl.innerHTML = "";
+          clinicalEl.classList.add("hidden");
+        }
+      }
+      updatePlanModeHints();
+    }
+
+    function updatePlanModeHints() {
+      const varWarnEl = document.getElementById("plan-variable-schedule-warning");
+      if (!varWarnEl) return;
+      const isVar = Boolean(window._currentPlanVariableSchedule);
+      if (!isVar) {
+        varWarnEl.innerHTML = "";
+        varWarnEl.classList.add("hidden");
+        return;
+      }
+      const mode = getSelectedPlanMode();
+      if (mode === "full") {
+        varWarnEl.className = "mt-2 text-xs text-rose-200 bg-rose-500/15 border border-rose-500/40 rounded-lg px-3 py-2";
+        varWarnEl.classList.remove("hidden");
+        varWarnEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-rose-400 mr-1.5" aria-hidden="true"></i><strong>Sconsigliato con Orari Variabili ON:</strong> la modalità <em>Piano Completo</em> sovrascrive l\'intero foglio e fissa gli orari attuali su 12 settimane future. Usa <strong>Settimana Corrente</strong>.';
+      } else {
+        varWarnEl.className = "mt-2 text-xs text-sky-200 bg-sky-500/10 border border-sky-500/30 rounded-lg px-3 py-2";
+        varWarnEl.classList.remove("hidden");
+        varWarnEl.innerHTML = '<i class="fa-solid fa-calendar-week text-sky-400 mr-1.5" aria-hidden="true"></i><strong>Orari variabili attivi:</strong> consigliata la modalità <strong>Settimana Corrente</strong> per preservare lo storico e applicare gli orari aggiornati ogni settimana.';
       }
     }
 
@@ -4345,9 +4437,28 @@
         }
         if (data && data.status === "ok" && data.context) {
           renderPlanModalSummary(findAthleteForPlanModal(target.athleteId), data);
+        } else if (data && data.status === "validation_error") {
+          const clinicalEl = document.getElementById("plan-clinical-block-warning");
+          if (clinicalEl) {
+            clinicalEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1.5" aria-hidden="true"></i><strong>Configurazione non valida:</strong> ${escapeHtml(String(data.message || "Controlla giorni/budget/discipline dell'atleta."))}`;
+            clinicalEl.classList.remove("hidden");
+          }
         }
       } catch (err) {
         // Fallback silenzioso ai dati già caricati dal roster
+      }
+    }
+
+    function openCoachPlansViewer(athleteId = "") {
+      if (CURRENT_TOKEN) {
+        setCoachToken(CURRENT_TOKEN);
+      }
+      const key = String(athleteId || "").trim();
+      const targetUrl = key ? `coach_plans.html?athlete=${encodeURIComponent(key)}` : "coach_plans.html";
+      if (window.location && typeof window.location.assign === "function") {
+        window.location.assign(targetUrl);
+      } else {
+        window.location.href = targetUrl;
       }
     }
 
@@ -4482,6 +4593,18 @@
           return;
         }
 
+        if (data && data.status === "validation_error") {
+          if (window.UIFeedback) {
+            UIFeedback.toast({
+              title: "Configurazione piano non valida",
+              message: escapeHtml(String(data.message || "Verifica giorni attivi, budget minimo (>= 15m) e discipline dell'atleta.")),
+              type: "warning",
+              duration: 9000
+            });
+          }
+          return;
+        }
+
         if (!data || data.status !== "ok") {
           if (window.UIFeedback) {
             UIFeedback.toast({
@@ -4503,6 +4626,9 @@
         const safeUrl = (sheetUrl && /^https?:\/\//i.test(sheetUrl)) ? escapeHtml(sheetUrl) : "";
 
         const details = [`<strong>${escapeHtml(String(weeksGen))}</strong> settiman${weeksGen === 1 ? "a" : "e"}`];
+        if (mode === "current_week" && data.week_number && data.total_weeks) {
+          details.push(`Ciclo: <strong>Sett. ${escapeHtml(String(data.week_number))}/${escapeHtml(String(data.total_weeks))}</strong>`);
+        }
         if (phase) details.push(`Fase: <strong>${phase}</strong>`);
         if (targetRaceName) details.push(`Target: ${targetRaceName}`);
         if (safeUrl) {
@@ -4517,7 +4643,15 @@
             type: "success",
             duration: 7000
           });
-          if (data.warning) {
+          if (data.plan_blocked) {
+            const reasons = Array.isArray(data.blocking_reasons) ? data.blocking_reasons.join(" • ") : "";
+            UIFeedback.toast({
+              title: "Tutela clinica attiva (0 min allenanti)",
+              message: escapeHtml(reasons || "Settimana impostata su riposo/tutela per sicurezza dell'atleta."),
+              type: "warning",
+              duration: 10000
+            });
+          } else if (data.warning) {
             UIFeedback.toast({
               title: "Attenzione: gara target assente",
               message: escapeHtml(String(data.warning)),
@@ -4964,6 +5098,230 @@
           UIFeedback.toast({
             title: "Errore di rete",
             message: "Impossibile inviare la richiesta di pianificazione Gara HYROX.",
+            type: "error"
+          });
+        }
+      }
+    }
+
+    let currentRaceImportTarget = null;
+    let lastRaceImportTriggerEl = null;
+
+    function openRaceImportModal(target, athleteName) {
+      currentRaceImportTarget = {
+        target: String(target || "").trim(),
+        name: String(athleteName || "Atleta").trim()
+      };
+      lastRaceImportTriggerEl = document.activeElement;
+
+      const modal = document.getElementById("race-import-modal");
+      if (!modal) return;
+
+      const nameEl = document.getElementById("race-import-athlete-name");
+      if (nameEl) nameEl.textContent = currentRaceImportTarget.name;
+
+      const ath = findAthleteForHyroxModal(currentRaceImportTarget.target, currentRaceImportTarget.name);
+      const ext = (ath && ath.external_race_links && typeof ath.external_race_links === "object")
+        ? ath.external_race_links
+        : {};
+
+      const hyEl = document.getElementById("race-import-hyresult-url");
+      const utEl = document.getElementById("race-import-utmb-url");
+      const itEl = document.getElementById("race-import-itra-url");
+      if (hyEl) hyEl.value = ext.hyresult_url || "";
+      if (utEl) utEl.value = ext.utmb_url || "";
+      if (itEl) itEl.value = ext.itra_url || "";
+
+      const onboardingBox = document.getElementById("race-import-onboarding-summary");
+      if (onboardingBox) {
+        const rawCats = Array.isArray(ath && ath.past_race_categories) ? ath.past_race_categories : [];
+        const catsText = rawCats.map(k => COACH_PAST_RACE_CAT_LABELS[String(k).trim()] || String(k).trim()).filter(Boolean).join(" • ");
+        const goalTxt = String((ath && ath.race_improvement_goal) || "").trim();
+        if (catsText || goalTxt) {
+          onboardingBox.innerHTML = [
+            catsText ? `<div><strong>Categorie dichiarate:</strong> ${escapeHtml(catsText)}</div>` : "",
+            goalTxt ? `<div><strong>Obiettivo miglioramento:</strong> ${escapeHtml(goalTxt)}</div>` : ""
+          ].filter(Boolean).join("");
+          onboardingBox.classList.remove("hidden");
+        } else {
+          onboardingBox.innerHTML = "";
+          onboardingBox.classList.add("hidden");
+        }
+      }
+
+      const statusBox = document.getElementById("race-import-status-box");
+      if (statusBox) {
+        const impSum = String((ath && ath.race_history_import_summary) || "").trim();
+        const impSt = (ath && ath.race_import_status && typeof ath.race_import_status === "object") ? ath.race_import_status : null;
+        if (impSum || (impSt && impSt.status)) {
+          const stTxt = impSum || (impSt.summary || (impSt.status === "pending" ? "Import in elaborazione su VPS..." : impSt.status));
+          statusBox.textContent = `Stato ultimo import: ${stTxt}`;
+          statusBox.classList.remove("hidden");
+        } else {
+          statusBox.textContent = "";
+          statusBox.classList.add("hidden");
+        }
+      }
+
+      modal.classList.remove("hidden");
+      setTimeout(() => {
+        if (hyEl && typeof hyEl.focus === "function") hyEl.focus();
+      }, 50);
+    }
+
+    function closeRaceImportModal() {
+      const modal = document.getElementById("race-import-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        if (lastRaceImportTriggerEl && typeof lastRaceImportTriggerEl.focus === "function") {
+          lastRaceImportTriggerEl.focus();
+        }
+      }
+    }
+
+    function _collectRaceImportLinksFromModal() {
+      const hyEl = document.getElementById("race-import-hyresult-url");
+      const utEl = document.getElementById("race-import-utmb-url");
+      const itEl = document.getElementById("race-import-itra-url");
+      return {
+        hyresult_url: hyEl ? hyEl.value.trim() : "",
+        utmb_url: utEl ? utEl.value.trim() : "",
+        itra_url: itEl ? itEl.value.trim() : ""
+      };
+    }
+
+    async function _postCoachRaceLinksAction(actionName, target, links) {
+      if (!CURRENT_TOKEN || !WEBHOOK_URL || !/^https?:\/\//i.test(WEBHOOK_URL)) {
+        return null;
+      }
+      const payload = {
+        action: actionName,
+        coach_token: CURRENT_TOKEN,
+        target: target,
+        hyresult_url: links.hyresult_url,
+        utmb_url: links.utmb_url,
+        itra_url: links.itra_url,
+        external_race_links: links
+      };
+      const res = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    async function saveRaceLinksModal() {
+      if (!currentRaceImportTarget || !currentRaceImportTarget.target) {
+        closeRaceImportModal();
+        return;
+      }
+      if (!isAuthenticated || !CURRENT_TOKEN) {
+        closeRaceImportModal();
+        if (typeof lockDashboardUI === "function") lockDashboardUI();
+        return;
+      }
+      const links = _collectRaceImportLinksFromModal();
+      const target = currentRaceImportTarget.target;
+      const athName = currentRaceImportTarget.name;
+      if (typeof showHudLoader === "function") showHudLoader();
+      try {
+        const cloudRes = await _postCoachRaceLinksAction("coach_save_race_links", target, links);
+        if (typeof hideHudLoader === "function") hideHudLoader();
+        if (cloudRes && (cloudRes.status === "unauthorized" || cloudRes.code === "unauthorized")) {
+          if (typeof handleCoachUnauthorized === "function") handleCoachUnauthorized(cloudRes.message);
+          return;
+        }
+        if (cloudRes && cloudRes.status === "ok") {
+          const ath = findAthleteForHyroxModal(target, athName);
+          if (ath) ath.external_race_links = cloudRes.external_race_links || links;
+          if (window.UIFeedback) {
+            UIFeedback.toast({
+              title: `Link salvati (${escapeHtml(athName)})`,
+              message: "I link Hyresult / UTMB / ITRA sono stati salvati sul profilo dell'atleta.",
+              type: "success"
+            });
+          }
+          closeRaceImportModal();
+          if (typeof fetchCoachOverview === "function") fetchCoachOverview();
+        } else if (window.UIFeedback) {
+          UIFeedback.toast({
+            title: "Errore salvataggio link",
+            message: escapeHtml(cloudRes ? (cloudRes.message || "Errore sconosciuto") : "Errore di connessione."),
+            type: "error"
+          });
+        }
+      } catch (err) {
+        if (typeof hideHudLoader === "function") hideHudLoader();
+        if (window.UIFeedback) {
+          UIFeedback.toast({ title: "Errore di rete", message: "Impossibile salvare i link.", type: "error" });
+        }
+      }
+    }
+
+    async function submitRaceImportModal() {
+      if (!currentRaceImportTarget || !currentRaceImportTarget.target) {
+        closeRaceImportModal();
+        return;
+      }
+      if (!isAuthenticated || !CURRENT_TOKEN) {
+        closeRaceImportModal();
+        if (typeof lockDashboardUI === "function") lockDashboardUI();
+        return;
+      }
+      const links = _collectRaceImportLinksFromModal();
+      if (!links.hyresult_url && !links.utmb_url && !links.itra_url) {
+        if (window.UIFeedback) {
+          UIFeedback.toast({
+            title: "Link mancante",
+            message: "Inserisci almeno un link Hyresult, UTMB o ITRA per avviare l'import.",
+            type: "warning"
+          });
+        }
+        return;
+      }
+      const target = currentRaceImportTarget.target;
+      const athName = currentRaceImportTarget.name;
+      closeRaceImportModal();
+      if (typeof showHudLoader === "function") showHudLoader();
+      try {
+        const cloudRes = await _postCoachRaceLinksAction("coach_import_athlete_races", target, links);
+        if (typeof hideHudLoader === "function") hideHudLoader();
+        if (cloudRes && (cloudRes.status === "unauthorized" || cloudRes.code === "unauthorized")) {
+          if (typeof handleCoachUnauthorized === "function") handleCoachUnauthorized(cloudRes.message);
+          return;
+        }
+        if (cloudRes && cloudRes.status === "ok") {
+          const ath = findAthleteForHyroxModal(target, athName);
+          if (ath) {
+            ath.external_race_links = cloudRes.external_race_links || links;
+            ath.race_import_status = { status: "pending", requested_at: cloudRes.requested_at || "" };
+          }
+          if (window.UIFeedback) {
+            UIFeedback.toast({
+              title: `Import storico avviato (${escapeHtml(athName)})`,
+              message: "Analisi Hyresult / UTMB / ITRA accodata: profilo JSON e Google Sheet Storico_Gare verranno aggiornati a breve.",
+              type: "success",
+              duration: 7000
+            });
+          }
+          if (typeof fetchCoachOverview === "function") {
+            setTimeout(() => fetchCoachOverview(), 4000);
+          }
+        } else if (window.UIFeedback) {
+          UIFeedback.toast({
+            title: "Impossibile avviare l'import",
+            message: escapeHtml(cloudRes ? (cloudRes.message || "Errore sconosciuto") : "Errore di connessione."),
+            type: "error",
+            duration: 7000
+          });
+        }
+      } catch (err) {
+        if (typeof hideHudLoader === "function") hideHudLoader();
+        if (window.UIFeedback) {
+          UIFeedback.toast({
+            title: "Errore di rete",
+            message: "Impossibile avviare l'import storico gare.",
             type: "error"
           });
         }
@@ -5759,6 +6117,7 @@
           <div class="text-xs text-amber-300" id="plan-athlete-race"></div>
           <div class="text-xs text-sky-300" id="plan-athlete-vacation"></div>
           <div class="text-xs text-slate-300 pt-1 border-t border-slate-700/40 hidden" id="plan-athlete-constraints"></div>
+          <div class="text-xs text-rose-200 bg-rose-500/15 border border-rose-500/40 rounded-lg px-2.5 py-1.5 hidden" id="plan-clinical-block-warning" role="alert"></div>
         </div>
 
         <div>
@@ -5766,19 +6125,20 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <label class="flex flex-col p-3 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-800 cursor-pointer transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10">
               <div class="flex items-center gap-2 mb-1">
-                <input id="plan-mode-current-week" type="radio" name="plan_generation_mode" value="current_week" checked class="text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700">
+                <input id="plan-mode-current-week" type="radio" name="plan_generation_mode" value="current_week" checked onchange="updatePlanModeHints()" class="text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700">
                 <span class="font-semibold text-xs text-slate-200">Settimana Corrente</span>
               </div>
               <span class="text-xs text-slate-300">Settimana Corrente (7 giorni Lun-Dom)</span>
             </label>
             <label class="flex flex-col p-3 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-800 cursor-pointer transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10">
               <div class="flex items-center gap-2 mb-1">
-                <input id="plan-mode-full" type="radio" name="plan_generation_mode" value="full" class="text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700">
+                <input id="plan-mode-full" type="radio" name="plan_generation_mode" value="full" onchange="updatePlanModeHints()" class="text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700">
                 <span class="font-semibold text-xs text-slate-200">Piano Completo</span>
               </div>
               <span class="text-xs text-slate-300">Piano Completo (Macrociclo fino a Gara A o 12 settimane)</span>
             </label>
           </div>
+          <div id="plan-variable-schedule-warning" class="hidden" role="status"></div>
         </div>
       </div>
 
@@ -5909,6 +6269,61 @@
         <button type="button" id="cancel-hyrox-race-btn" onclick="closeHyroxRaceModal()" class="min-h-[44px] w-full sm:w-auto px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 rounded-lg transition">Annulla</button>
         <button type="button" id="confirm-hyrox-race-btn" onclick="submitHyroxRaceModal()" class="min-h-[44px] w-full sm:w-auto px-5 py-2.5 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg flex items-center justify-center gap-2 transition shadow-lg shadow-amber-900/30">
           <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Invia Gara HYROX
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Link Esterni e Import Storico Gare (#353) -->
+  <div id="race-import-modal" onclick="if (event.target === this) closeRaceImportModal()" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="race-import-modal-title">
+    <div class="bg-slate-900 border border-[var(--ds-border-subtle)] rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-[var(--ds-glow-soft)] relative text-slate-200 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-800">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-teal-500/10 border border-teal-500/30 flex items-center justify-center text-teal-400 shrink-0">
+            <i class="fa-solid fa-trophy" aria-hidden="true"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 id="race-import-modal-title" class="text-base font-bold text-white truncate">Storico Gare &amp; Link Esterni</h3>
+            <p class="text-xs text-slate-400 truncate">Atleta: <span id="race-import-athlete-name" class="font-semibold text-teal-300">--</span></p>
+          </div>
+        </div>
+        <button type="button" onclick="closeRaceImportModal()" aria-label="Chiudi finestra Storico Gare" class="min-h-[44px] min-w-[44px] flex items-center justify-center text-slate-400 hover:text-white rounded-lg transition shrink-0">&times;</button>
+      </div>
+
+      <div class="py-4 space-y-4">
+        <div id="race-import-onboarding-summary" class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-200 space-y-1 hidden"></div>
+        <div id="race-import-status-box" class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-300 font-mono hidden"></div>
+
+        <div>
+          <label for="race-import-hyresult-url" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Link Profilo / Risultati Hyresult</label>
+          <input type="url" id="race-import-hyresult-url" placeholder="https://www.hyresult.com/athlete/..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-teal-400 focus:outline-none min-h-[44px]">
+        </div>
+
+        <div>
+          <label for="race-import-utmb-url" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Link Runner / Gare UTMB World</label>
+          <input type="url" id="race-import-utmb-url" placeholder="https://utmb.world/runner/..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-teal-400 focus:outline-none min-h-[44px]">
+        </div>
+
+        <div>
+          <label for="race-import-itra-url" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Link Profilo / Storico ITRA</label>
+          <input type="url" id="race-import-itra-url" placeholder="https://itra.run/RunnerSpace/..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-teal-400 focus:outline-none min-h-[44px]">
+        </div>
+
+        <div class="p-3 rounded-xl bg-teal-500/10 border border-teal-500/20 text-xs text-teal-200 flex items-start gap-2.5">
+          <i class="fa-solid fa-circle-info text-teal-400 mt-0.5 shrink-0" aria-hidden="true"></i>
+          <p class="leading-relaxed">
+            L'import automatico analizza le pagine collegate ed aggiorna il profilo atleta e le schede Google Sheet <strong>Storico_Gare</strong> e <strong>Profilo_Atleta</strong> (PB, tempi, UTMB Index, Running Stones, ITRA Score).
+          </p>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-800 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+        <button type="button" id="cancel-race-import-btn" onclick="closeRaceImportModal()" class="min-h-[44px] w-full sm:w-auto px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 rounded-lg transition">Annulla</button>
+        <button type="button" id="save-race-links-btn" onclick="saveRaceLinksModal()" class="min-h-[44px] w-full sm:w-auto px-4 py-2 text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 rounded-lg flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Salva Link
+        </button>
+        <button type="button" id="confirm-race-import-btn" onclick="submitRaceImportModal()" class="min-h-[44px] w-full sm:w-auto px-5 py-2.5 text-xs font-semibold bg-teal-500 hover:bg-teal-400 text-slate-950 rounded-lg flex items-center justify-center gap-2 transition shadow-lg shadow-teal-900/30">
+          <i class="fa-solid fa-cloud-arrow-down" aria-hidden="true"></i> Analizza e Importa Storico
         </button>
       </div>
     </div>

@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="28839e501ac5">
+  <meta name="build-sha" content="ef8614ff495f">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1304,16 +1304,6 @@
             </span>
             <span class="hud-drawer-cmd-badge">/peso</span>
           </button>
-          <button type="button" data-drawer-tab="water" onclick="navigateFromDrawer('water')" class="hud-drawer-item">
-            <span class="flex items-center gap-2.5 min-w-0">
-              <span aria-hidden="true">💧</span>
-              <span class="truncate">Idratazione &amp; Timing</span>
-            </span>
-            <span class="flex items-center gap-1.5 shrink-0">
-              <span id="drawer-badge-water" class="px-2 py-0.5 text-xs font-bold rounded-full bg-[#2dd4bf]/15 text-[#2dd4bf] border border-[#2dd4bf]/35">0%</span>
-              <span class="hud-drawer-cmd-badge">/acqua</span>
-            </span>
-          </button>
         </div>
 
         <div class="space-y-1.5">
@@ -1582,13 +1572,32 @@
         </div>
       </div>
 
+      <!-- HYDRATION DISABLED BAR (mostrata solo se l'atleta disattiva il monitoraggio acqua) -->
+      <div id="athlete-hydration-disabled-bar" class="hidden glass-card rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+        <span class="text-xs text-slate-400 flex items-center gap-2">
+          <i class="fa-solid fa-droplet-slash text-slate-500" aria-hidden="true"></i>
+          <span>Monitoraggio idratazione disattivato</span>
+        </span>
+        <button type="button" id="water-enable-tracking-btn" onclick="setHydrationTrackingEnabled(true)" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-1.5 text-xs">
+          <span>💧 Attiva idratazione</span>
+        </button>
+      </div>
+
       <!-- HYDRATION PROGRESS -->
-      <div class="glass-card rounded-2xl p-5 space-y-4">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white flex items-center gap-2">
-            <i class="fa-solid fa-droplet text-[#2dd4bf]"></i> Idratazione Giornaliera
-          </h3>
-          <span class="text-xs font-mono font-bold text-[#2dd4bf]" id="water-display">0.00 L / -- L</span>
+      <div id="athlete-hydration-card" class="glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-droplet text-[#2dd4bf]"></i> Idratazione Giornaliera
+            </h3>
+            <p id="water-target-reason" class="text-[11px] text-slate-400 mt-0.5">Target dinamico: peso · stagione · allenamento</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-mono font-bold text-[#2dd4bf]" id="water-display">0.00 L / -- L</span>
+            <button type="button" id="water-settings-toggle-btn" onclick="toggleWaterSettingsPanel()" aria-expanded="false" aria-controls="water-settings-panel" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-1.5 text-xs">
+              <span aria-hidden="true">⚙️</span> <span>Orari &amp; Target</span>
+            </button>
+          </div>
         </div>
 
         <div>
@@ -1625,6 +1634,128 @@
             </button>
             <button type="button" onclick="resetWater()" aria-label="Azzera idratazione odierna" class="btn-tactical btn-tactical--secondary min-h-[44px] col-span-2 sm:col-span-2 px-2 py-2.5 text-xs text-red-300 border-red-500/35 hover:border-red-400/60">
               <span>🔄</span> <span>Reset</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- IMPOSTAZIONI ACQUA, TARGET DINAMICO & ORARI PROMEMORIA -->
+        <div id="water-settings-panel" class="hidden rounded-xl bg-[#0d1219]/90 border border-[#2dd4bf]/30 p-4 space-y-4">
+          <div class="flex items-center justify-between gap-2 border-b border-brand-border pb-2.5">
+            <div>
+              <div class="text-xs font-bold text-white uppercase tracking-wider">Impostazioni Idratazione &amp; Promemoria</div>
+              <p class="text-[11px] text-slate-400">Scegli se calcolare il target in automatico e quanti promemoria ricevere su Telegram.</p>
+            </div>
+            <span id="water-reminders-badge" class="px-2.5 py-1 rounded-full bg-[#2dd4bf]/15 border border-[#2dd4bf]/35 text-[#2dd4bf] text-[11px] font-mono font-bold">Standard (3/gg)</span>
+          </div>
+
+          <!-- 1. Modalità Target -->
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-slate-200 block uppercase tracking-wide">1. Calcolo Target Giornaliero</label>
+            <div id="water-target-mode-options" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button type="button" data-water-target-mode="auto_weight" onclick="selectWaterTargetMode('auto_weight')" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] px-3 py-2 text-xs justify-start">
+                <span>⚡ Dinamico (Pieno)</span>
+              </button>
+              <button type="button" data-water-target-mode="gradual" onclick="selectWaterTargetMode('gradual')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs justify-start">
+                <span>🐢 Graduale Adattivo</span>
+              </button>
+              <button type="button" data-water-target-mode="custom" onclick="selectWaterTargetMode('custom')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs justify-start">
+                <span>🎯 Fisso (Litri)</span>
+              </button>
+            </div>
+            <p id="water-dynamic-hint" class="text-[11px] text-slate-400 leading-relaxed">
+              Si adatta ogni giorno al tuo peso, alla stagione/temperatura (meno in inverno, di più in estate) e alla durata della seduta prevista.
+            </p>
+            <div id="water-ramp-wrap" class="hidden rounded-lg bg-[#10151c] border border-[#2dd4bf]/25 p-3 space-y-2.5">
+              <div class="text-xs text-slate-200 font-semibold">Quanto bevi abitualmente di solito oggi?</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-water-habitual="1.0" onclick="selectWaterHabitualLiters(1.0)" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">1.0 L</button>
+                <button type="button" data-water-habitual="1.2" onclick="selectWaterHabitualLiters(1.2)" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">1.2 L</button>
+                <button type="button" data-water-habitual="1.5" onclick="selectWaterHabitualLiters(1.5)" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">1.5 L</button>
+                <button type="button" data-water-habitual="1.8" onclick="selectWaterHabitualLiters(1.8)" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">1.8 L</button>
+                <button type="button" data-water-habitual="2.0" onclick="selectWaterHabitualLiters(2.0)" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">2.0 L</button>
+                <input id="water-habitual-input" type="number" min="0.6" max="3.5" step="0.1" value="1.5" onchange="selectWaterHabitualLiters(this.value)" aria-label="Litri abituali di partenza" class="w-20 rounded-lg bg-[#0d1219] border border-brand-border px-2.5 py-2 text-xs font-mono text-white focus:border-[#2dd4bf] focus:outline-none" />
+              </div>
+              <p id="water-ramp-progress-label" class="text-[11px] text-[#2dd4bf] leading-relaxed">
+                Parti da +200 ml rispetto alla tua abitudine e sali di +200 ml solo dopo 4 giorni centrati (≥90%). Se salti un giorno non perdi i progressi.
+              </p>
+            </div>
+            <div id="water-custom-target-wrap" class="hidden flex items-center gap-3 pt-1">
+              <label for="water-custom-target-input" class="text-xs text-slate-300">Obiettivo fisso (L):</label>
+              <input id="water-custom-target-input" type="number" min="1.5" max="5.5" step="0.1" value="2.5" class="w-24 rounded-lg bg-[#10151c] border border-brand-border px-3 py-2 text-sm font-mono text-white focus:border-[#2dd4bf] focus:outline-none" />
+              <span class="text-[11px] text-slate-400">1.5 – 5.5 L</span>
+            </div>
+          </div>
+
+          <!-- 2. Frequenza Promemoria -->
+          <div class="space-y-2">
+            <label class="text-xs font-semibold text-slate-200 block uppercase tracking-wide">2. Quanti Promemoria Acqua Vuoi?</label>
+            <div id="water-reminder-mode-options" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <button type="button" data-water-reminder-mode="off" onclick="selectWaterReminderMode('off')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-2 text-xs">
+                <span>🔕 Spenti (0)</span>
+              </button>
+              <button type="button" data-water-reminder-mode="workout_only" onclick="selectWaterReminderMode('workout_only')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-2 text-xs">
+                <span>🏋️ Solo Pre/Post</span>
+              </button>
+              <button type="button" data-water-reminder-mode="light" onclick="selectWaterReminderMode('light')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-2 text-xs">
+                <span>💧 Leggeri (2/gg)</span>
+              </button>
+              <button type="button" data-water-reminder-mode="standard" onclick="selectWaterReminderMode('standard')" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] px-2.5 py-2 text-xs">
+                <span>💧 Standard (3/gg)</span>
+              </button>
+              <button type="button" data-water-reminder-mode="full" onclick="selectWaterReminderMode('full')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-2 text-xs">
+                <span>🌊 Completi (8/gg)</span>
+              </button>
+              <button type="button" data-water-reminder-mode="custom" onclick="selectWaterReminderMode('custom')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-2 text-xs">
+                <span>🕒 Orari miei</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. Pre/Post Workout + Orari Attivi -->
+          <div id="water-prepost-wrap" class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#10151c] border border-brand-border px-3 py-2.5">
+            <div>
+              <div class="text-xs font-semibold text-white">Timing Pre/Post Allenamento</div>
+              <p class="text-[11px] text-slate-400">Promemoria 55 min prima (350–450 ml) e +75 min dopo la seduta.</p>
+            </div>
+            <button type="button" id="water-prepost-toggle" onclick="toggleWaterPrePost()" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] px-3 py-1.5 text-xs">
+              <span id="water-prepost-toggle-label">Attivo</span>
+            </button>
+          </div>
+
+          <div id="water-times-summary-wrap" class="space-y-2">
+            <div class="text-[11px] text-slate-300">
+              <span class="font-semibold text-slate-200">Orari promemoria attivi:</span>
+              <span id="water-active-times-summary" class="font-mono text-[#2dd4bf] ml-1">10:00, 13:45, 18:30</span>
+            </div>
+
+            <div id="water-custom-times-controls" class="hidden space-y-2.5 pt-1">
+              <div class="text-[11px] text-slate-400">Tocca gli orari desiderati oppure aggiungine uno personalizzato (max 8):</div>
+              <div id="water-custom-slot-chips" class="flex flex-wrap gap-1.5">
+                <button type="button" data-water-slot="08:30" onclick="toggleWaterCustomTime('08:30')" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">08:30</button>
+                <button type="button" data-water-slot="10:00" onclick="toggleWaterCustomTime('10:00')" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">10:00</button>
+                <button type="button" data-water-slot="11:30" onclick="toggleWaterCustomTime('11:30')" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">11:30</button>
+                <button type="button" data-water-slot="13:45" onclick="toggleWaterCustomTime('13:45')" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">13:45</button>
+                <button type="button" data-water-slot="15:30" onclick="toggleWaterCustomTime('15:30')" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">15:30</button>
+                <button type="button" data-water-slot="17:00" onclick="toggleWaterCustomTime('17:00')" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">17:00</button>
+                <button type="button" data-water-slot="18:30" onclick="toggleWaterCustomTime('18:30')" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">18:30</button>
+                <button type="button" data-water-slot="20:00" onclick="toggleWaterCustomTime('20:00')" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">20:00</button>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input id="water-custom-time-input" type="time" value="09:00" aria-label="Aggiungi orario promemoria acqua" class="rounded-lg bg-[#10151c] border border-brand-border px-3 py-2 text-xs font-mono text-white focus:border-[#2dd4bf] focus:outline-none" />
+                <button type="button" onclick="addCustomWaterTime()" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs">
+                  <span>➕ Aggiungi orario</span>
+                </button>
+              </div>
+              <div id="water-extra-custom-times" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-brand-border/60">
+            <button type="button" id="water-disable-tracking-btn" onclick="setHydrationTrackingEnabled(false)" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs text-slate-300 border-slate-600/50 hover:border-red-400/50 hover:text-red-300">
+              <span>🚫 Non monitorare l'acqua</span>
+            </button>
+            <button type="button" id="athlete-save-hydration-settings-btn" onclick="salvaImpostazioniAcqua()" class="btn-tactical btn-tactical--primary min-h-[44px] px-4 py-2 text-xs font-bold">
+              <span>💾 Salva Impostazioni Acqua</span>
             </button>
           </div>
         </div>
@@ -1906,11 +2037,23 @@
               <span class="text-xs font-mono text-slate-400">Calibrazione carichi ufficiali</span>
             </div>
             <div class="flex flex-wrap gap-2" role="group" aria-label="Categoria Hyrox">
+              <button type="button" data-q-hyrox-cat="Open Women" onclick="selectHyroxCategory('Open Women')" aria-pressed="false" class="hud-toggle-pill">
+                <span>Open Women</span>
+              </button>
+              <button type="button" data-q-hyrox-cat="Open Men" onclick="selectHyroxCategory('Open Men')" aria-pressed="false" class="hud-toggle-pill">
+                <span>Open Men</span>
+              </button>
               <button type="button" data-q-hyrox-cat="Open" onclick="selectHyroxCategory('Open')" aria-pressed="false" class="hud-toggle-pill">
-                <span>Open <span class="text-xs font-normal opacity-80">(Singolo Open)</span></span>
+                <span>Open <span class="text-xs font-normal opacity-80">(Singolo)</span></span>
+              </button>
+              <button type="button" data-q-hyrox-cat="Pro Women" onclick="selectHyroxCategory('Pro Women')" aria-pressed="false" class="hud-toggle-pill">
+                <span>Pro Women</span>
+              </button>
+              <button type="button" data-q-hyrox-cat="Pro Men" onclick="selectHyroxCategory('Pro Men')" aria-pressed="false" class="hud-toggle-pill">
+                <span>Pro Men</span>
               </button>
               <button type="button" data-q-hyrox-cat="Pro" onclick="selectHyroxCategory('Pro')" aria-pressed="false" class="hud-toggle-pill">
-                <span>Pro <span class="text-xs font-normal opacity-80">(Singolo Pro)</span></span>
+                <span>Pro <span class="text-xs font-normal opacity-80">(Singolo)</span></span>
               </button>
               <button type="button" data-q-hyrox-cat="Doubles Men" onclick="selectHyroxCategory('Doubles Men')" aria-pressed="false" class="hud-toggle-pill">
                 <span>Doubles Men <span class="text-xs font-normal opacity-80">(Doppio Maschile)</span></span>
@@ -1948,6 +2091,106 @@
                 <i class="fa-solid fa-person-running text-teal-400" aria-hidden="true"></i>
                 <span>Tapis Roulant (Inclinato D+)</span>
               </button>
+            </div>
+          </div>
+
+          <!-- STORICO GARE DISPUTATE PER CATEGORIA + OBIETTIVO MIGLIORAMENTO (#353) -->
+          <div id="wizard-past-races-wrap" class="p-4 rounded-xl bg-[#10151c]/70 border border-brand-border space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-200">
+                Storico Gare già Disputate (per Categoria)
+              </span>
+              <span class="text-xs font-mono text-slate-400">HYROX &amp; Trail UTMB / ITRA</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="group" aria-label="Categorie di gare già disputate">
+              <label class="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#161c25] border border-brand-border hover:border-amber-400/50 cursor-pointer text-xs text-slate-200 transition">
+                <input type="checkbox" id="q-past-cat-hyrox-single-open" data-q-past-race-cat="hyrox_single_open" onchange="togglePastRaceCategory('hyrox_single_open', this.checked)" class="w-4 h-4 accent-[#f3d87a] rounded shrink-0">
+                <span>HYROX Single Open</span>
+              </label>
+              <label class="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#161c25] border border-brand-border hover:border-amber-400/50 cursor-pointer text-xs text-slate-200 transition">
+                <input type="checkbox" id="q-past-cat-hyrox-single-pro" data-q-past-race-cat="hyrox_single_pro" onchange="togglePastRaceCategory('hyrox_single_pro', this.checked)" class="w-4 h-4 accent-[#f3d87a] rounded shrink-0">
+                <span>HYROX Single Pro</span>
+              </label>
+              <label class="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#161c25] border border-brand-border hover:border-amber-400/50 cursor-pointer text-xs text-slate-200 transition">
+                <input type="checkbox" id="q-past-cat-hyrox-doubles" data-q-past-race-cat="hyrox_doubles" onchange="togglePastRaceCategory('hyrox_doubles', this.checked)" class="w-4 h-4 accent-[#f3d87a] rounded shrink-0">
+                <span>HYROX Doubles</span>
+              </label>
+              <label class="flex items-center gap-2.5 min-h-[44px] px-3 py-2 rounded-xl bg-[#161c25] border border-brand-border hover:border-emerald-400/50 cursor-pointer text-xs text-slate-200 transition">
+                <input type="checkbox" id="q-past-cat-trail-utmb-itra" data-q-past-race-cat="trail_utmb_itra" onchange="togglePastRaceCategory('trail_utmb_itra', this.checked)" class="w-4 h-4 accent-[#2dd4bf] rounded shrink-0">
+                <span>Trail (UTMB / ITRA)</span>
+              </label>
+            </div>
+            <div>
+              <label for="q-race-improvement-goal" class="block text-xs font-semibold text-slate-300 mb-1.5">
+                Obiettivo di miglioramento <span class="text-slate-400 font-normal">(tempo target, delta crono o punteggio UTMB/ITRA)</span>
+              </label>
+              <input type="text" id="q-race-improvement-goal" maxlength="250" oninput="questionnaireDraft.raceImprovementGoal = this.value" placeholder="Es. Scendere sotto 1h12 in Single Open / Aumentare UTMB Index oltre 620" class="auth-hud-input py-2.5 px-3.5 text-xs min-h-[44px]">
+            </div>
+          </div>
+
+          <!-- LIVELLO FORZA & BASELINE RECENTE -->
+          <div class="pt-3 border-t border-brand-border space-y-3">
+            <div>
+              <span class="block text-xs font-bold uppercase tracking-wider text-brand-yellow mb-1">
+                Esperienza Forza &amp; Baseline Recente <span class="text-slate-400 font-normal">(Opzionale)</span>
+              </span>
+              <p class="text-xs text-slate-300">
+                Se colleghi Garmin, il Coach aggiorna ore medie, lungo e passi Z2 dalle tue ultime 4 settimane. Se parti senza storico Garmin puoi indicarli qui.
+              </p>
+            </div>
+            <div>
+              <span class="block text-xs font-semibold text-slate-300 mb-1.5">Esperienza in sala pesi / sovraccarichi:</span>
+              <div class="flex flex-wrap gap-2" role="group" aria-label="Esperienza forza">
+                <button type="button" data-q-strength-exp="Principiante" onclick="selectStrengthExperience('Principiante')" aria-pressed="false" class="hud-toggle-pill text-xs">Principiante</button>
+                <button type="button" data-q-strength-exp="Intermedio" onclick="selectStrengthExperience('Intermedio')" aria-pressed="false" class="hud-toggle-pill text-xs">Intermedio</button>
+                <button type="button" data-q-strength-exp="Avanzato" onclick="selectStrengthExperience('Avanzato')" aria-pressed="false" class="hud-toggle-pill text-xs">Avanzato</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div>
+                <label for="q-recent-hours" class="block text-xs font-semibold text-slate-300 mb-1">Ore medie/sett (4 sett.)</label>
+                <input type="number" id="q-recent-hours" min="0" max="40" step="0.5" placeholder="es. 6.0" oninput="questionnaireDraft.recentWeeklyHours = this.value" class="auth-hud-input py-2 px-3 text-xs font-mono">
+              </div>
+              <div>
+                <label for="q-longest-4w" class="block text-xs font-semibold text-slate-300 mb-1">Lungo max 4 sett. (km)</label>
+                <input type="number" id="q-longest-4w" min="0" max="200" step="0.5" placeholder="es. 18" oninput="questionnaireDraft.longestRun4wKm = this.value" class="auth-hud-input py-2 px-3 text-xs font-mono">
+              </div>
+              <div>
+                <label for="q-z2-road" class="block text-xs font-semibold text-slate-300 mb-1">Passo Z2 Strada (m:ss)</label>
+                <input type="text" id="q-z2-road" maxlength="8" placeholder="es. 5:35" oninput="questionnaireDraft.z2RoadPace = this.value" class="auth-hud-input py-2 px-3 text-xs font-mono">
+              </div>
+              <div>
+                <label for="q-z2-trail" class="block text-xs font-semibold text-slate-300 mb-1">Passo Z2 Trail (m:ss)</label>
+                <input type="text" id="q-z2-trail" maxlength="8" placeholder="es. 6:50" oninput="questionnaireDraft.z2TrailPace = this.value" class="auth-hud-input py-2 px-3 text-xs font-mono">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-2 border-t border-brand-border/60">
+              <div>
+                <label for="q-athlete-sex" class="block text-xs font-semibold text-slate-300 mb-1">Profilo Biologico <span class="text-slate-400 font-normal">(opz.)</span></label>
+                <select id="q-athlete-sex" onchange="questionnaireDraft.athleteSex = this.value" class="auth-hud-input py-2 px-3 text-xs">
+                  <option value="">Non specificato (neutro)</option>
+                  <option value="female">Femminile</option>
+                  <option value="male">Maschile</option>
+                </select>
+              </div>
+              <div>
+                <label for="q-age-years" class="block text-xs font-semibold text-slate-300 mb-1">Età <span class="text-slate-400 font-normal">(opz.)</span></label>
+                <input type="number" id="q-age-years" min="14" max="99" step="1" placeholder="es. 38" oninput="questionnaireDraft.ageYears = this.value" class="auth-hud-input py-2 px-3 text-xs font-mono">
+              </div>
+              <div>
+                <label for="q-weight-kg" class="block text-xs font-semibold text-slate-300 mb-1">Peso kg <span class="text-slate-400 font-normal">(da bilancia/opz.)</span></label>
+                <input type="number" id="q-weight-kg" min="30" max="250" step="0.5" placeholder="es. 68" oninput="questionnaireDraft.weightKg = this.value" class="auth-hud-input py-2 px-3 text-xs font-mono">
+              </div>
+              <div>
+                <label for="q-physiology-context" class="block text-xs font-semibold text-slate-300 mb-1">Adattamento Recovery <span class="text-slate-400 font-normal">(privato)</span></label>
+                <select id="q-physiology-context" onchange="questionnaireDraft.physiologyContext = this.value" class="auth-hud-input py-2 px-3 text-xs">
+                  <option value="">Standard</option>
+                  <option value="cycle_flex">Flessibilità energia / fluttuazioni</option>
+                  <option value="bone_strength_priority">Priorità forza &amp; scarico frequente</option>
+                  <option value="postpartum_gradual">Rientro graduale no-impatti (medico)</option>
+                  <option value="red_s_risk">Allerta stanchezza / dolore osseo</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
@@ -1993,6 +2236,14 @@
             <button type="button" data-q-equip="Accesso Palestra/Box" onclick="toggleQuestionnaireEquipment('Accesso Palestra/Box')" aria-pressed="false" class="hud-toggle-pill justify-start">
               <i class="fa-solid fa-building text-emerald-400" aria-hidden="true"></i>
               <span>Accesso Palestra/Box</span>
+            </button>
+            <button type="button" data-q-equip="Piscina / Nuoto" onclick="toggleQuestionnaireEquipment('Piscina / Nuoto')" aria-pressed="false" class="hud-toggle-pill justify-start">
+              <i class="fa-solid fa-person-swimming text-cyan-400" aria-hidden="true"></i>
+              <span>Piscina / Nuoto</span>
+            </button>
+            <button type="button" data-q-equip="Tapis Roulant Inclinato" onclick="toggleQuestionnaireEquipment('Tapis Roulant Inclinato')" aria-pressed="false" class="hud-toggle-pill justify-start">
+              <i class="fa-solid fa-mountain text-teal-400" aria-hidden="true"></i>
+              <span>Tapis Roulant Inclinato</span>
             </button>
           </div>
 
@@ -2042,7 +2293,7 @@
             </div>
             <div class="space-y-2" id="q-weekly-schedule-grid">
               <!-- Lunedì -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="monday">
+              <div class="grid grid-cols-1 sm:grid-cols-4 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="monday">
                 <div class="flex items-center gap-2">
                   <input type="checkbox" id="q-sched-enabled-monday" onchange="updateQuestionnaireDaySchedule('monday')" class="w-4 h-4 rounded accent-[var(--ds-accent)] cursor-pointer">
                   <label for="q-sched-enabled-monday" class="text-xs font-bold text-white uppercase font-mono cursor-pointer">Lunedì</label>
@@ -2056,9 +2307,14 @@
                   <input type="number" id="q-sched-duration-monday" onchange="updateQuestionnaireDaySchedule('monday')" min="20" max="240" step="5" value="60" name="max_duration_min" class="auth-hud-input py-1 px-2 text-xs font-mono w-20">
                   <span class="text-xs text-slate-400 font-mono">min</span>
                 </div>
+                <div class="flex items-center gap-1.5">
+                  <input type="checkbox" id="q-sched-locked-monday" onchange="updateQuestionnaireDaySchedule('monday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
+                  <label for="q-sched-locked-monday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
+                  <input type="text" id="q-sched-lock-label-monday" onchange="updateQuestionnaireDaySchedule('monday')" maxlength="40" placeholder="es. Pilates" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
+                </div>
               </div>
               <!-- Martedì -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="tuesday">
+              <div class="grid grid-cols-1 sm:grid-cols-4 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="tuesday">
                 <div class="flex items-center gap-2">
                   <input type="checkbox" id="q-sched-enabled-tuesday" onchange="updateQuestionnaireDaySchedule('tuesday')" class="w-4 h-4 rounded accent-[var(--ds-accent)] cursor-pointer">
                   <label for="q-sched-enabled-tuesday" class="text-xs font-bold text-white uppercase font-mono cursor-pointer">Martedì</label>
@@ -2072,9 +2328,14 @@
                   <input type="number" id="q-sched-duration-tuesday" onchange="updateQuestionnaireDaySchedule('tuesday')" min="20" max="240" step="5" value="60" name="max_duration_min" class="auth-hud-input py-1 px-2 text-xs font-mono w-20">
                   <span class="text-xs text-slate-400 font-mono">min</span>
                 </div>
+                <div class="flex items-center gap-1.5">
+                  <input type="checkbox" id="q-sched-locked-tuesday" onchange="updateQuestionnaireDaySchedule('tuesday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
+                  <label for="q-sched-locked-tuesday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
+                  <input type="text" id="q-sched-lock-label-tuesday" onchange="updateQuestionnaireDaySchedule('tuesday')" maxlength="40" placeholder="es. Spinning" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
+                </div>
               </div>
               <!-- Mercoledì -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="wednesday">
+              <div class="grid grid-cols-1 sm:grid-cols-4 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="wednesday">
                 <div class="flex items-center gap-2">
                   <input type="checkbox" id="q-sched-enabled-wednesday" onchange="updateQuestionnaireDaySchedule('wednesday')" class="w-4 h-4 rounded accent-[var(--ds-accent)] cursor-pointer">
                   <label for="q-sched-enabled-wednesday" class="text-xs font-bold text-white uppercase font-mono cursor-pointer">Mercoledì</label>
@@ -2088,9 +2349,14 @@
                   <input type="number" id="q-sched-duration-wednesday" onchange="updateQuestionnaireDaySchedule('wednesday')" min="20" max="240" step="5" value="60" name="max_duration_min" class="auth-hud-input py-1 px-2 text-xs font-mono w-20">
                   <span class="text-xs text-slate-400 font-mono">min</span>
                 </div>
+                <div class="flex items-center gap-1.5">
+                  <input type="checkbox" id="q-sched-locked-wednesday" onchange="updateQuestionnaireDaySchedule('wednesday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
+                  <label for="q-sched-locked-wednesday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
+                  <input type="text" id="q-sched-lock-label-wednesday" onchange="updateQuestionnaireDaySchedule('wednesday')" maxlength="40" placeholder="es. Pilates" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
+                </div>
               </div>
               <!-- Giovedì -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="thursday">
+              <div class="grid grid-cols-1 sm:grid-cols-4 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="thursday">
                 <div class="flex items-center gap-2">
                   <input type="checkbox" id="q-sched-enabled-thursday" onchange="updateQuestionnaireDaySchedule('thursday')" class="w-4 h-4 rounded accent-[var(--ds-accent)] cursor-pointer">
                   <label for="q-sched-enabled-thursday" class="text-xs font-bold text-white uppercase font-mono cursor-pointer">Giovedì</label>
@@ -2104,9 +2370,14 @@
                   <input type="number" id="q-sched-duration-thursday" onchange="updateQuestionnaireDaySchedule('thursday')" min="20" max="240" step="5" value="60" name="max_duration_min" class="auth-hud-input py-1 px-2 text-xs font-mono w-20">
                   <span class="text-xs text-slate-400 font-mono">min</span>
                 </div>
+                <div class="flex items-center gap-1.5">
+                  <input type="checkbox" id="q-sched-locked-thursday" onchange="updateQuestionnaireDaySchedule('thursday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
+                  <label for="q-sched-locked-thursday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
+                  <input type="text" id="q-sched-lock-label-thursday" onchange="updateQuestionnaireDaySchedule('thursday')" maxlength="40" placeholder="es. Spinning" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
+                </div>
               </div>
               <!-- Venerdì -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="friday">
+              <div class="grid grid-cols-1 sm:grid-cols-4 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="friday">
                 <div class="flex items-center gap-2">
                   <input type="checkbox" id="q-sched-enabled-friday" onchange="updateQuestionnaireDaySchedule('friday')" class="w-4 h-4 rounded accent-[var(--ds-accent)] cursor-pointer">
                   <label for="q-sched-enabled-friday" class="text-xs font-bold text-white uppercase font-mono cursor-pointer">Venerdì</label>
@@ -2120,9 +2391,14 @@
                   <input type="number" id="q-sched-duration-friday" onchange="updateQuestionnaireDaySchedule('friday')" min="20" max="240" step="5" value="60" name="max_duration_min" class="auth-hud-input py-1 px-2 text-xs font-mono w-20">
                   <span class="text-xs text-slate-400 font-mono">min</span>
                 </div>
+                <div class="flex items-center gap-1.5">
+                  <input type="checkbox" id="q-sched-locked-friday" onchange="updateQuestionnaireDaySchedule('friday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
+                  <label for="q-sched-locked-friday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
+                  <input type="text" id="q-sched-lock-label-friday" onchange="updateQuestionnaireDaySchedule('friday')" maxlength="40" placeholder="es. Corso" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
+                </div>
               </div>
               <!-- Sabato -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="saturday">
+              <div class="grid grid-cols-1 sm:grid-cols-4 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="saturday">
                 <div class="flex items-center gap-2">
                   <input type="checkbox" id="q-sched-enabled-saturday" onchange="updateQuestionnaireDaySchedule('saturday')" class="w-4 h-4 rounded accent-[var(--ds-accent)] cursor-pointer">
                   <label for="q-sched-enabled-saturday" class="text-xs font-bold text-white uppercase font-mono cursor-pointer">Sabato</label>
@@ -2136,9 +2412,14 @@
                   <input type="number" id="q-sched-duration-saturday" onchange="updateQuestionnaireDaySchedule('saturday')" min="20" max="240" step="5" value="90" name="max_duration_min" class="auth-hud-input py-1 px-2 text-xs font-mono w-20">
                   <span class="text-xs text-slate-400 font-mono">min</span>
                 </div>
+                <div class="flex items-center gap-1.5">
+                  <input type="checkbox" id="q-sched-locked-saturday" onchange="updateQuestionnaireDaySchedule('saturday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
+                  <label for="q-sched-locked-saturday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
+                  <input type="text" id="q-sched-lock-label-saturday" onchange="updateQuestionnaireDaySchedule('saturday')" maxlength="40" placeholder="es. Palestra fissa" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
+                </div>
               </div>
               <!-- Domenica -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="sunday">
+              <div class="grid grid-cols-1 sm:grid-cols-4 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="sunday">
                 <div class="flex items-center gap-2">
                   <input type="checkbox" id="q-sched-enabled-sunday" onchange="updateQuestionnaireDaySchedule('sunday')" class="w-4 h-4 rounded accent-[var(--ds-accent)] cursor-pointer">
                   <label for="q-sched-enabled-sunday" class="text-xs font-bold text-white uppercase font-mono cursor-pointer">Domenica</label>
@@ -2151,6 +2432,11 @@
                   <label for="q-sched-duration-sunday" class="text-xs text-slate-400 font-mono">Budget:</label>
                   <input type="number" id="q-sched-duration-sunday" onchange="updateQuestionnaireDaySchedule('sunday')" min="20" max="240" step="5" value="60" name="max_duration_min" class="auth-hud-input py-1 px-2 text-xs font-mono w-20">
                   <span class="text-xs text-slate-400 font-mono">min</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <input type="checkbox" id="q-sched-locked-sunday" onchange="updateQuestionnaireDaySchedule('sunday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
+                  <label for="q-sched-locked-sunday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
+                  <input type="text" id="q-sched-lock-label-sunday" onchange="updateQuestionnaireDaySchedule('sunday')" maxlength="40" placeholder="es. Uscita fissa" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
                 </div>
               </div>
             </div>
@@ -2190,36 +2476,37 @@
         <!-- STEP 4: IDRATAZIONE & SONNO -->
         <div id="wizard-step-4" data-wizard-step="4" class="space-y-5 portal-tab-panel hidden">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- TARGET ACQUA -->
+            <!-- ABITUDINI IDRATAZIONE -->
             <div class="hud-summary-tile space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <label for="q-water-range" class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
                   <i class="fa-solid fa-droplet text-[#2dd4bf]" aria-hidden="true"></i>
-                  <span>Target Acqua Giornaliero</span>
+                  <span>Monitoraggio Idratazione</span>
                 </label>
-                <span id="q-water-value-label" class="font-mono text-sm font-bold text-[#2dd4bf]">2.5 L</span>
+                <span id="q-water-value-label" class="font-mono text-sm font-bold text-[#2dd4bf]">~1.5 L/gg</span>
               </div>
 
-              <!-- MODALITÀ TARGET ACQUA -->
-              <div class="flex items-center gap-2" role="group" aria-label="Modalità target acqua">
+              <!-- ATTIVA / NON MI INTERESSA -->
+              <div class="flex flex-wrap items-center gap-2" role="group" aria-label="Preferenza monitoraggio idratazione">
                 <button type="button" data-q-water-mode="physio" onclick="selectQuestionnaireWaterMode('physio')" aria-pressed="true" class="hud-toggle-pill px-3 py-1 text-xs">
-                  <span>Auto Fisiologico (35-40 ml/kg)</span>
+                  <span>💧 Sì, monitora idratazione</span>
                 </button>
-                <button type="button" data-q-water-mode="custom" onclick="selectQuestionnaireWaterMode('custom')" aria-pressed="false" class="hud-toggle-pill px-3 py-1 text-xs">
-                  <span>Personalizzato</span>
+                <button type="button" data-q-water-mode="off" onclick="selectQuestionnaireWaterMode('off')" aria-pressed="false" class="hud-toggle-pill px-3 py-1 text-xs">
+                  <span>🚫 Non mi interessa</span>
                 </button>
               </div>
 
-              <div id="q-water-custom-slider-wrap" class="space-y-2 hidden">
-                <input type="range" id="q-water-range" min="2.0" max="4.0" step="0.1" value="2.5" oninput="setQuestionnaireWater(this.value)" class="hud-range-input">
+              <div id="q-water-habitual-wrap" class="space-y-2">
+                <div class="text-xs text-slate-300">Più o meno quanto bevi oggi al giorno?</div>
+                <input type="range" id="q-water-range" min="0.6" max="3.5" step="0.1" value="1.5" oninput="setQuestionnaireWater(this.value)" class="hud-range-input">
                 <div class="flex items-center justify-between gap-2">
-                  <button type="button" onclick="adjustQuestionnaireWater(-0.2)" aria-label="Riduci target acqua di 0.2 litri" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs font-mono">-0.2 L</button>
-                  <span class="text-xs text-slate-400 font-mono">2.0 L — 4.0 L</span>
-                  <button type="button" onclick="adjustQuestionnaireWater(0.2)" aria-label="Aumenta target acqua di 0.2 litri" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs font-mono">+0.2 L</button>
+                  <button type="button" onclick="adjustQuestionnaireWater(-0.2)" aria-label="Riduci acqua abituale di 0.2 litri" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs font-mono">-0.2 L</button>
+                  <span class="text-xs text-slate-400 font-mono">0.6 L — 3.5 L</span>
+                  <button type="button" onclick="adjustQuestionnaireWater(0.2)" aria-label="Aumenta acqua abituale di 0.2 litri" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs font-mono">+0.2 L</button>
                 </div>
               </div>
               <p id="q-water-physio-hint" class="text-xs text-teal-300 font-mono">
-                ✓ Calcolato automaticamente su peso, bioimpedenza bilancia, carico allenamento e meteo.
+                🐢 Se bevi poco oggi, partiremo con un percorso graduale adattivo (+200 ml ogni 4 giorni centrati) senza forzarti subito al massimo.
               </p>
             </div>
 
@@ -2258,6 +2545,17 @@
                 <span>No</span>
               </button>
             </div>
+          </div>
+
+          <!-- TOGGLE DISPOSITIVO BASE SENZA HRV/SENSORI -->
+          <div class="p-3.5 rounded-xl bg-[#10151c]/70 border border-brand-border">
+            <label class="flex items-center gap-3 min-h-[44px] cursor-pointer text-xs text-slate-200">
+              <input type="checkbox" id="q-device-basic" onchange="questionnaireDraft.deviceBasic = this.checked" class="w-4 h-4 accent-[#f3d87a] rounded shrink-0">
+              <div>
+                <div class="font-bold text-slate-100">Orologio GPS base / Dati incompleti (senza HRV notturna né fascia FC)</div>
+                <div class="text-slate-400">Calibra i workout su passo/RPE percepito invece che su zone di potenza o HRV.</div>
+              </div>
+            </label>
           </div>
 
           <!-- NOTE NUTRIZIONE -->
@@ -2339,6 +2637,26 @@
               Note Cliniche per il Coach 
             </label>
             <textarea id="q-clinical-notes" rows="3" maxlength="600" oninput="questionnaireDraft.injuries = this.value" placeholder="es. Leggera infiammazione tendine rotuleo dopo discese lunghe, nessuna limitazione in palestra..." class="auth-hud-input py-2.5 px-3.5 resize-none text-xs"></textarea>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#10151c]/70 border border-brand-border">
+            <label class="flex items-center gap-3 min-h-[44px] cursor-pointer text-xs text-slate-200">
+              <input type="checkbox" id="q-mobility-routine" checked onchange="questionnaireDraft.mobilityRoutine = this.checked" class="w-4 h-4 accent-[#2dd4bf] rounded shrink-0">
+              <div>
+                <div class="font-bold text-slate-100">Attiva Attivazione Pre-Corsa &amp; Mobilità Post-Seduta (8–10 min)</div>
+                <div class="text-slate-400">Routine dinamiche pre-sforzo e stretching mirato post-workout / serale adattato a eventuali dolori.</div>
+              </div>
+            </label>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#10151c]/70 border border-brand-border">
+            <label class="flex items-center gap-3 min-h-[44px] cursor-pointer text-xs text-slate-200">
+              <input type="checkbox" id="q-conservative-swap" onchange="questionnaireDraft.conservativeSwap = this.checked" class="w-4 h-4 accent-[#f3d87a] rounded shrink-0">
+              <div>
+                <div class="font-bold text-slate-100">Sostituzione Conservativa Bici / Nuoto al posto di Corsa/Trail</div>
+                <div class="text-slate-400">Mantiene durata e fascia aerobica riducendo gli impatti articolari in fase di scarico o recupero.</div>
+              </div>
+            </label>
           </div>
 
           <!-- AZIONE RAPIDA: SALVA DOLORI SUBITO -->
@@ -2749,66 +3067,6 @@
               <span>✍️ Scrivi peso</span>
             </button>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VISTA DRAWER: IDRATAZIONE & TIMING (/acqua) -->
-    <section id="athlete-water-section" role="region" aria-label="Idratazione e Timing" class="portal-tab-panel space-y-5 hidden">
-      <div class="hud-wizard-shell rounded-2xl p-6 space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
-          <div>
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#2dd4bf]/15 border border-[#2dd4bf]/40 text-[#2dd4bf] text-xs font-mono font-bold uppercase tracking-wider mb-1.5">
-              <span>HYDRATION HUD // /acqua</span>
-            </div>
-            <h3 class="text-lg font-bold text-white flex items-center gap-2">
-              <span aria-hidden="true">💧</span>
-              <span>Idratazione &amp; Timing Pre-Workout</span>
-            </h3>
-            <p class="text-xs text-slate-300 mt-0.5">Gestione apporto idrico giornaliero e protocolli pre-sessione.</p>
-          </div>
-          <span id="water-section-display" class="px-3 py-1.5 rounded-xl bg-[#10151c] border border-[#2dd4bf]/40 font-mono text-sm font-bold text-[#2dd4bf]">
-            -- L / -- L
-          </span>
-        </div>
-
-        <div>
-          <div class="flex justify-between text-xs text-slate-300 mb-1.5">
-            <span>Progresso Giornaliero</span>
-            <span id="water-section-pct" class="font-bold text-white">0%</span>
-          </div>
-          <div class="garmin-battery-track" role="progressbar" id="water-section-progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Progresso idratazione giornaliera esteso">
-            <div id="water-section-bar" class="garmin-battery-fill" style="width: 0%"></div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <button type="button" onclick="logWater(200)" aria-label="Registra 200 millilitri d'acqua (Bicchiere)" class="btn-tactical btn-tactical--secondary min-h-[44px] py-3 text-xs">
-            <span>🥛 +200 ml (Bicchiere)</span>
-          </button>
-          <button type="button" onclick="logWater(350)" aria-label="Registra 350 millilitri d'acqua" class="btn-tactical btn-tactical--secondary min-h-[44px] py-3 text-xs">
-            <span>🥤 +350 ml</span>
-          </button>
-          <button type="button" onclick="logWater(500)" aria-label="Registra 500 millilitri d'acqua (Bottiglietta)" class="btn-tactical btn-tactical--secondary min-h-[44px] py-3 text-xs">
-            <span>🍼 +500 ml (Bottiglietta)</span>
-          </button>
-          <button type="button" onclick="logWater(750)" aria-label="Registra 750 millilitri d'acqua (Borraccia)" class="btn-tactical btn-tactical--secondary min-h-[44px] py-3 text-xs">
-            <span>🍶 +750 ml (Borraccia)</span>
-          </button>
-          <button type="button" onclick="logWater(0, true)" aria-label="Registra una tazzina di caffè" class="btn-tactical btn-tactical--secondary min-h-[44px] py-3 text-xs text-[#f3d87a] border-[#d4af37]/40">
-            <span>☕ +1 Caffè</span>
-          </button>
-          <button type="button" onclick="openCustomWaterModal()" aria-label="Inserisci quantitativo personalizzato d'acqua in millilitri" class="btn-tactical btn-tactical--secondary min-h-[44px] py-3 text-xs text-[#2dd4bf] border-[#2dd4bf]/40">
-            <span>✍️ Scrivi ml</span>
-          </button>
-          <button type="button" onclick="resetWater()" aria-label="Azzera idratazione odierna" class="btn-tactical btn-tactical--secondary min-h-[44px] col-span-2 sm:col-span-2 py-3 text-xs text-red-300 border-red-500/35 hover:border-red-400/60">
-            <span>🔄 Reset</span>
-          </button>
-        </div>
-
-        <div class="hud-summary-tile space-y-1.5">
-          <div class="text-xs font-bold uppercase tracking-wider text-[var(--ds-accent)]">Protocollo Timing 55' Pre-Workout</div>
-          <p class="text-xs text-slate-300 leading-relaxed">Assumi 350–450 ml di acqua circa 55 minuti prima dell'allenamento per ottimizzare volume plasmatico e idratazione muscolare.</p>
         </div>
       </div>
     </section>
@@ -4453,7 +4711,10 @@
         const tL = data.hydration.target_l ?? (targetMl / 1000.0);
         currentMl = Math.round(wMl);
         targetMl = Math.round(tL * 1000);
-        updateHydrationUI(currentMl, targetMl);
+        updateHydrationUI(currentMl, targetMl, data.hydration.target_reason || "");
+        if (typeof syncHydrationSettingsFromData === "function") {
+          syncHydrationSettingsFromData(data.hydration);
+        }
       }
 
       // 6. Programma Settimanale Ciclico & Badge Settimana (perimetro Lunedì – Domenica)
@@ -4530,14 +4791,46 @@
         .replace(/'/g, "&#039;");
     }
 
-    function updateHydrationUI(curMl, tgtMl) {
+    const WATER_REMINDER_PRESET_SLOTS = {
+      off: [],
+      workout_only: [],
+      light: ["10:00", "17:00"],
+      standard: ["10:00", "13:45", "18:30"],
+      full: ["08:30", "10:00", "11:15", "13:45", "15:30", "17:00", "18:30", "20:00"]
+    };
+    const WATER_QUICK_CHIP_SLOTS = ["08:30", "10:00", "11:30", "13:45", "15:30", "17:00", "18:30", "20:00"];
+    const athleteHydrationSettings = {
+      tracking_enabled: true,
+      target_mode: "auto_weight",
+      custom_liters: 2.5,
+      ramp_enabled: false,
+      habitual_liters: 1.5,
+      current_step_liters: 1.7,
+      step_increment_l: 0.2,
+      required_hits: 4,
+      hits_dates: [],
+      reminders_mode: "standard",
+      reminder_times: ["10:00", "13:45", "18:30"],
+      pre_post_workout: true
+    };
+
+    function applyHydrationVisibilityUI() {
+      const enabled = athleteHydrationSettings.tracking_enabled !== false;
+      const card = document.getElementById("athlete-hydration-card");
+      const disabledBar = document.getElementById("athlete-hydration-disabled-bar");
+      if (card) card.classList.toggle("hidden", !enabled);
+      if (disabledBar) disabledBar.classList.toggle("hidden", enabled);
+    }
+
+    function updateHydrationUI(curMl, tgtMl, targetReason = null) {
       currentMl = curMl;
       targetMl = tgtMl || targetMl;
-      const pct = Math.min(100, Math.round((currentMl / targetMl) * 100));
+      const pct = targetMl > 0 ? Math.min(100, Math.round((currentMl / targetMl) * 100)) : 0;
       const displayEl = document.getElementById('water-display');
       const pctEl = document.getElementById('water-pct');
       const barEl = document.getElementById('water-bar');
       const progressEl = document.getElementById('water-progress');
+      const reasonEl = document.getElementById('water-target-reason');
 
       const displayText = `${(currentMl/1000).toFixed(2)} L / ${(targetMl/1000).toFixed(1)} L`;
       if (displayEl) displayEl.innerText = displayText;
@@ -4547,21 +4840,358 @@
         progressEl.setAttribute('aria-valuenow', pct);
         progressEl.setAttribute('aria-label', `Progresso idratazione giornaliera: ${pct}%`);
       }
-
-      const secDisplayEl = document.getElementById('water-section-display');
-      const secPctEl = document.getElementById('water-section-pct');
-      const secBarEl = document.getElementById('water-section-bar');
-      const secProgressEl = document.getElementById('water-section-progressbar');
-      const drawerBadgeEl = document.getElementById('drawer-badge-water');
-
-      if (secDisplayEl) secDisplayEl.innerText = displayText;
-      if (secPctEl) secPctEl.innerText = `${pct}%`;
-      if (secBarEl) secBarEl.style.width = `${pct}%`;
-      if (secProgressEl) {
-        secProgressEl.setAttribute('aria-valuenow', pct);
-        secProgressEl.setAttribute('aria-label', `Progresso idratazione giornaliera esteso: ${pct}%`);
+      if (reasonEl && targetReason !== null && String(targetReason).trim()) {
+        reasonEl.textContent = String(targetReason).trim();
       }
-      if (drawerBadgeEl) drawerBadgeEl.textContent = `${pct}%`;
+    }
+
+    function syncHydrationSettingsFromData(hydrationObj) {
+      const s = hydrationObj && hydrationObj.settings && typeof hydrationObj.settings === "object"
+        ? hydrationObj.settings
+        : null;
+      if (hydrationObj && hydrationObj.tracking_enabled !== undefined) {
+        athleteHydrationSettings.tracking_enabled = Boolean(hydrationObj.tracking_enabled);
+      }
+      if (!s) {
+        applyHydrationVisibilityUI();
+        renderWaterSettingsUI();
+        return;
+      }
+      if (s.tracking_enabled !== undefined) {
+        athleteHydrationSettings.tracking_enabled = Boolean(s.tracking_enabled);
+      }
+      athleteHydrationSettings.target_mode = String(s.target_mode || "auto_weight").toLowerCase() === "custom" ? "custom" : "auto_weight";
+      const parsedL = parseFloat(String(s.custom_liters || 2.5).replace(",", "."));
+      athleteHydrationSettings.custom_liters = (!Number.isNaN(parsedL) && parsedL >= 1.5 && parsedL <= 5.5) ? Math.round(parsedL * 10) / 10 : 2.5;
+      athleteHydrationSettings.ramp_enabled = Boolean(s.ramp_enabled);
+      const parsedHab = parseFloat(String(s.habitual_liters || 1.5).replace(",", "."));
+      athleteHydrationSettings.habitual_liters = (!Number.isNaN(parsedHab) && parsedHab >= 0.6 && parsedHab <= 4.0) ? Math.round(parsedHab * 10) / 10 : 1.5;
+      const parsedStep = parseFloat(String(s.current_step_liters || (athleteHydrationSettings.habitual_liters + 0.2)).replace(",", "."));
+      athleteHydrationSettings.current_step_liters = (!Number.isNaN(parsedStep) && parsedStep >= 0.8 && parsedStep <= 5.5) ? Math.round(parsedStep * 10) / 10 : Math.round((athleteHydrationSettings.habitual_liters + 0.2) * 10) / 10;
+      athleteHydrationSettings.step_increment_l = Number(s.step_increment_l || 0.2);
+      athleteHydrationSettings.required_hits = Number(s.required_hits || 4);
+      athleteHydrationSettings.hits_dates = Array.isArray(s.hits_dates) ? [...s.hits_dates] : [];
+      const rm = String(s.reminders_mode || "standard").toLowerCase();
+      athleteHydrationSettings.reminders_mode = ["off", "workout_only", "light", "standard", "full", "custom"].includes(rm) ? rm : "standard";
+      const timesArr = Array.isArray(s.reminder_times) ? s.reminder_times.filter((t) => /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(t))) : [];
+      athleteHydrationSettings.reminder_times = athleteHydrationSettings.reminders_mode === "custom"
+        ? (timesArr.length ? [...new Set(timesArr)].sort() : [...WATER_REMINDER_PRESET_SLOTS.standard])
+        : [...(WATER_REMINDER_PRESET_SLOTS[athleteHydrationSettings.reminders_mode] || [])];
+      athleteHydrationSettings.pre_post_workout = athleteHydrationSettings.reminders_mode === "off"
+        ? false
+        : (athleteHydrationSettings.reminders_mode === "workout_only" ? true : (s.pre_post_workout !== undefined ? Boolean(s.pre_post_workout) : true));
+      applyHydrationVisibilityUI();
+      renderWaterSettingsUI();
+    }
+
+    function toggleWaterSettingsPanel() {
+      const panel = document.getElementById("water-settings-panel");
+      const btn = document.getElementById("water-settings-toggle-btn");
+      if (!panel) return;
+      const willOpen = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !willOpen);
+      if (btn) btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      if (willOpen) renderWaterSettingsUI();
+    }
+
+    function selectWaterTargetMode(mode) {
+      if (mode === "custom") {
+        athleteHydrationSettings.target_mode = "custom";
+        athleteHydrationSettings.ramp_enabled = false;
+      } else if (mode === "gradual") {
+        athleteHydrationSettings.target_mode = "auto_weight";
+        athleteHydrationSettings.ramp_enabled = true;
+      } else {
+        athleteHydrationSettings.target_mode = "auto_weight";
+        athleteHydrationSettings.ramp_enabled = false;
+      }
+      renderWaterSettingsUI();
+    }
+
+    function selectWaterHabitualLiters(val) {
+      const num = parseFloat(String(val || "").replace(",", "."));
+      if (Number.isNaN(num)) return;
+      const clamped = Math.max(0.6, Math.min(3.5, Math.round(num * 10) / 10));
+      athleteHydrationSettings.habitual_liters = clamped;
+      athleteHydrationSettings.current_step_liters = Math.round(Math.min(5.5, clamped + (athleteHydrationSettings.step_increment_l || 0.2)) * 10) / 10;
+      athleteHydrationSettings.hits_dates = [];
+      athleteHydrationSettings.target_mode = "auto_weight";
+      athleteHydrationSettings.ramp_enabled = true;
+      renderWaterSettingsUI();
+    }
+
+    async function setHydrationTrackingEnabled(enabled) {
+      athleteHydrationSettings.tracking_enabled = Boolean(enabled);
+      applyHydrationVisibilityUI();
+      await salvaImpostazioniAcqua({ silentClose: true });
+    }
+
+    function selectWaterReminderMode(mode) {
+      if (!["off", "workout_only", "light", "standard", "full", "custom"].includes(mode)) return;
+      athleteHydrationSettings.reminders_mode = mode;
+      if (mode === "off") {
+        athleteHydrationSettings.pre_post_workout = false;
+        athleteHydrationSettings.reminder_times = [];
+      } else if (mode === "workout_only") {
+        athleteHydrationSettings.pre_post_workout = true;
+        athleteHydrationSettings.reminder_times = [];
+      } else if (mode === "custom") {
+        if (!athleteHydrationSettings.reminder_times || athleteHydrationSettings.reminder_times.length === 0) {
+          athleteHydrationSettings.reminder_times = [...WATER_REMINDER_PRESET_SLOTS.standard];
+        }
+      } else {
+        athleteHydrationSettings.reminder_times = [...(WATER_REMINDER_PRESET_SLOTS[mode] || [])];
+      }
+      renderWaterSettingsUI();
+    }
+
+    function toggleWaterPrePost() {
+      if (athleteHydrationSettings.reminders_mode === "off" || athleteHydrationSettings.reminders_mode === "workout_only") return;
+      athleteHydrationSettings.pre_post_workout = !athleteHydrationSettings.pre_post_workout;
+      renderWaterSettingsUI();
+    }
+
+    function toggleWaterCustomTime(hhmm) {
+      athleteHydrationSettings.reminders_mode = "custom";
+      const list = Array.isArray(athleteHydrationSettings.reminder_times) ? [...athleteHydrationSettings.reminder_times] : [];
+      const idx = list.indexOf(hhmm);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+      } else if (list.length < 8) {
+        list.push(hhmm);
+      } else {
+        showToast("⚠️ Puoi impostare al massimo 8 orari promemoria.", "warning");
+        return;
+      }
+      list.sort();
+      athleteHydrationSettings.reminder_times = list;
+      renderWaterSettingsUI();
+    }
+
+    function addCustomWaterTime() {
+      const inp = document.getElementById("water-custom-time-input");
+      const raw = inp ? String(inp.value || "").trim() : "";
+      const m = raw.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+      if (!m) {
+        showToast("⚠️ Inserisci un orario valido (HH:MM).", "warning");
+        return;
+      }
+      const norm = `${m[1].padStart(2, "0")}:${m[2]}`;
+      athleteHydrationSettings.reminders_mode = "custom";
+      const list = Array.isArray(athleteHydrationSettings.reminder_times) ? [...athleteHydrationSettings.reminder_times] : [];
+      if (list.includes(norm)) {
+        showToast(`ℹ️ Orario ${norm} già presente.`, "info");
+        return;
+      }
+      if (list.length >= 8) {
+        showToast("⚠️ Puoi impostare al massimo 8 orari promemoria.", "warning");
+        return;
+      }
+      list.push(norm);
+      list.sort();
+      athleteHydrationSettings.reminder_times = list;
+      renderWaterSettingsUI();
+    }
+
+    function removeCustomWaterTime(hhmm) {
+      athleteHydrationSettings.reminder_times = (athleteHydrationSettings.reminder_times || []).filter((t) => t !== hhmm);
+      renderWaterSettingsUI();
+    }
+
+    function renderWaterSettingsUI() {
+      const tMode = athleteHydrationSettings.target_mode || "auto_weight";
+      const isRamp = tMode !== "custom" && Boolean(athleteHydrationSettings.ramp_enabled);
+      const uiTargetMode = tMode === "custom" ? "custom" : (isRamp ? "gradual" : "auto_weight");
+      const rMode = athleteHydrationSettings.reminders_mode || "standard";
+      const prePost = Boolean(athleteHydrationSettings.pre_post_workout);
+      const times = Array.isArray(athleteHydrationSettings.reminder_times) ? athleteHydrationSettings.reminder_times : [];
+
+      document.querySelectorAll("#water-target-mode-options [data-water-target-mode]").forEach((btn) => {
+        const isActive = btn.getAttribute("data-water-target-mode") === uiTargetMode;
+        btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        btn.classList.remove("btn-tactical--primary", "btn-tactical--secondary");
+        btn.classList.add(isActive ? "btn-tactical--primary" : "btn-tactical--secondary");
+      });
+
+      const customTargetWrap = document.getElementById("water-custom-target-wrap");
+      const rampWrap = document.getElementById("water-ramp-wrap");
+      const dynamicHint = document.getElementById("water-dynamic-hint");
+      const customTargetInput = document.getElementById("water-custom-target-input");
+      if (customTargetWrap) customTargetWrap.classList.toggle("hidden", uiTargetMode !== "custom");
+      if (rampWrap) rampWrap.classList.toggle("hidden", uiTargetMode !== "gradual");
+      if (dynamicHint) dynamicHint.classList.toggle("hidden", uiTargetMode !== "auto_weight");
+      if (customTargetInput && document.activeElement !== customTargetInput) {
+        customTargetInput.value = Number(athleteHydrationSettings.custom_liters || 2.5).toFixed(1);
+      }
+
+      const habVal = Number(athleteHydrationSettings.habitual_liters || 1.5);
+      const habInput = document.getElementById("water-habitual-input");
+      if (habInput && document.activeElement !== habInput) {
+        habInput.value = habVal.toFixed(1);
+      }
+      document.querySelectorAll("#water-ramp-wrap [data-water-habitual]").forEach((btn) => {
+        const bVal = parseFloat(btn.getAttribute("data-water-habitual"));
+        const active = !Number.isNaN(bVal) && Math.abs(bVal - habVal) < 0.05;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+        btn.classList.remove("btn-tactical--primary", "btn-tactical--secondary");
+        btn.classList.add(active ? "btn-tactical--primary" : "btn-tactical--secondary");
+      });
+      const rampProgEl = document.getElementById("water-ramp-progress-label");
+      if (rampProgEl) {
+        const curStep = Number(athleteHydrationSettings.current_step_liters || (habVal + 0.2));
+        const hitsCnt = Array.isArray(athleteHydrationSettings.hits_dates) ? athleteHydrationSettings.hits_dates.length : 0;
+        const reqHits = Number(athleteHydrationSettings.required_hits || 4);
+        const nextStep = Math.min(5.5, curStep + Number(athleteHydrationSettings.step_increment_l || 0.2));
+        rampProgEl.textContent = `Step attuale: ${curStep.toFixed(1)} L · ${hitsCnt}/${reqHits} giorni centrati (≥90%) per salire a ${nextStep.toFixed(1)} L. Nessuna penalità se salti un giorno.`;
+      }
+
+      document.querySelectorAll("#water-reminder-mode-options [data-water-reminder-mode]").forEach((btn) => {
+        const isActive = btn.getAttribute("data-water-reminder-mode") === rMode;
+        btn.setAttribute("aria-pressed", isActive ? "true" : "false");
+        btn.classList.remove("btn-tactical--primary", "btn-tactical--secondary");
+        btn.classList.add(isActive ? "btn-tactical--primary" : "btn-tactical--secondary");
+      });
+
+      const prePostWrap = document.getElementById("water-prepost-wrap");
+      const prePostBtn = document.getElementById("water-prepost-toggle");
+      const prePostLabel = document.getElementById("water-prepost-toggle-label");
+      if (prePostWrap) prePostWrap.classList.toggle("hidden", rMode === "off");
+      if (prePostBtn) {
+        prePostBtn.disabled = (rMode === "off" || rMode === "workout_only");
+        prePostBtn.setAttribute("aria-pressed", prePost ? "true" : "false");
+        prePostBtn.classList.remove("btn-tactical--primary", "btn-tactical--secondary");
+        prePostBtn.classList.add(prePost ? "btn-tactical--primary" : "btn-tactical--secondary");
+      }
+      if (prePostLabel) prePostLabel.textContent = prePost ? "Attivo" : "Disattivo";
+
+      const badge = document.getElementById("water-reminders-badge");
+      if (badge) {
+        const labels = {
+          off: "Spenti (0)",
+          workout_only: "Solo Pre/Post",
+          light: "Leggeri (2/gg)",
+          standard: "Standard (3/gg)",
+          full: "Completi (8/gg)",
+          custom: `Personalizzati (${times.length}/gg)`
+        };
+        badge.textContent = labels[rMode] || "Standard (3/gg)";
+      }
+
+      const summaryEl = document.getElementById("water-active-times-summary");
+      if (summaryEl) {
+        if (rMode === "off") {
+          summaryEl.textContent = "Nessuno (promemoria disattivati)";
+        } else if (rMode === "workout_only") {
+          summaryEl.textContent = "Solo pre (-55') e post (+75') allenamento";
+        } else if (times.length === 0) {
+          summaryEl.textContent = prePost ? "Nessun orario fisso (solo Pre/Post)" : "Nessun orario selezionato";
+        } else {
+          summaryEl.textContent = times.join(", ") + (prePost ? " + Pre/Post" : "");
+        }
+      }
+
+      const customControls = document.getElementById("water-custom-times-controls");
+      if (customControls) customControls.classList.toggle("hidden", rMode !== "custom");
+
+      document.querySelectorAll("#water-custom-slot-chips [data-water-slot]").forEach((chip) => {
+        const slot = chip.getAttribute("data-water-slot");
+        const active = times.includes(slot);
+        chip.setAttribute("aria-pressed", active ? "true" : "false");
+        chip.classList.remove("btn-tactical--primary", "btn-tactical--secondary");
+        chip.classList.add(active ? "btn-tactical--primary" : "btn-tactical--secondary");
+      });
+
+      const extraWrap = document.getElementById("water-extra-custom-times");
+      if (extraWrap) {
+        const extras = times.filter((t) => !WATER_QUICK_CHIP_SLOTS.includes(t));
+        extraWrap.innerHTML = extras.map((t) => (
+          `<button type="button" onclick="removeCustomWaterTime('${escapeHtml(t)}')" class="btn-tactical btn-tactical--primary min-h-[44px] px-2.5 py-1 text-xs font-mono" aria-label="Rimuovi orario ${escapeHtml(t)}">${escapeHtml(t)} ✕</button>`
+        )).join("");
+      }
+    }
+
+    async function salvaImpostazioniAcqua(opts = {}) {
+      const token = getAthleteToken();
+      if (!token) {
+        lockPortalUI();
+        return;
+      }
+      if (athleteHydrationSettings.tracking_enabled !== false && athleteHydrationSettings.target_mode === "custom") {
+        const inp = document.getElementById("water-custom-target-input");
+        const val = inp ? parseFloat(String(inp.value || "").replace(",", ".")) : NaN;
+        if (Number.isNaN(val) || val < 1.5 || val > 5.5) {
+          showToast("⚠️ Inserisci un target acqua fisso tra 1.5 e 5.5 L.", "warning");
+          if (inp) inp.focus();
+          return;
+        }
+        athleteHydrationSettings.custom_liters = Math.round(val * 10) / 10;
+      }
+      if (athleteHydrationSettings.tracking_enabled !== false && athleteHydrationSettings.reminders_mode === "custom" && (!athleteHydrationSettings.reminder_times || athleteHydrationSettings.reminder_times.length === 0) && !athleteHydrationSettings.pre_post_workout) {
+        showToast("⚠️ Seleziona almeno un orario o scegli 'Spenti'.", "warning");
+        return;
+      }
+
+      const btn = document.getElementById("athlete-save-hydration-settings-btn");
+      setButtonLoading(btn, true, "Salvataggio...");
+      if (typeof showHudLoader === "function") {
+        showHudLoader("SALVATAGGIO IDRATAZIONE", "AGGIORNAMENTO TARGET & ORARI PROMEMORIA...");
+      }
+      let didSave = false;
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "athlete_save_hydration_settings",
+            athlete_token: token,
+            tracking_enabled: athleteHydrationSettings.tracking_enabled !== false,
+            target_mode: athleteHydrationSettings.target_mode,
+            custom_liters: athleteHydrationSettings.custom_liters,
+            ramp_enabled: Boolean(athleteHydrationSettings.ramp_enabled),
+            habitual_liters: athleteHydrationSettings.habitual_liters,
+            reminders_mode: athleteHydrationSettings.reminders_mode,
+            reminder_times: athleteHydrationSettings.reminder_times,
+            pre_post_workout: athleteHydrationSettings.pre_post_workout
+          })
+        });
+        const res = await response.json();
+        if (res.status === "ok") {
+          didSave = true;
+          if (res.hydration_settings) {
+            syncHydrationSettingsFromData({ settings: res.hydration_settings });
+          }
+          if (res.target_l) {
+            targetMl = Math.round(Number(res.target_l) * 1000);
+          }
+          updateHydrationUI(currentMl, targetMl, res.target_reason || "");
+          applyHydrationVisibilityUI();
+          if (athleteLatestData) {
+            athleteLatestData.hydration = {
+              ...(athleteLatestData.hydration || {}),
+              tracking_enabled: athleteHydrationSettings.tracking_enabled !== false,
+              target_l: res.target_l || (targetMl / 1000),
+              target_reason: res.target_reason || "",
+              settings: res.hydration_settings || { ...athleteHydrationSettings }
+            };
+          }
+          if (athleteHydrationSettings.tracking_enabled === false) {
+            showToast("🚫 Monitoraggio acqua disattivato (puoi riattivarlo in qualsiasi momento da Oggi).", "info");
+          } else {
+            showToast("✅ Impostazioni acqua e promemoria salvate!", "success");
+          }
+        } else if (res.status === "unauthorized") {
+          logoutAthlete();
+        } else {
+          showToast(res.message || "Impossibile salvare le impostazioni idratazione.", "error");
+        }
+      } catch (err) {
+        showToast("Errore di rete durante il salvataggio delle impostazioni acqua.", "error");
+      } finally {
+        setButtonLoading(btn, false, "💾 Salva Impostazioni Acqua");
+        if (typeof hideHudLoader === "function") {
+          hideHudLoader(didSave ? "IDRATAZIONE AGGIORNATA" : null);
+        }
+      }
     }
 
     function openCustomWaterModal() {
@@ -4674,10 +5304,15 @@
             currentMl = isReset ? 0 : (currentMl + (isCoffee ? 0 : mlVal));
             updateHydrationUI(currentMl, targetMl);
           }
+          if (res.hydration_settings) {
+            syncHydrationSettingsFromData({ settings: res.hydration_settings });
+          }
           if (isReset) {
             showToast("🔄 Idratazione odierna azzerata.", "info");
           } else if (isCoffee) {
             showToast("☕ Caffè registrato! Ricorda di bere acqua per reintegrare i liquidi.", "info");
+          } else if (res.ramp_stepped_up) {
+            showToast(`🎉 <strong>+${mlVal} ml registrati!</strong> Hai centrato 4 giorni: dal prossimo giorno lo step graduale sale di +200 ml!`, "success");
           } else {
             showToast(`💧 <strong>+${mlVal} ml registrati con successo!</strong>`, "success");
           }
@@ -5118,11 +5753,12 @@
         const dt = new Date(y, m, d);
         if (dt.getFullYear() === y && dt.getMonth() === m && dt.getDate() === d) return dt;
       }
-      const itMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      const itMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
       if (itMatch) {
         const d = parseInt(itMatch[1], 10);
         const m = parseInt(itMatch[2], 10) - 1;
-        const y = parseInt(itMatch[3], 10);
+        let y = parseInt(itMatch[3], 10);
+        if (itMatch[3].length === 2) y += 2000;
         const dt = new Date(y, m, d);
         if (dt.getFullYear() === y && dt.getMonth() === m && dt.getDate() === d) return dt;
       }
@@ -6057,6 +6693,7 @@
         if (startInput) startInput.value = startIso;
         if (endInput) {
           if (startIso) endInput.min = startIso;
+          else endInput.removeAttribute("min");
           endInput.value = endIso;
         }
         if (modeSelect) modeSelect.value = normalizeVacationModeSelectValue(existing.mode);
@@ -6272,7 +6909,6 @@
       history: "athlete-history-section",
       questionnaire: "athlete-questionnaire-section",
       weight: "athlete-weight-section",
-      water: "athlete-water-section",
       vacations: "athlete-vacations-section",
       stats: "athlete-stats-section",
       notes: "athlete-notes-section",
@@ -6311,10 +6947,10 @@
       weight: "weight",
       peso: "weight",
       "athlete-weight-section": "weight",
-      water: "water",
-      acqua: "water",
-      hydration: "water",
-      "athlete-water-section": "water",
+      water: "dashboard",
+      acqua: "dashboard",
+      hydration: "dashboard",
+      "athlete-water-section": "dashboard",
       vacations: "vacations",
       ferie: "vacations",
       pause: "vacations",
@@ -6399,11 +7035,29 @@
     let questionnaireWizardStep = 1;
     let questionnaireDraft = createDefaultQuestionnaireDraft();
 
+    const PAST_RACE_CATEGORY_LABELS = {
+      hyrox_single_open: "HYROX Single Open",
+      hyrox_single_pro: "HYROX Single Pro",
+      hyrox_doubles: "HYROX Doubles",
+      trail_utmb_itra: "Trail (UTMB / ITRA)"
+    };
+
     function createDefaultQuestionnaireDraft() {
       return {
         disciplines: [],
         hyroxCategory: "",
         crossTrainingVolume: [],
+        pastRaceCategories: [],
+        raceImprovementGoal: "",
+        strengthExperience: "",
+        recentWeeklyHours: "",
+        longestRun4wKm: "",
+        z2RoadPace: "",
+        z2TrailPace: "",
+        athleteSex: "",
+        ageYears: "",
+        weightKg: "",
+        physiologyContext: "",
         equipment: [],
         gymType: "public",
         daysPerWeek: 4,
@@ -6418,16 +7072,20 @@
           sunday: { enabled: false, start_time: "09:00", max_duration_min: 60 }
         },
         variableSchedule: false,
+        hydrationTracking: true,
         waterTargetMode: "physio",
-        waterLiters: 2.5,
+        waterLiters: 1.5,
         sleepHours: 7.5,
         smartScale: false,
+        deviceBasic: false,
         nutrition: "",
         injuryZones: [],
         injuries: "",
         painVas: 0,
         painZone: "",
-        painNotes: ""
+        painNotes: "",
+        mobilityRoutine: true,
+        conservativeSwap: false
       };
     }
 
@@ -6527,7 +7185,13 @@
       const resolved = resolveTabFromHash(window.location.hash);
       if (!resolved) return;
       switchPortalTab(resolved, { updateHash: false });
-      if (scrollIntoView) {
+      const isWaterRoute = ["water", "acqua", "hydration", "athlete-water-section"].includes(raw);
+      if (isWaterRoute) {
+        const hydCard = document.getElementById("athlete-hydration-card");
+        if (hydCard && typeof hydCard.scrollIntoView === "function") {
+          setTimeout(() => hydCard.scrollIntoView({ behavior: "smooth", block: "center" }), 120);
+        }
+      } else if (scrollIntoView) {
         const panelId = PORTAL_TAB_PANELS[resolved];
         const panel = panelId ? document.getElementById(panelId) : null;
         if (panel && typeof panel.scrollIntoView === "function") {
@@ -8456,6 +9120,8 @@
         if (tok.includes("wallball") || tok.includes("wall ball")) addIfMissing("Wall Ball");
         if (tok.includes("dumbbell") || tok.includes("manubri") || tok.includes("kettlebell") || tok.includes("farmers")) addIfMissing("Dumbbells/Kettlebells");
         if (tok.includes("palestra") || tok.includes("box")) addIfMissing("Accesso Palestra/Box");
+        if (tok.includes("piscina") || tok.includes("nuoto") || tok.includes("swim")) addIfMissing("Piscina / Nuoto");
+        if (tok.includes("tapis") || tok.includes("treadmill")) addIfMissing("Tapis Roulant Inclinato");
       });
       if (gymAccess && (gymAccess.includes("palestra") || gymAccess.includes("box")) && !gymAccess.includes("solo corpo libero")) {
         addIfMissing("Accesso Palestra/Box");
@@ -8514,14 +9180,36 @@
       return 7.5;
     }
 
+    function _mapPastRaceCategoriesFromRaw(rawQ) {
+      const tokens = _splitListValue(rawQ && rawQ.past_race_categories).map((t) => String(t || "").trim().toLowerCase());
+      const out = [];
+      tokens.forEach((tok) => {
+        if (!tok) return;
+        let canon = "";
+        if (Object.prototype.hasOwnProperty.call(PAST_RACE_CATEGORY_LABELS, tok)) {
+          canon = tok;
+        } else if (tok.includes("pro") && tok.includes("hyrox")) {
+          canon = "hyrox_single_pro";
+        } else if (tok.includes("open") && tok.includes("hyrox")) {
+          canon = "hyrox_single_open";
+        } else if (tok.includes("doubl") || tok.includes("doppio")) {
+          canon = "hyrox_doubles";
+        } else if (tok.includes("trail") || tok.includes("utmb") || tok.includes("itra")) {
+          canon = "trail_utmb_itra";
+        }
+        if (canon && !out.includes(canon)) out.push(canon);
+      });
+      return out;
+    }
+
     function parseQuestionnaireFromBackend(rawQ) {
       if (!rawQ || typeof rawQ !== "object") return createDefaultQuestionnaireDraft();
       const rawDays = parseInt(rawQ.days_per_week, 10);
       const daysPerWeek = (!Number.isNaN(rawDays) && rawDays >= 1 && rawDays <= 7) ? rawDays : 4;
-      const rawWater = parseFloat(String(rawQ.water_liters !== undefined && rawQ.water_liters !== null ? rawQ.water_liters : "2.5").replace(",", "."));
-      const waterLiters = (!Number.isNaN(rawWater) && rawWater >= 2.0 && rawWater <= 4.0)
+      const rawWater = parseFloat(String(rawQ.habitual_water_liters !== undefined && rawQ.habitual_water_liters !== null && rawQ.habitual_water_liters !== "" ? rawQ.habitual_water_liters : (rawQ.water_liters !== undefined && rawQ.water_liters !== null ? rawQ.water_liters : "1.5")).replace(",", "."));
+      const waterLiters = (!Number.isNaN(rawWater) && rawWater >= 0.6 && rawWater <= 4.0)
         ? Math.round(rawWater * 10) / 10
-        : 2.5;
+        : 1.5;
       const rawInjuries = String(rawQ.injuries || "").trim();
 
       let rawCross = rawQ.cross_training_volume || [];
@@ -8561,22 +9249,37 @@
         disciplines: _mapDisciplinesFromRaw(rawQ),
         hyroxCategory: _mapHyroxCategoryFromRaw(rawQ),
         crossTrainingVolume: Array.isArray(rawCross) ? rawCross : [],
+        pastRaceCategories: _mapPastRaceCategoriesFromRaw(rawQ),
+        raceImprovementGoal: String(rawQ.race_improvement_goal || "").trim(),
+        strengthExperience: String(rawQ.strength_experience || "").trim(),
+        recentWeeklyHours: (rawQ.recent_weekly_hours !== undefined && rawQ.recent_weekly_hours !== null && rawQ.recent_weekly_hours !== "") ? String(rawQ.recent_weekly_hours) : "",
+        longestRun4wKm: (rawQ.longest_run_last_4w_km !== undefined && rawQ.longest_run_last_4w_km !== null && rawQ.longest_run_last_4w_km !== "") ? String(rawQ.longest_run_last_4w_km) : "",
+        z2RoadPace: String(rawQ.z2_road_pace || "").trim(),
+        z2TrailPace: String(rawQ.z2_trail_pace || "").trim(),
+        athleteSex: String(rawQ.athlete_sex || "").trim(),
+        ageYears: (rawQ.age_years !== undefined && rawQ.age_years !== null && rawQ.age_years !== "") ? String(rawQ.age_years) : "",
+        weightKg: (rawQ.weight_kg !== undefined && rawQ.weight_kg !== null && rawQ.weight_kg !== "") ? String(rawQ.weight_kg) : "",
+        physiologyContext: String(rawQ.physiology_context || "").trim(),
         equipment: _mapEquipmentFromRaw(rawQ),
         gymType: gymType,
         daysPerWeek,
         timeSlot: _mapTimeSlotFromRaw(rawQ.habitual_time),
         weeklySchedule: sched || defaultSched,
         variableSchedule: Boolean(rawQ.variable_schedule),
-        waterTargetMode: rawQ.water_target_mode === "custom" ? "custom" : "physio",
+        hydrationTracking: rawQ.hydration_tracking !== false && String(rawQ.water_target_mode || "").toLowerCase() !== "off",
+        waterTargetMode: String(rawQ.water_target_mode || "").toLowerCase() === "off" || rawQ.hydration_tracking === false ? "off" : (rawQ.water_target_mode === "custom" ? "custom" : "physio"),
         waterLiters,
         sleepHours: _parseSleepHoursFromRaw(rawQ),
         smartScale: Boolean(rawQ.smart_scale),
+        deviceBasic: String(rawQ.device_profile || "").trim().toLowerCase() === "basic",
         nutrition: String(rawQ.nutrition || "").trim(),
         injuryZones: _mapInjuryZonesFromRaw(rawQ),
         injuries: rawInjuries.toLowerCase() === "nessuno" ? "" : rawInjuries,
         painVas: painVas,
         painZone: String(rawQ.pain_zone || "").trim(),
-        painNotes: String(rawQ.pain_notes || "").trim()
+        painNotes: String(rawQ.pain_notes || "").trim(),
+        mobilityRoutine: rawQ.mobility_routine !== false,
+        conservativeSwap: Boolean(rawQ.conservative_cardio_swap)
       };
     }
 
@@ -8607,7 +9310,7 @@
       if (Array.isArray(draft.disciplines) && draft.disciplines.length > 0) score += 20;
       if (Array.isArray(draft.equipment) && draft.equipment.length > 0) score += 20;
       if (draft.daysPerWeek >= 1 && draft.daysPerWeek <= 7 && draft.timeSlot) score += 20;
-      if (draft.waterLiters >= 2.0 && draft.sleepHours >= 4.0) score += 20;
+      if ((draft.hydrationTracking === false || draft.waterTargetMode === "off" || draft.waterLiters >= 0.6) && draft.sleepHours >= 4.0) score += 20;
       if ((Array.isArray(draft.injuryZones) && draft.injuryZones.length > 0) || (draft.injuries && draft.injuries.trim() !== "")) score += 20;
       return score;
     }
@@ -8631,6 +9334,12 @@
       const crossTrainBadge = (Array.isArray(parsed.crossTrainingVolume) && parsed.crossTrainingVolume.length > 0)
         ? `<div class="text-xs text-slate-300 mt-1">Cross-training: <span class="text-[#2dd4bf] font-mono">${escapeHtml(parsed.crossTrainingVolume.join(", "))}</span></div>`
         : "";
+      const pastCatsLabels = (Array.isArray(parsed.pastRaceCategories) ? parsed.pastRaceCategories : [])
+        .map((k) => PAST_RACE_CATEGORY_LABELS[k] || k)
+        .filter(Boolean);
+      const pastRacesSummaryHtml = (pastCatsLabels.length > 0 || parsed.raceImprovementGoal)
+        ? `<div class="text-xs text-slate-300 mt-1.5 space-y-0.5">${pastCatsLabels.length > 0 ? `<div>Gare già disputate: <span class="text-[#f3d87a] font-medium">${escapeHtml(pastCatsLabels.join(" • "))}</span></div>` : ""}${parsed.raceImprovementGoal ? `<div>Obiettivo miglioramento: <span class="text-white font-medium">${escapeHtml(parsed.raceImprovementGoal)}</span></div>` : ""}</div>`
+        : "";
       const gymTypeMap = { public: "Palestra Pubblica (Commerciale)", private: "Box / Studio Privato", home: "Home Gym" };
       const gymTypeLabel = gymTypeMap[parsed.gymType] || "Palestra Pubblica";
       const equipmentHtml = parsed.equipment.length > 0
@@ -8652,12 +9361,33 @@
       const varSchedBadge = parsed.variableSchedule
         ? '<span class="ml-2 px-2 py-0.5 rounded bg-sky-500/20 text-sky-400 border border-sky-500/40 text-xs font-mono">Orari variabili ON</span>'
         : "";
+      const lockedDaysCount = Object.values(parsed.weeklySchedule || {}).filter((d) => d && d.external_locked).length;
+      const lockedBadge = lockedDaysCount > 0
+        ? `<div class="text-xs text-amber-300 mt-1">Impegni fissi bloccati: <span class="font-mono">${lockedDaysCount} gg/sett</span></div>`
+        : "";
+      const baselineParts = [];
+      if (parsed.strengthExperience) baselineParts.push(`Forza: ${parsed.strengthExperience}`);
+      if (parsed.recentWeeklyHours) baselineParts.push(`${parsed.recentWeeklyHours} h/sett`);
+      if (parsed.longestRun4wKm) baselineParts.push(`Lungo 4s: ${parsed.longestRun4wKm} km`);
+      if (parsed.z2RoadPace) baselineParts.push(`Z2 Strada: ${parsed.z2RoadPace}`);
+      if (parsed.z2TrailPace) baselineParts.push(`Z2 Trail: ${parsed.z2TrailPace}`);
+      const baselineHtml = baselineParts.length > 0
+        ? `<div class="text-xs text-slate-300 mt-1">Baseline: <span class="text-white font-mono">${escapeHtml(baselineParts.join(" · "))}</span></div>`
+        : "";
+      const deviceSummaryBadge = parsed.deviceBasic
+        ? '<div class="text-xs text-amber-300 mt-1">Telemetria: <span class="font-mono">Orologio base (passo/RPE)</span></div>'
+        : "";
+      const swapSummaryBadge = parsed.conservativeSwap
+        ? '<div class="text-xs text-amber-300 mt-1">Tutela articolare: <span class="font-mono">Sostituzione Bici/Nuoto ON</span></div>'
+        : "";
 
       grid.innerHTML = [
         `<div class="hud-summary-tile space-y-1.5">
           <div class="text-xs font-mono uppercase tracking-wider text-[var(--ds-accent)] font-bold">01 // Focus &amp; Discipline</div>
           <div class="text-sm font-bold text-white flex items-center flex-wrap gap-1">${escapeHtml(disciplinesText)}${hyroxCatBadge}</div>
           ${crossTrainBadge}
+          ${pastRacesSummaryHtml}
+          ${baselineHtml}
         </div>`,
         `<div class="hud-summary-tile space-y-2">
           <div class="flex items-center justify-between">
@@ -8668,6 +9398,7 @@
           </div>
           <div class="text-sm font-bold text-white">${escapeHtml(String(parsed.daysPerWeek))} gg/settimana • ${escapeHtml(parsed.timeSlot)}${varSchedBadge}</div>
           <div class="text-xs text-slate-300 mt-1">Setup: <span class="text-white font-medium">${escapeHtml(gymTypeLabel)}</span></div>
+          ${lockedBadge}
         </div>`,
         `<div class="hud-summary-tile space-y-2 md:col-span-2">
           <div class="text-xs font-mono uppercase tracking-wider text-[#f3d87a] font-bold">03 // Attrezzatura Disponibile</div>
@@ -8675,7 +9406,8 @@
         </div>`,
         `<div class="hud-summary-tile space-y-1.5">
           <div class="text-xs font-mono uppercase tracking-wider text-[#2dd4bf] font-bold">04 // Idratazione, Sonno &amp; Nutrizione</div>
-          <div class="text-sm font-bold text-white">Target ${escapeHtml(parsed.waterLiters.toFixed(1))} L/giorno (${parsed.waterTargetMode === "custom" ? "Custom" : "Fisiologico"}) • Sonno ${escapeHtml(parsed.sleepHours.toFixed(1))} h • Bilancia Smart: ${parsed.smartScale ? "Sì" : "No"}</div>
+          <div class="text-sm font-bold text-white">${parsed.hydrationTracking === false || parsed.waterTargetMode === "off" ? "Idratazione disattivata" : `Abitudine ~${escapeHtml(parsed.waterLiters.toFixed(1))} L/gg (${parsed.waterLiters <= 2.0 ? "Percorso Graduale" : "Dinamico"})`} • Sonno ${escapeHtml(parsed.sleepHours.toFixed(1))} h • Bilancia Smart: ${parsed.smartScale ? "Sì" : "No"}</div>
+          ${deviceSummaryBadge}
           ${nutritionNote}
         </div>`,
         `<div class="hud-summary-tile space-y-2">
@@ -8687,6 +9419,7 @@
           </div>
           <div class="text-sm font-bold text-white">${escapeHtml(injuriesText)}</div>
           ${vasBadgeHtml}
+          ${swapSummaryBadge}
           ${clinicalNote}
         </div>`
       ].join("");
@@ -8859,8 +9592,22 @@
       syncWizardControls();
     }
 
+    function togglePastRaceCategory(cat, forceState) {
+      if (!Array.isArray(questionnaireDraft.pastRaceCategories)) questionnaireDraft.pastRaceCategories = [];
+      const idx = questionnaireDraft.pastRaceCategories.indexOf(cat);
+      const shouldAdd = typeof forceState === "boolean" ? forceState : (idx < 0);
+      if (shouldAdd && idx < 0) questionnaireDraft.pastRaceCategories.push(cat);
+      else if (!shouldAdd && idx >= 0) questionnaireDraft.pastRaceCategories.splice(idx, 1);
+      syncWizardControls();
+    }
+
     function selectQuestionnaireGymType(type) {
       questionnaireDraft.gymType = type || "public";
+      syncWizardControls();
+    }
+
+    function selectStrengthExperience(exp) {
+      questionnaireDraft.strengthExperience = (questionnaireDraft.strengthExperience === exp) ? "" : exp;
       syncWizardControls();
     }
 
@@ -8869,11 +9616,20 @@
       const enEl = document.getElementById(`q-sched-enabled-${day}`);
       const timeEl = document.getElementById(`q-sched-time-${day}`);
       const durEl = document.getElementById(`q-sched-duration-${day}`);
-      questionnaireDraft.weeklySchedule[day] = {
+      const lockEl = document.getElementById(`q-sched-locked-${day}`);
+      const lockLblEl = document.getElementById(`q-sched-lock-label-${day}`);
+      const isLocked = lockEl ? Boolean(lockEl.checked) : false;
+      if (lockLblEl) lockLblEl.classList.toggle("hidden", !isLocked);
+      const dayEntry = {
         enabled: enEl ? Boolean(enEl.checked) : false,
         start_time: timeEl ? String(timeEl.value || "18:00") : "18:00",
         max_duration_min: durEl ? Math.max(15, Math.min(360, parseInt(durEl.value, 10) || 60)) : 60
       };
+      if (isLocked) {
+        dayEntry.external_locked = true;
+        if (lockLblEl && lockLblEl.value.trim()) dayEntry.external_label = lockLblEl.value.trim();
+      }
+      questionnaireDraft.weeklySchedule[day] = dayEntry;
 
       const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
       let count = 0;
@@ -8901,7 +9657,13 @@
     }
 
     function selectQuestionnaireWaterMode(mode) {
-      questionnaireDraft.waterTargetMode = mode === "custom" ? "custom" : "physio";
+      if (mode === "off") {
+        questionnaireDraft.hydrationTracking = false;
+        questionnaireDraft.waterTargetMode = "off";
+      } else {
+        questionnaireDraft.hydrationTracking = true;
+        questionnaireDraft.waterTargetMode = mode === "custom" ? "custom" : "physio";
+      }
       syncWizardControls();
     }
 
@@ -8933,12 +9695,23 @@
 
     function setQuestionnaireWater(val) {
       const num = parseFloat(String(val).replace(",", "."));
-      const clamped = Number.isNaN(num) ? 2.5 : Math.max(2.0, Math.min(4.0, Math.round(num * 10) / 10));
+      const clamped = Number.isNaN(num) ? 1.5 : Math.max(0.6, Math.min(3.5, Math.round(num * 10) / 10));
       questionnaireDraft.waterLiters = clamped;
       const range = document.getElementById("q-water-range");
       const lbl = document.getElementById("q-water-value-label");
+      const hint = document.getElementById("q-water-physio-hint");
       if (range) range.value = String(clamped);
-      if (lbl) lbl.textContent = `${clamped.toFixed(1)} L`;
+      const isOff = questionnaireDraft.hydrationTracking === false || questionnaireDraft.waterTargetMode === "off";
+      if (lbl) lbl.textContent = isOff ? "Disattivato" : `~${clamped.toFixed(1)} L/gg`;
+      if (hint) {
+        if (isOff) {
+          hint.textContent = "🚫 Il riquadro idratazione resterà nascosto da Oggi (potrai sempre riattivarlo con 1 tap) e non riceverai promemoria acqua.";
+        } else if (clamped <= 2.0) {
+          hint.textContent = `🐢 Partiremo con un percorso graduale adattivo da ${(clamped + 0.2).toFixed(1)} L (+200 ml ogni 4 giorni centrati) senza forzarti subito al massimo.`;
+        } else {
+          hint.textContent = "⚡ Calibreremo il tuo target dinamico ogni giorno su peso, stagione/temperatura e seduta prevista.";
+        }
+      }
     }
 
     function adjustQuestionnaireWater(delta) {
@@ -9011,6 +9784,38 @@
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
 
+      document.querySelectorAll("[data-q-past-race-cat]").forEach((chk) => {
+        const val = chk.getAttribute("data-q-past-race-cat");
+        chk.checked = Array.isArray(questionnaireDraft.pastRaceCategories) && questionnaireDraft.pastRaceCategories.includes(val);
+      });
+      const impGoalEl = document.getElementById("q-race-improvement-goal");
+      if (impGoalEl && impGoalEl.value !== (questionnaireDraft.raceImprovementGoal || "")) {
+        impGoalEl.value = questionnaireDraft.raceImprovementGoal || "";
+      }
+
+      document.querySelectorAll("[data-q-strength-exp]").forEach((btn) => {
+        const val = btn.getAttribute("data-q-strength-exp");
+        const active = (questionnaireDraft.strengthExperience || "") === val;
+        btn.classList.toggle("is-selected", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      const recHrsEl = document.getElementById("q-recent-hours");
+      if (recHrsEl && recHrsEl.value !== (questionnaireDraft.recentWeeklyHours || "")) recHrsEl.value = questionnaireDraft.recentWeeklyHours || "";
+      const lng4wEl = document.getElementById("q-longest-4w");
+      if (lng4wEl && lng4wEl.value !== (questionnaireDraft.longestRun4wKm || "")) lng4wEl.value = questionnaireDraft.longestRun4wKm || "";
+      const z2RoadEl = document.getElementById("q-z2-road");
+      if (z2RoadEl && z2RoadEl.value !== (questionnaireDraft.z2RoadPace || "")) z2RoadEl.value = questionnaireDraft.z2RoadPace || "";
+      const z2TrailEl = document.getElementById("q-z2-trail");
+      if (z2TrailEl && z2TrailEl.value !== (questionnaireDraft.z2TrailPace || "")) z2TrailEl.value = questionnaireDraft.z2TrailPace || "";
+      const sexEl = document.getElementById("q-athlete-sex");
+      if (sexEl && sexEl.value !== (questionnaireDraft.athleteSex || "")) sexEl.value = questionnaireDraft.athleteSex || "";
+      const ageEl = document.getElementById("q-age-years");
+      if (ageEl && ageEl.value !== (questionnaireDraft.ageYears || "")) ageEl.value = questionnaireDraft.ageYears || "";
+      const wtEl = document.getElementById("q-weight-kg");
+      if (wtEl && wtEl.value !== (questionnaireDraft.weightKg || "")) wtEl.value = questionnaireDraft.weightKg || "";
+      const physEl = document.getElementById("q-physiology-context");
+      if (physEl && physEl.value !== (questionnaireDraft.physiologyContext || "")) physEl.value = questionnaireDraft.physiologyContext || "";
+
       document.querySelectorAll("[data-q-equip]").forEach((btn) => {
         const val = btn.getAttribute("data-q-equip");
         const active = questionnaireDraft.equipment.includes(val);
@@ -9046,24 +9851,30 @@
         const enEl = document.getElementById(`q-sched-enabled-${d}`);
         const timeEl = document.getElementById(`q-sched-time-${d}`);
         const durEl = document.getElementById(`q-sched-duration-${d}`);
+        const lockEl = document.getElementById(`q-sched-locked-${d}`);
+        const lockLblEl = document.getElementById(`q-sched-lock-label-${d}`);
         if (enEl) enEl.checked = Boolean(item.enabled);
         if (timeEl && item.start_time) timeEl.value = item.start_time;
         if (durEl && item.max_duration_min) durEl.value = item.max_duration_min;
+        const isLocked = Boolean(item.external_locked);
+        if (lockEl) lockEl.checked = isLocked;
+        if (lockLblEl) {
+          lockLblEl.classList.toggle("hidden", !isLocked);
+          if (lockLblEl.value !== (item.external_label || "")) lockLblEl.value = item.external_label || "";
+        }
       });
       const varSchedEl = document.getElementById("q-variable-schedule");
       if (varSchedEl) varSchedEl.checked = Boolean(questionnaireDraft.variableSchedule);
 
-      const isPhysio = questionnaireDraft.waterTargetMode !== "custom";
+      const isWaterOff = questionnaireDraft.hydrationTracking === false || questionnaireDraft.waterTargetMode === "off";
       document.querySelectorAll("[data-q-water-mode]").forEach((btn) => {
         const val = btn.getAttribute("data-q-water-mode");
-        const active = (val === "custom" && !isPhysio) || (val === "physio" && isPhysio);
+        const active = (val === "off" && isWaterOff) || (val !== "off" && !isWaterOff);
         btn.classList.toggle("is-selected-teal", active);
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
-      const waterSliderWrap = document.getElementById("q-water-custom-slider-wrap");
-      const waterPhysioHint = document.getElementById("q-water-physio-hint");
-      if (waterSliderWrap) waterSliderWrap.classList.toggle("hidden", isPhysio);
-      if (waterPhysioHint) waterPhysioHint.classList.toggle("hidden", !isPhysio);
+      const waterHabWrap = document.getElementById("q-water-habitual-wrap");
+      if (waterHabWrap) waterHabWrap.classList.toggle("hidden", isWaterOff);
 
       setQuestionnaireWater(questionnaireDraft.waterLiters);
       setQuestionnaireSleep(questionnaireDraft.sleepHours);
@@ -9123,6 +9934,12 @@
 
       const clinEl = document.getElementById("q-clinical-notes");
       if (clinEl) clinEl.value = questionnaireDraft.injuries || "";
+      const mobEl = document.getElementById("q-mobility-routine");
+      if (mobEl) mobEl.checked = questionnaireDraft.mobilityRoutine !== false;
+      const devBasicEl = document.getElementById("q-device-basic");
+      if (devBasicEl) devBasicEl.checked = Boolean(questionnaireDraft.deviceBasic);
+      const swapEl = document.getElementById("q-conservative-swap");
+      if (swapEl) swapEl.checked = Boolean(questionnaireDraft.conservativeSwap);
     }
 
     async function fetchAthleteQuestionnaire() {
@@ -9177,6 +9994,76 @@
       }
     }
 
+    function buildQuestionnairePayload(mergedNotes, injuryText, gymAccessLabel, effectiveHyroxCategory) {
+      const val = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : "";
+      };
+      const recHrs = val("q-recent-hours");
+      const lng4w = val("q-longest-4w");
+      const z2Road = val("q-z2-road");
+      const z2Trail = val("q-z2-trail");
+      if (recHrs) questionnaireDraft.recentWeeklyHours = recHrs;
+      if (lng4w) questionnaireDraft.longestRun4wKm = lng4w;
+      if (z2Road) questionnaireDraft.z2RoadPace = z2Road;
+      if (z2Trail) questionnaireDraft.z2TrailPace = z2Trail;
+      const sx = val("q-athlete-sex");
+      const ag = val("q-age-years");
+      const wt = val("q-weight-kg");
+      const ph = val("q-physiology-context");
+      questionnaireDraft.athleteSex = sx;
+      questionnaireDraft.ageYears = ag;
+      questionnaireDraft.weightKg = wt;
+      questionnaireDraft.physiologyContext = ph;
+      const gType = questionnaireDraft.gymType || "public";
+      const gNotes = gType === "public" ? "Palestra pubblica/affollata" : (gType === "private" ? "Box/Studio privato" : "Home Gym");
+      const payload = {
+        focus: questionnaireDraft.disciplines.join(" + "),
+        disciplines: [...questionnaireDraft.disciplines],
+        cross_training_volume: questionnaireDraft.crossTrainingVolume || [],
+        past_race_categories: Array.isArray(questionnaireDraft.pastRaceCategories) ? [...questionnaireDraft.pastRaceCategories] : [],
+        race_improvement_goal: questionnaireDraft.raceImprovementGoal || "",
+        strength_experience: questionnaireDraft.strengthExperience || "",
+        recent_weekly_hours: questionnaireDraft.recentWeeklyHours || "",
+        longest_run_last_4w_km: questionnaireDraft.longestRun4wKm || "",
+        z2_road_pace: questionnaireDraft.z2RoadPace || "",
+        z2_trail_pace: questionnaireDraft.z2TrailPace || "",
+        athlete_sex: questionnaireDraft.athleteSex || "",
+        age_years: questionnaireDraft.ageYears || "",
+        weight_kg: questionnaireDraft.weightKg || "",
+        physiology_context: questionnaireDraft.physiologyContext || "",
+        goals: effectiveHyroxCategory ? `Categoria Hyrox: ${effectiveHyroxCategory}` : "",
+        equipment: questionnaireDraft.equipment.length > 0 ? [...questionnaireDraft.equipment] : "",
+        gym_access: gymAccessLabel,
+        gym_environment: { type: gType, notes: gNotes },
+        days_per_week: questionnaireDraft.daysPerWeek,
+        habitual_time: questionnaireDraft.timeSlot,
+        weekly_schedule: questionnaireDraft.weeklySchedule,
+        variable_schedule: Boolean(questionnaireDraft.variableSchedule),
+        hydration_tracking: questionnaireDraft.hydrationTracking !== false && questionnaireDraft.waterTargetMode !== "off",
+        water_target_mode: questionnaireDraft.waterTargetMode || "physio",
+        habitual_water_liters: questionnaireDraft.waterLiters,
+        water_liters: questionnaireDraft.waterLiters,
+        sleep_tracking: !questionnaireDraft.deviceBasic && questionnaireDraft.sleepHours > 0,
+        sleep_hours: questionnaireDraft.sleepHours,
+        smart_scale: questionnaireDraft.smartScale,
+        device_profile: questionnaireDraft.deviceBasic ? "basic" : "full_telemetry",
+        nutrition: questionnaireDraft.nutrition || "",
+        injury_zones: questionnaireDraft.injuryZones.length > 0 ? [...questionnaireDraft.injuryZones] : "",
+        injuries: injuryText,
+        pain_vas: questionnaireDraft.painVas || 0,
+        pain_zone: questionnaireDraft.painZone || "",
+        pain_notes: questionnaireDraft.painNotes || "",
+        mobility_routine: questionnaireDraft.mobilityRoutine !== false,
+        conservative_cardio_swap: Boolean(questionnaireDraft.conservativeSwap),
+        notes: mergedNotes
+      };
+      if (effectiveHyroxCategory) {
+        payload.hyrox_category = { division: effectiveHyroxCategory };
+      }
+      return payload;
+    }
+
     async function saveAthleteQuestionnaire() {
       const token = getAthleteToken();
       if (!token) {
@@ -9187,6 +10074,18 @@
       if (!Array.isArray(questionnaireDraft.disciplines) || questionnaireDraft.disciplines.length === 0) {
         showToast("⚠️ Seleziona almeno una disciplina prima di salvare.", "warning");
         goToQuestionnaireStep(1);
+        return;
+      }
+      const schedDays = Object.values(questionnaireDraft.weeklySchedule || {});
+      const enabledDays = schedDays.filter((d) => d && d.enabled);
+      if (enabledDays.length === 0) {
+        showToast("⚠️ Attiva almeno 1 giorno disponibile prima di salvare.", "warning");
+        goToQuestionnaireStep(3);
+        return;
+      }
+      if (enabledDays.every((d) => Number(d.max_duration_min || 60) < 15)) {
+        showToast("⚠️ Budget orario minimo di almeno 15 minuti su almeno un giorno.", "warning");
+        goToQuestionnaireStep(3);
         return;
       }
 
@@ -9217,38 +10116,15 @@
       if (pZoneEl) questionnaireDraft.painZone = pZoneEl.value.trim();
       const pNotesEl = document.getElementById("q-pain-notes");
       if (pNotesEl) questionnaireDraft.painNotes = pNotesEl.value.trim();
+      const impGoalInput = document.getElementById("q-race-improvement-goal");
+      if (impGoalInput) questionnaireDraft.raceImprovementGoal = impGoalInput.value.trim();
 
-      const questionnairePayload = {
-        focus: questionnaireDraft.disciplines.join(" + "),
-        disciplines: [...questionnaireDraft.disciplines],
-        cross_training_volume: questionnaireDraft.crossTrainingVolume || [],
-        goals: effectiveHyroxCategory ? `Categoria Hyrox: ${effectiveHyroxCategory}` : "",
-        equipment: questionnaireDraft.equipment.length > 0 ? [...questionnaireDraft.equipment] : "",
-        gym_access: gymAccessLabel,
-        gym_environment: {
-          type: questionnaireDraft.gymType || "public",
-          notes: questionnaireDraft.gymType === "public" ? "Palestra pubblica/affollata" : (questionnaireDraft.gymType === "private" ? "Box/Studio privato" : "Home Gym")
-        },
-        days_per_week: questionnaireDraft.daysPerWeek,
-        habitual_time: questionnaireDraft.timeSlot,
-        weekly_schedule: questionnaireDraft.weeklySchedule,
-        variable_schedule: Boolean(questionnaireDraft.variableSchedule),
-        water_target_mode: questionnaireDraft.waterTargetMode || "physio",
-        water_liters: questionnaireDraft.waterLiters,
-        sleep_tracking: questionnaireDraft.sleepHours > 0,
-        sleep_hours: questionnaireDraft.sleepHours,
-        smart_scale: questionnaireDraft.smartScale,
-        nutrition: questionnaireDraft.nutrition || "",
-        injury_zones: questionnaireDraft.injuryZones.length > 0 ? [...questionnaireDraft.injuryZones] : "",
-        injuries: injuryText,
-        pain_vas: questionnaireDraft.painVas || 0,
-        pain_zone: questionnaireDraft.painZone || "",
-        pain_notes: questionnaireDraft.painNotes || "",
-        notes: mergedNotes
-      };
-      if (effectiveHyroxCategory) {
-        questionnairePayload.hyrox_category = { division: effectiveHyroxCategory };
-      }
+      const questionnairePayload = buildQuestionnairePayload(
+        mergedNotes,
+        injuryText,
+        gymAccessLabel,
+        effectiveHyroxCategory
+      );
 
       const saveBtn = document.getElementById("wizard-save-btn");
       setButtonLoading(saveBtn, true, "Salvataggio...");
@@ -9274,12 +10150,18 @@
             : questionnairePayload;
           questionnaireEditing = false;
           renderQuestionnaireView();
-          updateHydrationUI(currentMl, Math.round(questionnaireDraft.waterLiters * 1000));
+          athleteHydrationSettings.tracking_enabled = questionnaireDraft.hydrationTracking !== false && questionnaireDraft.waterTargetMode !== "off";
+          applyHydrationVisibilityUI();
+          if (athleteHydrationSettings.tracking_enabled && typeof loadAthleteData === "function") {
+            loadAthleteData(true);
+          }
           showToast("💾 <strong>Profilo Tecnico salvato!</strong> Il Coach utilizzerà questi dati per le tue schede.", "success");
           didSaveQ = true;
         } else if (res.status === "unauthorized") {
           logoutAthlete();
           showAuthError("Sessione scaduta. Richiedi un nuovo codice.");
+        } else if (res.status === "validation_error") {
+          showToast("⚠️ " + (res.message || "Verifica i campi del questionario prima di salvare."), "warning");
         } else {
           showToast(res.message || "Impossibile salvare il profilo tecnico.", "error");
         }

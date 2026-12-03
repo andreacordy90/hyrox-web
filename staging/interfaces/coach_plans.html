@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark" class="dark">
+<head>
+  <meta name="build-sha" content="ef8614ff495f">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Piani & Macrocicli Atleti | Coach</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="assets/ui-feedback.css">
+  <link rel="stylesheet" href="assets/theme.css">
+  <meta name="theme-color" content="#0b1120">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("coach_plans_theme") || "dark";
+        document.documentElement.setAttribute("data-theme", saved === "light" ? "light" : "dark");
+        if (saved === "light") document.documentElement.classList.remove("dark");
+        else document.documentElement.classList.add("dark");
+      } catch (e) {}
+    })();
+  </script>
+  <script src="assets/ui-feedback.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    [data-theme="light"] { color-scheme: light; }
+    body {
+      margin: 0;
+      padding: 1rem 1.25rem 3rem;
+      background: #0b1120;
+      color: #e2e8f0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    [data-theme="light"] body { background: #f1f5f9 !important; color: #0f172a !important; }
+    [data-theme="light"] .card-surface { background: #ffffff !important; border-color: #cbd5e1 !important; box-shadow: 0 2px 8px rgba(15,23,42,0.06) !important; }
+    [data-theme="light"] .panel-sub { background: #f8fafc !important; border-color: #cbd5e1 !important; }
+    [data-theme="light"] .table-wrap { border-color: #cbd5e1 !important; }
+    [data-theme="light"] th, [data-theme="light"] td { border-color: #cbd5e1 !important; color: #1e293b !important; }
+    [data-theme="light"] thead { background: #e2e8f0 !important; }
+    [data-theme="light"] .muted-txt { color: #475569 !important; }
+    [data-theme="light"] .heading-txt { color: #0f172a !important; }
+    [data-theme="light"] .chip-btn { background: #ffffff !important; color: #1e293b !important; border-color: #cbd5e1 !important; }
+    [data-theme="light"] .chip-btn.is-active { background: #0284c7 !important; color: #ffffff !important; border-color: #0284c7 !important; }
+    [data-theme="light"] .pill-badge { color: #0f172a !important; background: #e2e8f0 !important; border-color: #cbd5e1 !important; }
+    [data-theme="light"] input[type="text"], [data-theme="light"] input[type="search"] {
+      background: #ffffff !important; color: #0f172a !important; border-color: #cbd5e1 !important;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    th, td { border-bottom: 1px solid #1e293b; padding: 0.35rem 0.5rem; text-align: left; vertical-align: top; }
+    thead th { background: rgba(15, 23, 42, 0.75); color: #94a3b8; font-weight: 700; text-transform: uppercase; font-size: 0.70rem; letter-spacing: 0.04em; }
+    details summary { cursor: pointer; user-select: none; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- TOP HEADER BAR (Stile Persona Sandbox + Coach HQ) -->
+  <header class="card-surface rounded-2xl bg-slate-900/90 border border-slate-800 p-4 mb-5 sticky top-2 z-30 backdrop-blur-md">
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3 flex-wrap">
+        <a href="coach_dashboard.html" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition" title="Torna alla Coach Dashboard">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          <span>Dashboard Coach</span>
+        </a>
+        <div>
+          <h1 class="heading-txt text-lg sm:text-xl font-extrabold tracking-tight text-white m-0">
+            🏋️ Visualizzatore Piani &amp; Macrocicli Atleti
+          </h1>
+          <p class="muted-txt text-xs text-slate-400 m-0">
+            Coach: <strong class="text-slate-200 heading-txt">Coach</strong> · Vista stile Sandbox (Ciclo completo <code>Base → Build → Peak → Taper → Race</code> + Piano Reale su Foglio)
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="plans-summary-counter" class="pill-badge px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
+          0 atleti
+        </span>
+        <span id="plans-loading-status" class="hidden pill-badge px-2.5 py-1.5 rounded-xl text-xs font-mono bg-sky-500/15 text-sky-300 border border-sky-500/35">
+          Caricamento...
+        </span>
+        <div class="inline-flex rounded-xl border border-slate-700 overflow-hidden" role="group" aria-label="Vista globale card">
+          <button type="button" id="btn-global-view-cycle" onclick="setGlobalPlanViewMode('cycle')" class="chip-btn is-active min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-cyan-600 text-white transition">
+            🔭 Proiezione Ciclo
+          </button>
+          <button type="button" id="btn-global-view-sheet" onclick="setGlobalPlanViewMode('sheet')" class="chip-btn min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            📋 Foglio Reale
+          </button>
+        </div>
+        <button type="button" id="btn-load-all-plans" onclick="loadAllAthletePlans(true)" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-rotate" aria-hidden="true"></i>
+          <span>Carica / Aggiorna Tutti</span>
+        </button>
+        <button type="button" id="btn-toggle-expand-all" onclick="toggleAllEvolutionDetails()" class="chip-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          📂 Espandi Cicli
+        </button>
+        <button type="button" id="btn-toggle-plans-theme" onclick="toggleCoachPlansTheme()" class="chip-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          🌓 Tema
+        </button>
+      </div>
+    </div>
+
+    <!-- FILTER & QUICK ATHLETE CHIPS BAR -->
+    <div id="plans-filter-toolbar" class="mt-3 pt-3 border-t border-slate-800 flex flex-col gap-2.5 hidden">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="relative w-full sm:w-72">
+          <label for="plans-search-input" class="sr-only">Cerca atleta, disciplina o gara</label>
+          <input type="search" id="plans-search-input" oninput="renderAthletePlanCards()" placeholder="Cerca atleta, gara o disciplina..." class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-100 placeholder-slate-400 focus:outline-none focus:border-cyan-400">
+          <i class="fa-solid fa-magnifying-glass absolute left-2.5 top-2.5 text-slate-400 text-xs" aria-hidden="true"></i>
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="plans-risk-filters">
+          <button type="button" onclick="setPlansRiskFilter('all')" data-filter="all" class="chip-btn is-active min-h-[34px] shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold bg-cyan-600 text-white border border-cyan-500 transition">Tutti</button>
+          <button type="button" onclick="setPlansRiskFilter('alert')" data-filter="alert" class="chip-btn min-h-[34px] shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-amber-300 border border-amber-500/30 transition">⚠️ Alert / Blocchi</button>
+          <button type="button" onclick="setPlansRiskFilter('red')" data-filter="red" class="chip-btn min-h-[34px] shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-rose-300 border border-rose-500/30 transition">🔴 Rosso</button>
+          <button type="button" onclick="setPlansRiskFilter('yellow')" data-filter="yellow" class="chip-btn min-h-[34px] shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-amber-300 border border-amber-500/30 transition">🟡 Giallo</button>
+          <button type="button" onclick="setPlansRiskFilter('green')" data-filter="green" class="chip-btn min-h-[34px] shrink-0 px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-emerald-300 border border-emerald-500/30 transition">🟢 Verde</button>
+          <button type="button" id="btn-clear-focused-athlete" onclick="clearFocusedAthlete()" class="hidden min-h-[34px] shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-400/40 transition">
+            Mostra tutto il Roster
+          </button>
+        </div>
+      </div>
+      <div id="plans-athlete-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+    </div>
+  </header>
+
+  <!-- AUTH GATE OVERLAY (se coach_token assente o scaduto) -->
+  <section id="plans-auth-gate" class="max-w-md mx-auto mt-10 card-surface rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4 hidden" aria-label="Accesso Coach Richiesto">
+    <div class="text-center space-y-1">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 flex items-center justify-center text-xl">
+        <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+      </div>
+      <h2 class="heading-txt text-base font-bold text-white">Autenticazione Coach Richiesta</h2>
+      <p class="muted-txt text-xs text-slate-400">Accedi con OTP Telegram oppure torna alla Dashboard Coach per condividere automaticamente la sessione.</p>
+    </div>
+
+    <div id="plans-staging-quick-login" class="hidden rounded-xl border border-amber-500/35 bg-amber-950/20 p-3 space-y-2">
+      <button type="button" onclick="plansStagingQuickLogin()" class="w-full min-h-[40px] py-2 px-3 bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/45 font-bold rounded-xl text-xs transition">
+        ⚡ Accesso Rapido Staging (Coach)
+      </button>
+    </div>
+
+    <button type="button" id="plans-request-otp-btn" onclick="plansRequestOtp()" class="w-full min-h-[40px] py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-semibold rounded-xl text-xs transition">
+      📩 Invia Codice OTP su Telegram
+    </button>
+    <form onsubmit="plansVerifyOtp(event)" class="space-y-2.5">
+      <input type="text" id="plans-otp-input" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="Codice a 6 cifre..." required class="w-full min-h-[42px] bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-center text-white text-base tracking-widest font-mono focus:outline-none focus:border-emerald-400">
+      <button type="submit" class="w-full min-h-[42px] py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold rounded-xl text-xs transition">
+        Verifica &amp; Sblocca Piani Atleti
+      </button>
+    </form>
+  </section>
+
+  <!-- MAIN PLANS GRID -->
+  <main id="plans-main-container" class="space-y-5"></main>
+
+  <script>
+    const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyrgO6qYP-7tck-9XNHyhHFkX9jFhJ-fJxQvCLOSUE9CVxeE8czDvlrnYF6kK1y19Y9zQ/exec";
+    const APP_ENV = "staging";
+    const COACH_NAME = "Coach";
+
+    let COACH_TOKEN = "";
+    let rosterAthletes = [];
+    const athletePlanDetails = {};
+    const athleteCardViewMode = {};
+    const athleteLoadingKeys = {};
+    let globalPlanViewMode = "cycle";
+    let plansRiskFilter = "all";
+    let focusedAthleteParam = "";
+    let allEvolutionExpanded = false;
+
+    const INTENSITY_STYLES = {
+      REST: { cls: "bg-slate-700/80 text-slate-300", label: "REST" },
+      EASY: { cls: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40", label: "EASY" },
+      MODERATE: { cls: "bg-amber-500/20 text-amber-300 border border-amber-500/40", label: "MODERATE" },
+      HARD: { cls: "bg-rose-500/20 text-rose-300 border border-rose-500/40", label: "HARD" },
+      RACE: { cls: "bg-fuchsia-500/25 text-fuchsia-200 border border-fuchsia-400/50", label: "RACE" }
+    };
+
+    const PHASE_STYLES = {
+      BASE: "bg-sky-500/15 text-sky-300 border border-sky-500/35",
+      BUILD: "bg-indigo-500/15 text-indigo-300 border border-indigo-500/35",
+      PEAK: "bg-amber-500/20 text-amber-300 border border-amber-500/40",
+      TAPER: "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40",
+      RACE: "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40",
+      RECOVERY: "bg-teal-500/20 text-teal-300 border border-teal-500/40"
+    };
+
+    function escapeHtml(raw) {
+      return String(raw === undefined || raw === null ? "" : raw)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function readStoredCoachToken() {
+      let tok = "";
+      try { tok = sessionStorage.getItem("coach_token") || ""; } catch (e) {}
+      if (!tok) {
+        try { tok = localStorage.getItem("coach_token") || ""; } catch (e) {}
+      }
+      if (!tok || tok === "null" || tok === "undefined" || tok === "[]") return "";
+      return String(tok).trim();
+    }
+
+    function persistCoachToken(tok) {
+      const clean = tok ? String(tok).trim() : "";
+      COACH_TOKEN = clean;
+      if (clean) {
+        try { sessionStorage.setItem("coach_token", clean); } catch (e) {}
+        try { localStorage.setItem("coach_token", clean); } catch (e) {}
+      } else {
+        try { sessionStorage.removeItem("coach_token"); } catch (e) {}
+        try { localStorage.removeItem("coach_token"); } catch (e) {}
+      }
+    }
+
+    function getAthleteKey(ath) {
+      if (!ath || typeof ath !== "object") return "";
+      return String(ath.chat_id || ath.user_id || ath.sheet_id || ath.name || "").trim();
+    }
+
+    function toggleCoachPlansTheme() {
+      const htmlEl = document.documentElement;
+      const next = htmlEl.getAttribute("data-theme") === "light" ? "dark" : "light";
+      htmlEl.setAttribute("data-theme", next);
+      if (next === "light") htmlEl.classList.remove("dark");
+      else htmlEl.classList.add("dark");
+      try { localStorage.setItem("coach_plans_theme", next); } catch (e) {}
+    }
+
+    function setGlobalPlanViewMode(mode) {
+      globalPlanViewMode = (mode === "sheet") ? "sheet" : "cycle";
+      Object.keys(athleteCardViewMode).forEach((k) => delete athleteCardViewMode[k]);
+      const btnCycle = document.getElementById("btn-global-view-cycle");
+      const btnSheet = document.getElementById("btn-global-view-sheet");
+      if (btnCycle) {
+        btnCycle.classList.toggle("is-active", globalPlanViewMode === "cycle");
+        btnCycle.classList.toggle("bg-cyan-600", globalPlanViewMode === "cycle");
+        btnCycle.classList.toggle("text-white", globalPlanViewMode === "cycle");
+      }
+      if (btnSheet) {
+        btnSheet.classList.toggle("is-active", globalPlanViewMode === "sheet");
+        btnSheet.classList.toggle("bg-cyan-600", globalPlanViewMode === "sheet");
+        btnSheet.classList.toggle("text-white", globalPlanViewMode === "sheet");
+      }
+      renderAthletePlanCards();
+    }
+
+    function setCardViewMode(key, mode) {
+      athleteCardViewMode[key] = (mode === "sheet") ? "sheet" : "cycle";
+      renderAthletePlanCards();
+    }
+
+    function setPlansRiskFilter(filterKey) {
+      plansRiskFilter = String(filterKey || "all");
+      const bar = document.getElementById("plans-risk-filters");
+      if (bar) {
+        bar.querySelectorAll("button[data-filter]").forEach((btn) => {
+          const active = btn.getAttribute("data-filter") === plansRiskFilter;
+          btn.classList.toggle("is-active", active);
+          btn.classList.toggle("bg-cyan-600", active);
+          btn.classList.toggle("text-white", active);
+        });
+      }
+      renderAthletePlanCards();
+    }
+
+    function clearFocusedAthlete() {
+      focusedAthleteParam = "";
+      const btnClear = document.getElementById("btn-clear-focused-athlete");
+      if (btnClear) btnClear.classList.add("hidden");
+      if (window.history && typeof window.history.replaceState === "function") {
+        window.history.replaceState({}, document.title || "", window.location.pathname || "coach_plans.html");
+      }
+      renderAthleteChips();
+      renderAthletePlanCards();
+    }
+
+    function focusAthleteKey(key) {
+      focusedAthleteParam = (focusedAthleteParam === key) ? "" : key;
+      const btnClear = document.getElementById("btn-clear-focused-athlete");
+      if (btnClear) btnClear.classList.toggle("hidden", !focusedAthleteParam);
+      if (focusedAthleteParam && !athletePlanDetails[focusedAthleteParam]) {
+        const ath = rosterAthletes.find((a) => getAthleteKey(a) === focusedAthleteParam);
+        if (ath) loadSingleAthletePlan(ath, false);
+      }
+      renderAthleteChips();
+      renderAthletePlanCards();
+    }
+
+    function toggleAllEvolutionDetails() {
+      allEvolutionExpanded = !allEvolutionExpanded;
+      const btn = document.getElementById("btn-toggle-expand-all");
+      if (btn) btn.textContent = allEvolutionExpanded ? "📁 Comprimi Cicli" : "📂 Espandi Cicli";
+      document.querySelectorAll("details.evo-details").forEach((el) => {
+        el.open = allEvolutionExpanded;
+      });
+    }
+
+    function showAuthGate(show) {
+      const gate = document.getElementById("plans-auth-gate");
+      const main = document.getElementById("plans-main-container");
+      const toolbar = document.getElementById("plans-filter-toolbar");
+      if (gate) gate.classList.toggle("hidden", !show);
+      if (main) main.classList.toggle("hidden", show);
+      if (toolbar) toolbar.classList.toggle("hidden", show);
+      const stQuick = document.getElementById("plans-staging-quick-login");
+      if (stQuick) stQuick.classList.toggle("hidden", String(APP_ENV || "").trim().toLowerCase() !== "test");
+    }
+
+    async function callCoachApi(payload) {
+      const resp = await fetch(WEBHOOK_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const data = await resp.json().catch(() => null);
+      if (resp.status === 401 || (data && (data.status === "unauthorized" || data.code === "unauthorized"))) {
+        persistCoachToken("");
+        showAuthGate(true);
+        throw new Error((data && data.message) || "Sessione coach non valida");
+      }
+      return data;
+    }
+
+    async function plansRequestOtp() {
+      try {
+        const data = await callCoachApi({ action: "request_coach_otp" });
+        if (window.UIFeedback) {
+          UIFeedback.toast({ title: "OTP inviato", message: escapeHtml((data && data.message) || "Controlla Telegram."), type: "success" });
+        }
+      } catch (err) {
+        if (window.UIFeedback) UIFeedback.toast({ title: "Errore OTP", message: escapeHtml(err.message), type: "error" });
+      }
+    }
+
+    async function plansVerifyOtp(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById("plans-otp-input");
+      const code = input ? String(input.value || "").trim() : "";
+      if (!code) return;
+      try {
+        const data = await callCoachApi({ action: "verify_coach_otp", otp: code });
+        if (data && data.status === "ok" && data.coach_token) {
+          persistCoachToken(data.coach_token);
+          showAuthGate(false);
+          await initCoachPlansRoster();
+        } else if (window.UIFeedback) {
+          UIFeedback.toast({ title: "OTP non valido", message: escapeHtml((data && data.message) || "Codice errato."), type: "error" });
+        }
+      } catch (err) {
+        if (window.UIFeedback) UIFeedback.toast({ title: "Errore verifica", message: escapeHtml(err.message), type: "error" });
+      }
+    }
+
+    async function plansStagingQuickLogin() {
+      try {
+        const data = await callCoachApi({ action: "request_coach_otp" });
+        if (data && data.staging_quick_otp) {
+          const ver = await callCoachApi({ action: "verify_coach_otp", otp: String(data.staging_quick_otp) });
+          if (ver && ver.status === "ok" && ver.coach_token) {
+            persistCoachToken(ver.coach_token);
+            showAuthGate(false);
+            await initCoachPlansRoster();
+            return;
+          }
+        }
+        if (window.UIFeedback) {
+          UIFeedback.toast({ title: "OTP inviato", message: escapeHtml((data && data.message) || "Controlla Telegram."), type: "info" });
+        }
+      } catch (err) {
+        if (window.UIFeedback) UIFeedback.toast({ title: "Errore Staging Auth", message: escapeHtml(err.message), type: "error" });
+      }
+    }
+
+    function updateStatusCounter(loadingTxt) {
+      const counterEl = document.getElementById("plans-summary-counter");
+      const loadEl = document.getElementById("plans-loading-status");
+      const loadedCount = rosterAthletes.filter((a) => Boolean(athletePlanDetails[getAthleteKey(a)])).length;
+      const blockedCount = Object.values(athletePlanDetails).filter((d) => d && d.plan_blocked).length;
+      if (counterEl) {
+        counterEl.textContent = `${loadedCount}/${rosterAthletes.length} Piani Caricati` + (blockedCount > 0 ? ` · ${blockedCount} Blocchi` : "");
+      }
+      if (loadEl) {
+        if (loadingTxt) {
+          loadEl.textContent = loadingTxt;
+          loadEl.classList.remove("hidden");
+        } else {
+          loadEl.classList.add("hidden");
+        }
+      }
+    }
+
+    async function initCoachPlansRoster() {
+      if (!COACH_TOKEN) {
+        showAuthGate(true);
+        return;
+      }
+      showAuthGate(false);
+      updateStatusCounter("Caricamento roster...");
+      try {
+        const data = await callCoachApi({ action: "coach_overview", coach_token: COACH_TOKEN });
+        if (!data || !data.ok) {
+          updateStatusCounter("");
+          return;
+        }
+        if (data.coach_token) persistCoachToken(data.coach_token);
+        rosterAthletes = Array.isArray(data.athletes) ? data.athletes : [];
+        const toolbar = document.getElementById("plans-filter-toolbar");
+        if (toolbar) toolbar.classList.remove("hidden");
+        const btnClear = document.getElementById("btn-clear-focused-athlete");
+        if (btnClear) btnClear.classList.toggle("hidden", !focusedAthleteParam);
+
+        renderAthleteChips();
+        renderAthletePlanCards();
+        updateStatusCounter("");
+
+        if (focusedAthleteParam) {
+          const targetAth = rosterAthletes.find((a) =>
+            String(a.chat_id || "").trim() === focusedAthleteParam ||
+            String(a.user_id || "").trim() === focusedAthleteParam ||
+            String(a.sheet_id || "").trim() === focusedAthleteParam ||
+            String(a.name || "").trim() === focusedAthleteParam
+          );
+          if (targetAth) {
+            focusedAthleteParam = getAthleteKey(targetAth);
+            renderAthleteChips();
+            await loadSingleAthletePlan(targetAth, true);
+          }
+        } else if (rosterAthletes.length > 0 && rosterAthletes.length <= 6) {
+          await loadAllAthletePlans(false);
+        } else if (rosterAthletes.length > 0) {
+          await loadSingleAthletePlan(rosterAthletes[0], false);
+        }
+      } catch (err) {
+        updateStatusCounter("");
+      }
+    }
+
+    async function loadSingleAthletePlan(ath, forceReload) {
+      const key = getAthleteKey(ath);
+      if (!key) return null;
+      if (!forceReload && athletePlanDetails[key]) return athletePlanDetails[key];
+      athleteLoadingKeys[key] = true;
+      renderAthletePlanCards();
+      const payload = {
+        action: "coach_get_athlete_plan_overview",
+        coach_token: COACH_TOKEN
+      };
+      if (ath.chat_id) payload.chat_id = ath.chat_id;
+      if (ath.sheet_id) payload.sheet_id = ath.sheet_id;
+      if (ath.name) payload.athlete_name = ath.name;
+      try {
+        const data = await callCoachApi(payload);
+        if (data && data.ok) {
+          if (data.coach_token) persistCoachToken(data.coach_token);
+          athletePlanDetails[key] = data;
+        } else {
+          athletePlanDetails[key] = { ok: false, error: (data && data.message) || "Errore caricamento piano" };
+        }
+      } catch (err) {
+        athletePlanDetails[key] = { ok: false, error: err.message || "Errore rete" };
+      } finally {
+        delete athleteLoadingKeys[key];
+        renderAthleteChips();
+        renderAthletePlanCards();
+        updateStatusCounter("");
+      }
+      return athletePlanDetails[key];
+    }
+
+    async function loadAllAthletePlans(forceReload) {
+      const list = filteredAthletes();
+      for (let i = 0; i < list.length; i++) {
+        updateStatusCounter(`Caricamento ${i + 1}/${list.length}...`);
+        await loadSingleAthletePlan(list[i], forceReload);
+      }
+      updateStatusCounter("");
+    }
+
+    async function quickGenerateCurrentWeek(key) {
+      const ath = rosterAthletes.find((a) => getAthleteKey(a) === key);
+      if (!ath) return;
+      const payload = { action: "generate_athlete_plan", coach_token: COACH_TOKEN, mode: "current_week" };
+      if (ath.chat_id) payload.chat_id = ath.chat_id;
+      if (ath.sheet_id) payload.sheet_id = ath.sheet_id;
+      try {
+        updateStatusCounter(`Generazione ${ath.name}...`);
+        const res = await callCoachApi(payload);
+        if (res && res.status === "validation_error") {
+          if (window.UIFeedback) UIFeedback.toast({ title: "Configurazione non valida", message: escapeHtml(res.message || ""), type: "warning" });
+        } else if (res && res.status === "ok") {
+          if (window.UIFeedback) UIFeedback.toast({ title: `Settimana generata per ${escapeHtml(ath.name)}`, message: `Sett. ${res.week_number || 1}/${res.total_weeks || 12} · ${escapeHtml(res.phase || "")}`, type: "success" });
+          await loadSingleAthletePlan(ath, true);
+        } else if (window.UIFeedback) {
+          UIFeedback.toast({ title: "Errore generazione", message: escapeHtml((res && res.message) || "Impossibile generare"), type: "error" });
+        }
+      } catch (err) {
+        if (window.UIFeedback) UIFeedback.toast({ title: "Errore rete", message: escapeHtml(err.message), type: "error" });
+      } finally {
+        updateStatusCounter("");
+      }
+    }
+
+    function filteredAthletes() {
+      const qEl = document.getElementById("plans-search-input");
+      const q = qEl ? String(qEl.value || "").trim().toLowerCase() : "";
+      return rosterAthletes.filter((a) => {
+        const key = getAthleteKey(a);
+        if (focusedAthleteParam && key !== focusedAthleteParam) return false;
+        const det = athletePlanDetails[key];
+        const sem = String(a.semaforo || "N/D").toUpperCase();
+        const blocked = Boolean(det && det.plan_blocked);
+        if (plansRiskFilter === "alert" && !a.has_alert && !blocked && sem !== "ROSSO") return false;
+        if (plansRiskFilter === "red" && sem !== "ROSSO") return false;
+        if (plansRiskFilter === "yellow" && sem !== "GIALLO") return false;
+        if (plansRiskFilter === "green" && sem !== "VERDE") return false;
+        if (q) {
+          const hay = [
+            a.name || "",
+            a.goals || "",
+            a.next_race && a.next_race.name || "",
+            Array.isArray(a.disciplines) ? a.disciplines.join(" ") : ""
+          ].join(" ").toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAthleteChips() {
+      const bar = document.getElementById("plans-athlete-chips");
+      if (!bar) return;
+      if (rosterAthletes.length === 0) {
+        bar.innerHTML = "";
+        return;
+      }
+      bar.innerHTML = rosterAthletes.map((a) => {
+        const key = getAthleteKey(a);
+        const loaded = Boolean(athletePlanDetails[key]);
+        const active = focusedAthleteParam === key;
+        const sem = String(a.semaforo || "").toUpperCase();
+        const dot = sem === "ROSSO" ? "🔴" : (sem === "GIALLO" ? "🟡" : (sem === "VERDE" ? "🟢" : "⚪"));
+        const cls = active
+          ? "bg-cyan-600 text-white border-cyan-400"
+          : (loaded ? "bg-slate-800 text-slate-100 border-emerald-500/40" : "bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800");
+        return `<button type="button" onclick="focusAthleteKey('${escapeHtml(key)}')" class="chip-btn shrink-0 px-2.5 py-1 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition ${cls}">
+          <span>${dot}</span><span>${escapeHtml(a.name || "Atleta")}</span>${loaded ? '<span class="text-emerald-400 font-bold">✓</span>' : ""}
+        </button>`;
+      }).join("");
+    }
+
+    function renderDaysTableHtml(weekObj, captionText) {
+      const days = Array.isArray(weekObj && weekObj.days) ? weekObj.days : [];
+      const rowsHtml = days.map((d) => {
+        const fat = d.fatigue || {};
+        const fatStr = `L:${fat.lower != null ? fat.lower : "-"} U:${fat.upper != null ? fat.upper : "-"} C:${fat.cardio != null ? fat.cardio : "-"}`;
+        const intens = String(d.intensity || "REST").toUpperCase();
+        const ist = INTENSITY_STYLES[intens] || INTENSITY_STYLES.REST;
+        return `<tr>
+          <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(d.day_name || "")} ${escapeHtml(d.dd_mm || "")}</td>
+          <td class="px-2 py-1 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-xs font-bold ${ist.cls}">${escapeHtml(ist.label)}</span></td>
+          <td class="px-2 py-1 font-mono text-slate-400 whitespace-nowrap">${escapeHtml(fatStr)}</td>
+          <td class="px-2 py-1 text-slate-100">${escapeHtml(d.workout || "")}</td>
+          <td class="px-2 py-1 text-slate-400">${escapeHtml(d.note || "")}</td>
+        </tr>`;
+      }).join("");
+      return `<div class="table-wrap overflow-x-auto rounded-xl border border-slate-800 mt-2">
+        <table>
+          <caption class="sr-only">${escapeHtml(captionText || "Dettaglio settimanale")}</caption>
+          <thead><tr><th>Giorno</th><th>Int</th><th>Fatica L/U/C</th><th>Seduta</th><th>Note</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>`;
+    }
+
+    function formatSecPace(sec) {
+      const s = Number(sec);
+      if (!s || isNaN(s) || s <= 0) return "—";
+      const m = Math.floor(s / 60);
+      const r = Math.round(s % 60);
+      return `${m}:${r < 10 ? "0" : ""}${r}/km`;
+    }
+
+    function renderCycleAnalyticsChartsHtml(plan, ctx, det) {
+      const weeks = Array.isArray(plan && plan.weeks) ? plan.weeks : [];
+      if (weeks.length === 0) return "";
+      const macro = (plan && plan.macro_summary) || {};
+      const currW = Number(plan && plan.current_week_number);
+
+      const mins = weeks.map((w) => Number((w.summary && w.summary.total_minutes) || 0));
+      const loads = weeks.map((w) => Number((w.summary && w.summary.load_score) || 0));
+      const kms = weeks.map((w) => Number((w.summary && w.summary.estimated_km) || 0));
+      const dplus = weeks.map((w) => Number((w.summary && w.summary.total_d_plus) || 0));
+
+      const maxMin = Math.max(60, ...mins);
+      const maxLoad = Math.max(60, ...loads);
+      const maxKm = Math.max(10, ...kms);
+      const maxDp = Math.max(200, ...dplus);
+
+      const W = 560;
+      const H = 148;
+      const padL = 34;
+      const padR = 14;
+      const padT = 16;
+      const padB = 24;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const n = weeks.length;
+      const stepX = plotW / Math.max(1, n);
+      const barW = Math.max(4, Math.min(26, stepX * 0.58));
+
+      const barColorForWeek = (wk) => {
+        if (wk.phase === "RACE") return "#e879f9";
+        if (wk.phase === "TAPER") return "#34d399";
+        if (wk.phase === "RECOVERY") return "#2dd4bf";
+        if (wk.is_deload) return "#38bdf8";
+        if (wk.phase === "PEAK") return "#f59e0b";
+        return "#6366f1";
+      };
+
+      const loadPts = [];
+      const minBars = weeks.map((wk, idx) => {
+        const cx = padL + idx * stepX + stepX / 2;
+        const mVal = mins[idx];
+        const lVal = loads[idx];
+        const bH = Math.max(2, (mVal / maxMin) * plotH);
+        const by = padT + plotH - bH;
+        const ly = padT + plotH - ((lVal / maxLoad) * plotH);
+        loadPts.push(`${cx.toFixed(1)},${ly.toFixed(1)}`);
+        const isCurr = Number(wk.week_number) === currW;
+        const col = barColorForWeek(wk);
+        const wkLbl = `W${wk.week_number} (${wk.phase || ""}${wk.is_deload ? " Scarico" : ""}): ${mVal}m · Carico ${lVal}`;
+        return `<g>
+          <rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bH.toFixed(1)}" rx="3" fill="${col}" fill-opacity="${isCurr ? '0.95' : '0.68'}" stroke="${isCurr ? '#facc15' : 'none'}" stroke-width="${isCurr ? '1.8' : '0'}"><title>${escapeHtml(wkLbl)}</title></rect>
+          ${(n <= 16 || idx % 2 === 0 || isCurr) ? `<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9" fill="${isCurr ? '#facc15' : '#94a3b8'}" font-weight="${isCurr ? '700' : '500'}">W${wk.week_number}</text>` : ""}
+        </g>`;
+      }).join("");
+
+      const loadDots = weeks.map((wk, idx) => {
+        const cx = padL + idx * stepX + stepX / 2;
+        const lVal = loads[idx];
+        const ly = padT + plotH - ((lVal / maxLoad) * plotH);
+        const isCurr = Number(wk.week_number) === currW;
+        return `<circle cx="${cx.toFixed(1)}" cy="${ly.toFixed(1)}" r="${isCurr ? '4.2' : '2.8'}" fill="${isCurr ? '#facc15' : '#fb923c'}" stroke="#0f172a" stroke-width="1"><title>Carico W${wk.week_number}: ${lVal}</title></circle>`;
+      }).join("");
+
+      const dpPts = [];
+      const kmBars = weeks.map((wk, idx) => {
+        const cx = padL + idx * stepX + stepX / 2;
+        const kVal = kms[idx];
+        const dVal = dplus[idx];
+        const bH = Math.max(2, (kVal / maxKm) * plotH);
+        const by = padT + plotH - bH;
+        const dy = padT + plotH - ((dVal / maxDp) * plotH);
+        dpPts.push(`${cx.toFixed(1)},${dy.toFixed(1)}`);
+        const isCurr = Number(wk.week_number) === currW;
+        const wkLbl = `W${wk.week_number}: ${kVal} km · +${dVal}m D+`;
+        return `<g>
+          <rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bH.toFixed(1)}" rx="3" fill="#14b8a6" fill-opacity="${isCurr ? '0.95' : '0.62'}" stroke="${isCurr ? '#facc15' : 'none'}" stroke-width="${isCurr ? '1.8' : '0'}"><title>${escapeHtml(wkLbl)}</title></rect>
+          ${(n <= 16 || idx % 2 === 0 || isCurr) ? `<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9" fill="${isCurr ? '#facc15' : '#94a3b8'}" font-weight="${isCurr ? '700' : '500'}">W${wk.week_number}</text>` : ""}
+        </g>`;
+      }).join("");
+
+      const dpDots = weeks.map((wk, idx) => {
+        const cx = padL + idx * stepX + stepX / 2;
+        const dVal = dplus[idx];
+        const dy = padT + plotH - ((dVal / maxDp) * plotH);
+        return `<circle cx="${cx.toFixed(1)}" cy="${dy.toFixed(1)}" r="2.6" fill="#38bdf8" stroke="#0f172a" stroke-width="1"><title>D+ W${wk.week_number}: +${dVal}m</title></circle>`;
+      }).join("");
+
+      const baseHours = ctx && ctx.recent_weekly_hours != null ? `${ctx.recent_weekly_hours}h/sett` : "—";
+      const long4w = ctx && ctx.longest_run_last_4w_km != null ? `${ctx.longest_run_last_4w_km} km` : "—";
+      const z2Road = formatSecPace(ctx && ctx.z2_road_pace_sec);
+      const z2Trail = formatSecPace(ctx && ctx.z2_trail_pace_sec);
+      const taperStr = (macro.taper_load_drop_pct != null) ? `-${macro.taper_load_drop_pct}%` : "—";
+
+      return `<div class="space-y-2.5">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2">
+            <div class="muted-txt text-slate-400">Baseline 4 sett.</div>
+            <div class="heading-txt font-mono font-bold text-slate-100">${escapeHtml(baseHours)} · Lungo ${escapeHtml(long4w)}</div>
+          </div>
+          <div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2">
+            <div class="muted-txt text-slate-400">Passo Z2 (Strada / Trail)</div>
+            <div class="heading-txt font-mono font-bold text-cyan-300">${escapeHtml(z2Road)} / ${escapeHtml(z2Trail)}</div>
+          </div>
+          <div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2">
+            <div class="muted-txt text-slate-400">Picco vs Taper</div>
+            <div class="heading-txt font-mono font-bold text-emerald-300">Load ${escapeHtml(String(macro.peak_load_score || "—"))} · ${escapeHtml(taperStr)}</div>
+          </div>
+          <div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 px-3 py-2">
+            <div class="muted-txt text-slate-400">Scarichi &amp; Tutela</div>
+            <div class="heading-txt font-mono font-bold text-amber-300">${Number(macro.deload_weeks || 0)}x · VAS ${Number(ctx && ctx.pain_vas || 0)} · Gialli ${Number(ctx && ctx.repeated_yellow_days || 0)}gg</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-2.5">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-mono font-semibold text-indigo-300">📊 Volume (Minuti) vs Carico Settimanale</span>
+              <span class="muted-txt text-xs font-mono text-slate-400">■ Minuti · ● Carico</span>
+            </div>
+            <svg viewBox="0 0 ${W} ${H}" class="w-full h-36 overflow-visible" role="img" aria-label="Grafico minuti e carico settimanale ${escapeHtml((det && det.athlete_name) || '')}">
+              <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" stroke-width="1"/>
+              <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#334155" stroke-width="1"/>
+              <text x="${padL - 4}" y="${padT + 6}" text-anchor="end" font-size="9" fill="#94a3b8">${maxMin}m</text>
+              <text x="${padL - 4}" y="${padT + plotH}" text-anchor="end" font-size="9" fill="#94a3b8">0</text>
+              ${minBars}
+              ${loadPts.length > 1 ? `<polyline fill="none" stroke="#fb923c" stroke-width="2" points="${loadPts.join(' ')}" />` : ""}
+              ${loadDots}
+            </svg>
+          </div>
+          <div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-2.5">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-xs font-mono font-semibold text-teal-300">⛰️ Km Stimati &amp; Dislivello D+</span>
+              <span class="muted-txt text-xs font-mono text-slate-400">■ Km · ● D+ (m)</span>
+            </div>
+            <svg viewBox="0 0 ${W} ${H}" class="w-full h-36 overflow-visible" role="img" aria-label="Grafico chilometri e dislivello settimanale ${escapeHtml((det && det.athlete_name) || '')}">
+              <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" stroke-width="1"/>
+              <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#334155" stroke-width="1"/>
+              <text x="${padL - 4}" y="${padT + 6}" text-anchor="end" font-size="9" fill="#94a3b8">${maxKm}k</text>
+              <text x="${padL - 4}" y="${padT + plotH}" text-anchor="end" font-size="9" fill="#94a3b8">0</text>
+              ${kmBars}
+              ${dpPts.length > 1 ? `<polyline fill="none" stroke="#38bdf8" stroke-width="2" points="${dpPts.join(' ')}" />` : ""}
+              ${dpDots}
+            </svg>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function renderEvolutionTableHtml(plan, athleteName) {
+      const weeks = Array.isArray(plan && plan.weeks) ? plan.weeks : [];
+      const macro = (plan && plan.macro_summary) || {};
+      if (weeks.length === 0) return "";
+
+      const rowsHtml = weeks.map((wk, idx) => {
+        const sum = wk.summary || {};
+        const ph = String(wk.phase || "");
+        const deloadLbl = wk.is_deload ? " (Scarico)" : "";
+        const dPct = sum.delta_minutes_pct;
+        const deltaStr = (typeof dPct === "number") ? `${dPct > 0 ? "+" : ""}${dPct.toFixed(1)}%` : "—";
+        const tags = [];
+        if (Number(sum.vacation_days || 0) > 0) tags.push(`🏖️ Ferie(${sum.vacation_days}gg)`);
+        if (Array.isArray(sum.races) && sum.races.length > 0) tags.push("🏆 " + sum.races.map((x) => String(x).replace("🏆 GARA: ", "")).join(", "));
+        if (Number(sum.effective_vas || 0) > 0) tags.push(`🩹 VAS ${sum.effective_vas}`);
+        if (Number(sum.effective_yellow_days || 0) >= 3) tags.push(`🟡 Gialli ${sum.effective_yellow_days}gg`);
+        let longLbl = `${Number(sum.longest_minutes || 0)}m`;
+        if (Number(sum.longest_km || 0) > 0) longLbl += ` (${Number(sum.longest_km).toFixed(0)}km)`;
+        const isCurr = Number(wk.week_number) === Number(plan.current_week_number);
+        return `<tr class="${isCurr ? 'bg-cyan-500/10' : ''}">
+          <td class="px-2 py-1 font-mono text-slate-200 whitespace-nowrap">${isCurr ? "▶ " : ""}W${wk.week_number} (${escapeHtml(wk.span_label || "")})</td>
+          <td class="px-2 py-1 font-mono text-cyan-300">${escapeHtml(ph + deloadLbl)}</td>
+          <td class="px-2 py-1 font-mono">${Number(sum.total_minutes || 0)}m</td>
+          <td class="px-2 py-1 font-mono">${Number(sum.estimated_km || 0)}km / +${Number(sum.total_d_plus || 0)}m</td>
+          <td class="px-2 py-1 font-mono">${escapeHtml(longLbl)}</td>
+          <td class="px-2 py-1 font-mono">${Number(sum.load_score || 0)}</td>
+          <td class="px-2 py-1 font-mono text-slate-400">${escapeHtml(deltaStr)}</td>
+          <td class="px-2 py-1 text-slate-300">${tags.length ? escapeHtml(tags.join(" | ")) : "—"}</td>
+        </tr>`;
+      }).join("");
+
+      const hasTaperStats = macro.has_target_race && Number(macro.peak_load_score || 0) > 0 && macro.taper_load_drop_pct !== null && macro.taper_load_drop_pct !== undefined;
+      const lbl = hasTaperStats
+        ? `📈 Evoluzione Ciclo Completo (${weeks.length} sett · Picco ${macro.peak_load_score} vs Taper ${macro.taper_min_load_score} [-${macro.taper_load_drop_pct}%] · Scarichi ${macro.deload_weeks || 0})`
+        : `📈 Evoluzione Ciclo Completo (${weeks.length} settimane · Scarichi ${macro.deload_weeks || 0})`;
+
+      return `<details class="evo-details panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-2.5"${allEvolutionExpanded ? " open" : ""}>
+        <summary class="text-xs font-mono text-cyan-300 font-semibold">${escapeHtml(lbl)}</summary>
+        <div class="table-wrap overflow-x-auto mt-2 rounded-lg border border-slate-800">
+          <table>
+            <caption class="sr-only">Evoluzione settimanale ${escapeHtml(athleteName || "")}</caption>
+            <thead><tr><th>Sett</th><th>Fase</th><th>Min</th><th>Km/D+</th><th>Lungo</th><th>Carico</th><th>Δ%</th><th>Eventi</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </details>`;
+    }
+
+    function renderSheetWeeksHtml(det) {
+      const sections = Array.isArray(det && det.sheet_weeks) ? det.sheet_weeks : [];
+      if (sections.length === 0) {
+        return `<div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-xs text-slate-400">
+          Nessun allenamento trovato su <code>Allenamento generale</code>. Usa <strong>Genera Sett. Corrente</strong> per scrivere la settimana sul foglio.
+        </div>`;
+      }
+      return sections.slice().reverse().map((sec, idx) => {
+        const rowsHtml = (sec.rows || []).map((r) => {
+          const sem = String(r.readiness || "");
+          const semBadge = /ROSSO|🔴/i.test(sem)
+            ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-xs">${escapeHtml(sem)}</span>`
+            : (/GIALLO|🟡/i.test(sem)
+              ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs">${escapeHtml(sem)}</span>`
+              : (/VERDE|🟢/i.test(sem)
+                ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs">${escapeHtml(sem)}</span>`
+                : escapeHtml(sem || "—")));
+          return `<tr>
+            <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(r.day_label || "")}</td>
+            <td class="px-2 py-1 text-slate-100">${escapeHtml(r.workout || "")}</td>
+            <td class="px-2 py-1 whitespace-nowrap">${semBadge}</td>
+            <td class="px-2 py-1 text-slate-400">${escapeHtml(r.feedback || "—")}</td>
+            <td class="px-2 py-1 font-mono text-slate-200 whitespace-nowrap">${escapeHtml(r.score || "—")}</td>
+          </tr>`;
+        }).join("");
+        return `<details class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-2.5"${idx === 0 ? " open" : ""}>
+          <summary class="text-xs font-mono font-semibold text-amber-300">${escapeHtml(sec.header || "Settimana")} (${(sec.rows || []).length} righe)</summary>
+          <div class="table-wrap overflow-x-auto mt-2 rounded-lg border border-slate-800">
+            <table>
+              <thead><tr><th>Giorno</th><th>Seduta sul Foglio</th><th>Semaforo</th><th>Note / Adattamenti</th><th>Voto</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        </details>`;
+      }).join("");
+    }
+
+    function renderSingleAthleteCard(ath) {
+      const key = getAthleteKey(ath);
+      const det = athletePlanDetails[key];
+      const isLoading = Boolean(athleteLoadingKeys[key]);
+      const sem = String(ath.semaforo || "N/D").toUpperCase();
+      const semCls = sem === "ROSSO"
+        ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
+        : (sem === "GIALLO"
+          ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+          : (sem === "VERDE" ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40" : "bg-slate-800 text-slate-300 border-slate-700"));
+
+      const ctx = (det && det.context) || {};
+      const plan = (det && det.plan) || null;
+      const disciplines = Array.isArray(ctx.disciplines) && ctx.disciplines.length > 0
+        ? ctx.disciplines
+        : (Array.isArray(ath.disciplines) ? ath.disciplines : []);
+      const race = (plan && plan.target_race) || ctx.target_race || ath.next_race || null;
+      const raceTxt = race ? `${race.name || "Gara"}${race.date ? ` (${race.date})` : ""}${race.priority ? ` [Prio ${race.priority}]` : ""}` : "Nessuna gara target (ciclo base 12w)";
+      const viewMode = athleteCardViewMode[key] || globalPlanViewMode;
+
+      const headerLeft = `
+        <div class="min-w-0 space-y-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-md border text-xs font-bold ${semCls}">${escapeHtml(sem)}</span>
+            ${ath.is_owner ? '<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-amber-500/15 text-amber-300 border border-amber-500/35">OWNER</span>' : ""}
+            ${ctx.variable_schedule ? '<span class="px-2 py-0.5 rounded-md text-xs font-mono bg-sky-500/15 text-sky-300 border border-sky-500/35">Orari variabili ON</span>' : ""}
+            ${det && det.plan_blocked ? '<span class="px-2 py-0.5 rounded-md text-xs font-bold bg-rose-500/25 text-rose-200 border border-rose-400/50">⛔ BLOCCO CLINICO (0m)</span>' : ""}
+            <h2 class="heading-txt text-base sm:text-lg font-extrabold text-white m-0">${escapeHtml(ath.name || "Atleta")}</h2>
+          </div>
+          <p class="muted-txt text-xs text-slate-300 m-0">
+            🎯 ${escapeHtml(raceTxt)} · 🏅 ${escapeHtml(ctx.goals || ctx.focus || ath.goals || "Preparazione atletica")}
+          </p>
+          <div class="flex flex-wrap gap-1 pt-0.5">
+            ${disciplines.map((d) => `<span class="pill-badge px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300">${escapeHtml(d)}</span>`).join("")}
+            ${ctx.pain_vas ? `<span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-xs text-rose-300">VAS ${escapeHtml(ctx.pain_vas)}/10</span>` : ""}
+            ${ctx.weight_kg ? `<span class="pill-badge px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300">⚖️ ${escapeHtml(ctx.weight_kg)} kg</span>` : ""}
+          </div>
+        </div>
+      `;
+
+      const safeSheetUrl = (det && det.spreadsheet_url) || (ath.sheet_id ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(ath.sheet_id)}/edit` : "");
+      const phaseCls = plan && PHASE_STYLES[plan.current_phase] ? PHASE_STYLES[plan.current_phase] : "bg-slate-800 text-slate-300 border-slate-700";
+
+      const headerRight = `
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          ${plan ? `<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold ${phaseCls}">Sett. ${plan.current_week_number}/${plan.total_weeks} · ${escapeHtml(plan.current_phase)}</span>` : ""}
+          <button type="button" onclick="loadSingleAthletePlan(rosterAthletes.find(x => String(x.chat_id || x.user_id || x.sheet_id || x.name || '') === '${escapeHtml(key)}'), true)" class="chip-btn min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">
+            ${isLoading ? "⏳ Carico..." : (det ? "🔄 Aggiorna" : "📥 Carica Piano")}
+          </button>
+          <button type="button" onclick="quickGenerateCurrentWeek('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-semibold transition">
+            ⚡ Genera Sett.
+          </button>
+          ${safeSheetUrl ? `<a href="${escapeHtml(safeSheetUrl)}" target="_blank" rel="noopener noreferrer" class="chip-btn min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 text-xs font-semibold inline-flex items-center gap-1 transition">📄 Foglio</a>` : ""}
+        </div>
+      `;
+
+      let bodyHtml = "";
+      if (isLoading && !det) {
+        bodyHtml = `<div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-4 text-xs text-slate-300 font-mono">⏳ Lettura contesto reale e proiezione macrociclo da Google Sheets...</div>`;
+      } else if (!det) {
+        bodyHtml = `<div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-xs text-slate-400 flex items-center justify-between gap-2 flex-wrap">
+          <span>Piano non ancora espanso. Clicca <strong>Carica Piano</strong> per visualizzare tutte le settimane e le sedute.</span>
+        </div>`;
+      } else if (det.ok === false) {
+        bodyHtml = `<div class="rounded-xl bg-rose-950/40 border border-rose-500/40 p-3 text-xs text-rose-200">${escapeHtml(det.error || "Errore caricamento piano")}</div>`;
+      } else {
+        const valErrs = (det.validation && Array.isArray(det.validation.errors)) ? det.validation.errors : [];
+        const blocksHtml = (det.plan_blocked || valErrs.length > 0)
+          ? `<div class="rounded-xl bg-rose-950/40 border border-rose-500/40 p-3 text-xs text-rose-200 space-y-1">
+              ${det.plan_blocked ? `<div><strong>⛔ Stop clinico:</strong> ${escapeHtml((det.blocking_reasons || []).join(" · "))}</div>` : ""}
+              ${valErrs.length > 0 ? `<div><strong>⚠️ Configurazione:</strong> ${escapeHtml(valErrs.join(" · "))}</div>` : ""}
+            </div>`
+          : "";
+
+        const cardTabs = `<div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden">
+            <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'cycle')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'cycle' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🔭 Proiezione Ciclo (${(plan && plan.total_weeks) || 0}w)</button>
+            <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'sheet')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'sheet' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">📋 Su Foglio (${(det.sheet_weeks || []).length} sett.)</button>
+          </div>
+          <span class="muted-txt text-xs font-mono text-slate-400">Inizio ciclo: ${escapeHtml(det.cycle_start_date || "—")}</span>
+        </div>`;
+
+        if (viewMode === "sheet") {
+          bodyHtml = `${blocksHtml}${cardTabs}<div class="space-y-2">${renderSheetWeeksHtml(det)}</div>`;
+        } else {
+          const weeks = (plan && Array.isArray(plan.weeks)) ? plan.weeks : [];
+          const currWeek = weeks.find((w) => Number(w.week_number) === Number(plan.current_week_number)) || weeks[0] || null;
+          const otherWeeks = weeks.filter((w) => !currWeek || Number(w.week_number) !== Number(currWeek.week_number));
+          const currTable = currWeek
+            ? `<div><div class="text-xs font-mono text-emerald-300 font-semibold">▶ Settimana Corrente: W${currWeek.week_number} · ${escapeHtml(currWeek.span_label || "")} · ${escapeHtml(currWeek.phase || "")}${currWeek.is_deload ? " (Scarico 3:1)" : ""}</div>${renderDaysTableHtml(currWeek, `W${currWeek.week_number} ${ath.name}`)}</div>`
+            : "";
+          const otherHtml = otherWeeks.length > 0
+            ? `<details class="evo-details panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-2.5">
+                <summary class="text-xs font-mono text-amber-300 font-semibold">🔎 Dettaglio Settimane W1–Wn (${otherWeeks.length} settimane)</summary>
+                <div class="space-y-3 mt-2">${otherWeeks.map((wk) => `<div><div class="text-xs font-mono text-amber-300">W${wk.week_number} · ${escapeHtml(wk.span_label || "")} · ${escapeHtml(wk.phase || "")}${wk.is_deload ? " (Scarico)" : ""}</div>${renderDaysTableHtml(wk, `W${wk.week_number} ${ath.name}`)}</div>`).join("")}</div>
+              </details>`
+            : "";
+          bodyHtml = `${blocksHtml}${cardTabs}${renderCycleAnalyticsChartsHtml(plan, ctx, det)}${renderEvolutionTableHtml(plan, ath.name)}${currTable}${otherHtml}`;
+        }
+      }
+
+      return `<article class="card-surface rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">${headerLeft}${headerRight}</div>
+        ${bodyHtml}
+      </article>`;
+    }
+
+    function renderAthletePlanCards() {
+      const container = document.getElementById("plans-main-container");
+      if (!container) return;
+      const list = filteredAthletes();
+      if (rosterAthletes.length === 0) {
+        container.innerHTML = `<div class="card-surface rounded-2xl bg-slate-900 border border-slate-800 p-6 text-center text-xs text-slate-400">Nessun atleta attivo trovato nel registro.</div>`;
+        return;
+      }
+      if (list.length === 0) {
+        container.innerHTML = `<div class="card-surface rounded-2xl bg-slate-900 border border-slate-800 p-6 text-center text-xs text-slate-400">Nessun atleta corrisponde ai filtri selezionati.</div>`;
+        return;
+      }
+      container.innerHTML = list.map((a) => renderSingleAthleteCard(a)).join("");
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const params = new URLSearchParams(window.location.search || "");
+      const magicTok = params.get("token") || params.get("coach_token");
+      if (magicTok && String(magicTok).trim()) {
+        persistCoachToken(magicTok);
+      } else {
+        COACH_TOKEN = readStoredCoachToken();
+      }
+      focusedAthleteParam = String(params.get("athlete") || "").trim();
+      initCoachPlansRoster();
+    });
+  </script>
+</body>
+</html>
