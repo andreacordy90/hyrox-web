@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="bd0bdccfce54">
+  <meta name="build-sha" content="5802d6d6c74e">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -53,12 +53,38 @@
     details summary { cursor: pointer; user-select: none; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes plansLoadingSlide {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+    .plans-progress-track {
+      position: relative;
+      height: 3px;
+      width: 100%;
+      overflow: hidden;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.16);
+    }
+    .plans-progress-bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 38%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #06b6d4, #10b981, #38bdf8);
+      animation: plansLoadingSlide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .plans-progress-bar { animation: none; width: 100%; opacity: 0.65; }
+    }
   </style>
 </head>
 <body class="antialiased">
 
   <!-- TOP HEADER BAR (Stile Persona Sandbox + Coach HQ) -->
   <header class="card-surface rounded-2xl bg-slate-900/90 border border-slate-800 p-4 mb-5 sticky top-2 z-30 backdrop-blur-md">
+    <div id="plans-top-progress-bar" class="plans-progress-track hidden mb-3" role="progressbar" aria-label="Caricamento dati in corso">
+      <div class="plans-progress-bar"></div>
+    </div>
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="flex items-start sm:items-center gap-3 flex-wrap">
         <a href="coach_dashboard.html" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition" title="Torna alla Coach Dashboard">
@@ -79,8 +105,9 @@
         <span id="plans-summary-counter" class="pill-badge px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">
           0 atleti
         </span>
-        <span id="plans-loading-status" class="hidden pill-badge px-2.5 py-1.5 rounded-xl text-xs font-mono bg-sky-500/15 text-sky-300 border border-sky-500/35">
-          Caricamento...
+        <span id="plans-loading-status" role="status" aria-live="polite" class="hidden pill-badge px-2.5 py-1.5 rounded-xl text-xs font-mono bg-sky-500/15 text-sky-300 border border-sky-500/35 inline-flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-notch fa-spin text-cyan-400" aria-hidden="true"></i>
+          <span id="plans-loading-status-text">Caricamento...</span>
         </span>
         <div class="inline-flex rounded-xl border border-slate-700 overflow-hidden" role="group" aria-label="Vista globale card">
           <button type="button" id="btn-global-view-cycle" onclick="setGlobalPlanViewMode('cycle')" class="chip-btn is-active min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-cyan-600 text-white transition">
@@ -169,6 +196,9 @@
     const athletePlanDetails = {};
     const athleteCardViewMode = {};
     const athleteLoadingKeys = {};
+    const athleteGeneratingKeys = {};
+    let rosterLoading = false;
+    let loadingAllPlans = false;
     let globalPlanViewMode = "cycle";
     let plansRiskFilter = "all";
     let focusedAthleteParam = "";
@@ -393,19 +423,78 @@
     function updateStatusCounter(loadingTxt) {
       const counterEl = document.getElementById("plans-summary-counter");
       const loadEl = document.getElementById("plans-loading-status");
+      const loadTextEl = document.getElementById("plans-loading-status-text");
+      const progressEl = document.getElementById("plans-top-progress-bar");
+      const loadAllBtn = document.getElementById("btn-load-all-plans");
       const loadedCount = rosterAthletes.filter((a) => Boolean(athletePlanDetails[getAthleteKey(a)])).length;
       const blockedCount = Object.values(athletePlanDetails).filter((d) => d && d.plan_blocked).length;
+      const anyCardLoading = rosterLoading || loadingAllPlans || Object.keys(athleteLoadingKeys).length > 0 || Object.keys(athleteGeneratingKeys).length > 0;
       if (counterEl) {
-        counterEl.textContent = `${loadedCount}/${rosterAthletes.length} Piani Caricati` + (blockedCount > 0 ? ` · ${blockedCount} Blocchi` : "");
+        counterEl.textContent = rosterLoading
+          ? "Caricamento..."
+          : `${loadedCount}/${rosterAthletes.length} Piani Caricati` + (blockedCount > 0 ? ` · ${blockedCount} Blocchi` : "");
       }
+      const effectiveTxt = loadingTxt || (anyCardLoading ? "Caricamento dati..." : "");
       if (loadEl) {
-        if (loadingTxt) {
-          loadEl.textContent = loadingTxt;
+        if (effectiveTxt) {
+          if (loadTextEl) loadTextEl.textContent = effectiveTxt;
+          else loadEl.textContent = effectiveTxt;
           loadEl.classList.remove("hidden");
         } else {
           loadEl.classList.add("hidden");
         }
       }
+      if (progressEl) {
+        progressEl.classList.toggle("hidden", !effectiveTxt);
+      }
+      if (loadAllBtn) {
+        loadAllBtn.disabled = Boolean(loadingAllPlans || rosterLoading);
+        const icon = loadAllBtn.querySelector ? loadAllBtn.querySelector("i") : null;
+        if (icon && icon.classList) icon.classList.toggle("fa-spin", Boolean(loadingAllPlans || rosterLoading));
+        const lbl = loadAllBtn.querySelector ? loadAllBtn.querySelector("span") : null;
+        if (lbl) lbl.textContent = loadingAllPlans ? "Caricamento..." : "Carica / Aggiorna Tutti";
+      }
+    }
+
+    function renderRosterLoadingSkeletonHtml() {
+      const skeletonCard = `
+        <article class="card-surface rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3 animate-pulse">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-2 flex-1">
+              <div class="h-4 w-44 rounded bg-slate-800"></div>
+              <div class="h-3 w-72 max-w-full rounded bg-slate-800/80"></div>
+              <div class="flex gap-1.5 pt-1">
+                <div class="h-5 w-16 rounded bg-slate-800"></div>
+                <div class="h-5 w-20 rounded bg-slate-800"></div>
+                <div class="h-5 w-24 rounded bg-slate-800"></div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <div class="h-9 w-24 rounded-lg bg-slate-800"></div>
+              <div class="h-9 w-28 rounded-lg bg-slate-800"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div class="h-24 rounded-xl bg-slate-950/70 border border-slate-800"></div>
+            <div class="h-24 rounded-xl bg-slate-950/70 border border-slate-800"></div>
+          </div>
+        </article>`;
+      return `
+        <div role="status" aria-live="polite" class="card-surface rounded-2xl bg-slate-900/90 border border-cyan-500/35 p-5 space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-500/35 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-circle-notch fa-spin text-cyan-400 text-lg" aria-hidden="true"></i>
+            </div>
+            <div>
+              <div class="heading-txt text-sm font-bold text-white">Caricamento Piani &amp; Dossier Atleti...</div>
+              <div class="muted-txt text-xs text-slate-400">Lettura roster, gare, ferie e dati aggiornati da Google Sheets</div>
+            </div>
+          </div>
+          <div class="plans-progress-track"><div class="plans-progress-bar"></div></div>
+        </div>
+        ${skeletonCard}
+        ${skeletonCard}
+      `;
     }
 
     async function initCoachPlansRoster() {
@@ -414,15 +503,20 @@
         return;
       }
       showAuthGate(false);
+      rosterLoading = true;
       updateStatusCounter("Caricamento roster...");
+      renderAthletePlanCards();
       try {
         const data = await callCoachApi({ action: "coach_overview", coach_token: COACH_TOKEN });
         if (!data || !data.ok) {
+          rosterLoading = false;
           updateStatusCounter("");
+          renderAthletePlanCards();
           return;
         }
         if (data.coach_token) persistCoachToken(data.coach_token);
         rosterAthletes = Array.isArray(data.athletes) ? data.athletes : [];
+        rosterLoading = false;
         const toolbar = document.getElementById("plans-filter-toolbar");
         if (toolbar) toolbar.classList.remove("hidden");
         const btnClear = document.getElementById("btn-clear-focused-athlete");
@@ -450,7 +544,9 @@
           await loadSingleAthletePlan(rosterAthletes[0], false);
         }
       } catch (err) {
+        rosterLoading = false;
         updateStatusCounter("");
+        renderAthletePlanCards();
       }
     }
 
@@ -459,6 +555,7 @@
       if (!key) return null;
       if (!forceReload && athletePlanDetails[key]) return athletePlanDetails[key];
       athleteLoadingKeys[key] = true;
+      updateStatusCounter(`Caricamento ${ath.name || "atleta"}...`);
       renderAthletePlanCards();
       const payload = {
         action: "coach_get_athlete_plan_overview",
@@ -488,11 +585,16 @@
 
     async function loadAllAthletePlans(forceReload) {
       const list = filteredAthletes();
-      for (let i = 0; i < list.length; i++) {
-        updateStatusCounter(`Caricamento ${i + 1}/${list.length}...`);
-        await loadSingleAthletePlan(list[i], forceReload);
+      loadingAllPlans = true;
+      try {
+        for (let i = 0; i < list.length; i++) {
+          updateStatusCounter(`Caricamento ${i + 1}/${list.length} (${list[i].name || "atleta"})...`);
+          await loadSingleAthletePlan(list[i], forceReload);
+        }
+      } finally {
+        loadingAllPlans = false;
+        updateStatusCounter("");
       }
-      updateStatusCounter("");
     }
 
     async function quickGenerateCurrentWeek(key) {
@@ -501,6 +603,8 @@
       const payload = { action: "generate_athlete_plan", coach_token: COACH_TOKEN, mode: "current_week" };
       if (ath.chat_id) payload.chat_id = ath.chat_id;
       if (ath.sheet_id) payload.sheet_id = ath.sheet_id;
+      athleteGeneratingKeys[key] = true;
+      renderAthletePlanCards();
       try {
         updateStatusCounter(`Generazione ${ath.name}...`);
         const res = await callCoachApi(payload);
@@ -515,6 +619,8 @@
       } catch (err) {
         if (window.UIFeedback) UIFeedback.toast({ title: "Errore rete", message: escapeHtml(err.message), type: "error" });
       } finally {
+        delete athleteGeneratingKeys[key];
+        renderAthletePlanCards();
         updateStatusCounter("");
       }
     }
@@ -567,25 +673,42 @@
       }).join("");
     }
 
-    function renderDaysTableHtml(weekObj, captionText) {
+    function renderDaysTableHtml(weekObj, captionText, athleteKey) {
       const days = Array.isArray(weekObj && weekObj.days) ? weekObj.days : [];
+      const syncSum = (weekObj && weekObj.sheet_sync_summary) || {};
+      const hasSheetDiff = Number(syncSum.diff_days || 0) > 0;
+      const syncNoticeHtml = hasSheetDiff
+        ? `<div class="mt-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <strong>ℹ️ Differenza con il Foglio Reale (${syncSum.diff_days}/${syncSum.sheet_days} giorni):</strong> questa è la <em>Proiezione del Motore</em>; le sedute effettive attive oggi per l'atleta sono mostrate sotto in <span class="text-cyan-300 font-semibold">📄 Sul foglio</span>.
+            </div>
+            ${athleteKey ? `<div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="setCardViewMode('${escapeHtml(athleteKey)}', 'sheet')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/35 text-xs font-semibold">📋 Vedi Su Foglio</button>
+              <button type="button" onclick="quickGenerateCurrentWeek('${escapeHtml(athleteKey)}')" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">⚡ Allinea Foglio</button>
+            </div>` : ""}
+          </div>`
+        : "";
       const rowsHtml = days.map((d) => {
         const fat = d.fatigue || {};
         const fatStr = `L:${fat.lower != null ? fat.lower : "-"} U:${fat.upper != null ? fat.upper : "-"} C:${fat.cardio != null ? fat.cardio : "-"}`;
         const intens = String(d.intensity || "REST").toUpperCase();
         const ist = INTENSITY_STYLES[intens] || INTENSITY_STYLES.REST;
+        const hasDiffRow = Boolean(d.sheet_workout && d.matches_sheet === false);
+        const sheetDiffLine = hasDiffRow
+          ? `<div class="mt-1 px-2 py-1 rounded bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-200"><span class="font-semibold">📄 Sul foglio:</span> ${escapeHtml(d.sheet_workout)}${d.sheet_readiness ? ` · ${escapeHtml(d.sheet_readiness)}` : ""}${d.sheet_score ? ` · Voto ${escapeHtml(d.sheet_score)}` : ""}</div>`
+          : (d.sheet_workout && d.sheet_score ? `<div class="mt-0.5 text-xs text-emerald-300">✅ Allineato al foglio · Voto ${escapeHtml(d.sheet_score)}</div>` : "");
         return `<tr>
           <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(d.day_name || "")} ${escapeHtml(d.dd_mm || "")}</td>
           <td class="px-2 py-1 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-xs font-bold ${ist.cls}">${escapeHtml(ist.label)}</span></td>
           <td class="px-2 py-1 font-mono text-slate-400 whitespace-nowrap">${escapeHtml(fatStr)}</td>
-          <td class="px-2 py-1 text-slate-100">${escapeHtml(d.workout || "")}</td>
+          <td class="px-2 py-1 text-slate-100">${escapeHtml(d.workout || "")}${sheetDiffLine}</td>
           <td class="px-2 py-1 text-slate-400">${escapeHtml(d.note || "")}</td>
         </tr>`;
       }).join("");
-      return `<div class="table-wrap overflow-x-auto rounded-xl border border-slate-800 mt-2">
+      return `${syncNoticeHtml}<div class="table-wrap overflow-x-auto rounded-xl border border-slate-800 mt-2">
         <table>
           <caption class="sr-only">${escapeHtml(captionText || "Dettaglio settimanale")}</caption>
-          <thead><tr><th>Giorno</th><th>Int</th><th>Fatica L/U/C</th><th>Seduta</th><th>Note</th></tr></thead>
+          <thead><tr><th>Giorno</th><th>Int</th><th>Fatica L/U/C</th><th>Seduta (Proiezione Motore)</th><th>Note</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
       </div>`;
@@ -636,6 +759,7 @@
         return "#6366f1";
       };
 
+      const labelStep = n <= 16 ? 1 : (n <= 30 ? 2 : 4);
       const loadPts = [];
       const minBars = weeks.map((wk, idx) => {
         const cx = padL + idx * stepX + stepX / 2;
@@ -650,7 +774,7 @@
         const wkLbl = `W${wk.week_number} (${wk.phase || ""}${wk.is_deload ? " Scarico" : ""}): ${mVal}m · Carico ${lVal}`;
         return `<g>
           <rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bH.toFixed(1)}" rx="3" fill="${col}" fill-opacity="${isCurr ? '0.95' : '0.68'}" stroke="${isCurr ? '#facc15' : 'none'}" stroke-width="${isCurr ? '1.8' : '0'}"><title>${escapeHtml(wkLbl)}</title></rect>
-          ${(n <= 16 || idx % 2 === 0 || isCurr) ? `<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9" fill="${isCurr ? '#facc15' : '#94a3b8'}" font-weight="${isCurr ? '700' : '500'}">W${wk.week_number}</text>` : ""}
+          ${(idx % labelStep === 0 || idx === n - 1 || isCurr) ? `<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9" fill="${isCurr ? '#facc15' : '#94a3b8'}" font-weight="${isCurr ? '700' : '500'}">W${wk.week_number}</text>` : ""}
         </g>`;
       }).join("");
 
@@ -675,7 +799,7 @@
         const wkLbl = `W${wk.week_number}: ${kVal} km · +${dVal}m D+`;
         return `<g>
           <rect x="${(cx - barW / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${barW.toFixed(1)}" height="${bH.toFixed(1)}" rx="3" fill="#14b8a6" fill-opacity="${isCurr ? '0.95' : '0.62'}" stroke="${isCurr ? '#facc15' : 'none'}" stroke-width="${isCurr ? '1.8' : '0'}"><title>${escapeHtml(wkLbl)}</title></rect>
-          ${(n <= 16 || idx % 2 === 0 || isCurr) ? `<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9" fill="${isCurr ? '#facc15' : '#94a3b8'}" font-weight="${isCurr ? '700' : '500'}">W${wk.week_number}</text>` : ""}
+          ${(idx % labelStep === 0 || idx === n - 1 || isCurr) ? `<text x="${cx.toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9" fill="${isCurr ? '#facc15' : '#94a3b8'}" font-weight="${isCurr ? '700' : '500'}">W${wk.week_number}</text>` : ""}
         </g>`;
       }).join("");
 
@@ -749,8 +873,19 @@
     function renderEvolutionTableHtml(plan, athleteName) {
       const weeks = Array.isArray(plan && plan.weeks) ? plan.weeks : [];
       const macro = (plan && plan.macro_summary) || {};
+      const seasonCycles = Array.isArray(plan && plan.season_cycles) ? plan.season_cycles : [];
       if (weeks.length === 0) return "";
 
+      const seasonBannerHtml = seasonCycles.length > 1
+        ? `<div class="flex flex-wrap items-center gap-1.5 pb-2">
+            ${seasonCycles.map((sc) => {
+              const r = sc.target_race || {};
+              return `<span class="px-2 py-0.5 rounded-md bg-fuchsia-500/10 border border-fuchsia-500/30 text-xs text-fuchsia-200 font-mono">🎯 Ciclo ${sc.cycle_index}: ${escapeHtml(r.name || "Gara")} (W${sc.start_week}–W${sc.end_week})</span>`;
+            }).join("")}
+          </div>`
+        : "";
+
+      let lastCycleShown = 0;
       const rowsHtml = weeks.map((wk, idx) => {
         const sum = wk.summary || {};
         const ph = String(wk.phase || "");
@@ -765,7 +900,17 @@
         let longLbl = `${Number(sum.longest_minutes || 0)}m`;
         if (Number(sum.longest_km || 0) > 0) longLbl += ` (${Number(sum.longest_km).toFixed(0)}km)`;
         const isCurr = Number(wk.week_number) === Number(plan.current_week_number);
-        return `<tr class="${isCurr ? 'bg-cyan-500/10' : ''}">
+        const cycIdx = Number(wk.cycle_index || 1);
+        const cycRace = wk.cycle_target_race || null;
+        let cycleSepRow = "";
+        if (seasonCycles.length > 1 && cycIdx !== lastCycleShown) {
+          lastCycleShown = cycIdx;
+          const rLbl = cycRace && cycRace.name ? `${cycRace.name}${cycRace.date ? ` (${cycRace.date})` : ""}` : `Blocco ${cycIdx}`;
+          cycleSepRow = `<tr class="bg-fuchsia-950/30 border-t border-fuchsia-500/30">
+            <td colspan="8" class="px-2 py-1 text-xs font-mono font-bold text-fuchsia-300">🎯 CICLO ${cycIdx}/${seasonCycles.length} — Obiettivo: ${escapeHtml(rLbl)}</td>
+          </tr>`;
+        }
+        return `${cycleSepRow}<tr class="${isCurr ? 'bg-cyan-500/10' : ''}">
           <td class="px-2 py-1 font-mono text-slate-200 whitespace-nowrap">${isCurr ? "▶ " : ""}W${wk.week_number} (${escapeHtml(wk.span_label || "")})</td>
           <td class="px-2 py-1 font-mono text-cyan-300">${escapeHtml(ph + deloadLbl)}</td>
           <td class="px-2 py-1 font-mono">${Number(sum.total_minutes || 0)}m</td>
@@ -784,6 +929,7 @@
 
       return `<details class="evo-details panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-2.5"${allEvolutionExpanded ? " open" : ""}>
         <summary class="text-xs font-mono text-cyan-300 font-semibold">${escapeHtml(lbl)}</summary>
+        ${seasonBannerHtml ? `<div class="mt-2">${seasonBannerHtml}</div>` : ""}
         <div class="table-wrap overflow-x-auto mt-2 rounded-lg border border-slate-800">
           <table>
             <caption class="sr-only">Evoluzione settimanale ${escapeHtml(athleteName || "")}</caption>
@@ -801,7 +947,15 @@
           Nessun allenamento trovato su <code>Allenamento generale</code>. Usa <strong>Genera Sett. Corrente</strong> per scrivere la settimana sul foglio.
         </div>`;
       }
-      return sections.slice().reverse().map((sec, idx) => {
+      const todayIso = String((det && det.today_iso) || "").slice(0, 10);
+      let currentIdx = sections.findIndex((s) => Boolean(s && s.is_current_week));
+      if (currentIdx === -1 && todayIso) {
+        currentIdx = sections.findIndex((s) => s && s.start_date && s.end_date && s.start_date <= todayIso && todayIso <= s.end_date);
+      }
+      if (currentIdx === -1) currentIdx = sections.length - 1;
+
+      return sections.map((sec, idx) => {
+        const isCurr = idx === currentIdx;
         const rowsHtml = (sec.rows || []).map((r) => {
           const sem = String(r.readiness || "");
           const semBadge = /ROSSO|🔴/i.test(sem)
@@ -811,16 +965,17 @@
               : (/VERDE|🟢/i.test(sem)
                 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs">${escapeHtml(sem)}</span>`
                 : escapeHtml(sem || "—")));
-          return `<tr>
-            <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(r.day_label || "")}</td>
+          const isTodayRow = Boolean(todayIso && r.date_iso && r.date_iso === todayIso);
+          return `<tr class="${isTodayRow ? 'bg-cyan-500/10' : ''}">
+            <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${isTodayRow ? "▶ " : ""}${escapeHtml(r.day_label || "")}</td>
             <td class="px-2 py-1 text-slate-100">${escapeHtml(r.workout || "")}</td>
             <td class="px-2 py-1 whitespace-nowrap">${semBadge}</td>
             <td class="px-2 py-1 text-slate-400">${escapeHtml(r.feedback || "—")}</td>
             <td class="px-2 py-1 font-mono text-slate-200 whitespace-nowrap">${escapeHtml(r.score || "—")}</td>
           </tr>`;
         }).join("");
-        return `<details class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-2.5"${idx === 0 ? " open" : ""}>
-          <summary class="text-xs font-mono font-semibold text-amber-300">${escapeHtml(sec.header || "Settimana")} (${(sec.rows || []).length} righe)</summary>
+        return `<details class="panel-sub rounded-xl bg-slate-950/60 border ${isCurr ? 'border-cyan-500/50' : 'border-slate-800'} p-2.5"${isCurr ? " open" : ""}>
+          <summary class="text-xs font-mono font-semibold ${isCurr ? 'text-cyan-300' : 'text-amber-300'}">${isCurr ? "▶ SETTIMANA CORRENTE · " : ""}${escapeHtml(sec.header || "Settimana")} (${(sec.rows || []).length} righe)</summary>
           <div class="table-wrap overflow-x-auto mt-2 rounded-lg border border-slate-800">
             <table>
               <thead><tr><th>Giorno</th><th>Seduta sul Foglio</th><th>Semaforo</th><th>Note / Adattamenti</th><th>Voto</th></tr></thead>
@@ -1120,6 +1275,7 @@
       const key = getAthleteKey(ath);
       const det = athletePlanDetails[key];
       const isLoading = Boolean(athleteLoadingKeys[key]);
+      const isGenerating = Boolean(athleteGeneratingKeys[key]);
       const sem = String(ath.semaforo || "N/D").toUpperCase();
       const semCls = sem === "ROSSO"
         ? "bg-rose-500/20 text-rose-300 border-rose-500/40"
@@ -1169,11 +1325,11 @@
       const headerRight = `
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           ${plan ? `<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold ${phaseCls}">Sett. ${plan.current_week_number}/${plan.total_weeks} · ${escapeHtml(plan.current_phase)}</span>` : ""}
-          <button type="button" onclick="loadSingleAthletePlan(rosterAthletes.find(x => String(x.chat_id || x.user_id || x.sheet_id || x.name || '') === '${escapeHtml(key)}'), true)" class="chip-btn min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition">
-            ${isLoading ? "⏳ Carico..." : (det ? "🔄 Aggiorna" : "📥 Carica Piano")}
+          <button type="button" ${isLoading ? "disabled" : ""} onclick="loadSingleAthletePlan(rosterAthletes.find(x => String(x.chat_id || x.user_id || x.sheet_id || x.name || '') === '${escapeHtml(key)}'), true)" class="chip-btn min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isLoading ? "opacity-75 cursor-wait" : ""}">
+            ${isLoading ? '<i class="fa-solid fa-circle-notch fa-spin text-cyan-400" aria-hidden="true"></i> Caricamento...' : (det ? "🔄 Aggiorna" : "📥 Carica Piano")}
           </button>
-          <button type="button" onclick="quickGenerateCurrentWeek('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-semibold transition">
-            ⚡ Genera Sett.
+          <button type="button" ${isGenerating ? "disabled" : ""} onclick="quickGenerateCurrentWeek('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGenerating ? "opacity-75 cursor-wait" : ""}">
+            ${isGenerating ? '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Genero...' : "⚡ Genera Sett."}
           </button>
           ${safeSheetUrl ? `<a href="${escapeHtml(safeSheetUrl)}" target="_blank" rel="noopener noreferrer" class="chip-btn min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 text-xs font-semibold inline-flex items-center gap-1 transition">📄 Foglio</a>` : ""}
         </div>
@@ -1181,7 +1337,18 @@
 
       let bodyHtml = "";
       if (isLoading && !det) {
-        bodyHtml = `<div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-4 text-xs text-slate-300 font-mono">⏳ Lettura contesto reale e proiezione macrociclo da Google Sheets...</div>`;
+        bodyHtml = `<div role="status" aria-live="polite" class="panel-sub rounded-xl bg-slate-950/60 border border-cyan-500/30 p-4 space-y-3">
+          <div class="flex items-center gap-2.5 text-xs text-cyan-300 font-semibold">
+            <i class="fa-solid fa-circle-notch fa-spin text-cyan-400 text-sm" aria-hidden="true"></i>
+            <span>Caricamento piano, gare, ferie e attività Garmin da Google Sheets...</span>
+          </div>
+          <div class="plans-progress-track"><div class="plans-progress-bar"></div></div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 animate-pulse">
+            <div class="h-14 rounded-lg bg-slate-800/70"></div>
+            <div class="h-14 rounded-lg bg-slate-800/70"></div>
+            <div class="h-14 rounded-lg bg-slate-800/70"></div>
+          </div>
+        </div>`;
       } else if (!det) {
         bodyHtml = `<div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-xs text-slate-400 flex items-center justify-between gap-2 flex-wrap">
           <span>Piano non ancora espanso. Clicca <strong>Carica Piano</strong> per visualizzare tutte le settimane e le sedute.</span>
@@ -1215,20 +1382,31 @@
           const currWeek = weeks.find((w) => Number(w.week_number) === Number(plan.current_week_number)) || weeks[0] || null;
           const otherWeeks = weeks.filter((w) => !currWeek || Number(w.week_number) !== Number(currWeek.week_number));
           const currTable = currWeek
-            ? `<div><div class="text-xs font-mono text-emerald-300 font-semibold">▶ Settimana Corrente: W${currWeek.week_number} · ${escapeHtml(currWeek.span_label || "")} · ${escapeHtml(currWeek.phase || "")}${currWeek.is_deload ? " (Scarico 3:1)" : ""}</div>${renderDaysTableHtml(currWeek, `W${currWeek.week_number} ${ath.name}`)}</div>`
+            ? `<div><div class="text-xs font-mono text-emerald-300 font-semibold">▶ Settimana Corrente: W${currWeek.week_number} · ${escapeHtml(currWeek.span_label || "")} · ${escapeHtml(currWeek.phase || "")}${currWeek.is_deload ? " (Scarico 3:1)" : ""}</div>${renderDaysTableHtml(currWeek, `W${currWeek.week_number} ${ath.name}`, key)}</div>`
             : "";
           const otherHtml = otherWeeks.length > 0
             ? `<details class="evo-details panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-2.5">
                 <summary class="text-xs font-mono text-amber-300 font-semibold">🔎 Dettaglio Settimane W1–Wn (${otherWeeks.length} settimane)</summary>
-                <div class="space-y-3 mt-2">${otherWeeks.map((wk) => `<div><div class="text-xs font-mono text-amber-300">W${wk.week_number} · ${escapeHtml(wk.span_label || "")} · ${escapeHtml(wk.phase || "")}${wk.is_deload ? " (Scarico)" : ""}</div>${renderDaysTableHtml(wk, `W${wk.week_number} ${ath.name}`)}</div>`).join("")}</div>
+                <div class="space-y-3 mt-2">${otherWeeks.map((wk) => `<div><div class="text-xs font-mono text-amber-300">W${wk.week_number} · ${escapeHtml(wk.span_label || "")} · ${escapeHtml(wk.phase || "")}${wk.is_deload ? " (Scarico)" : ""}${wk.cycle_target_race && wk.cycle_target_race.name ? ` · 🎯 ${escapeHtml(wk.cycle_target_race.name)}` : ""}</div>${renderDaysTableHtml(wk, `W${wk.week_number} ${ath.name}`, key)}</div>`).join("")}</div>
               </details>`
             : "";
           bodyHtml = `${blocksHtml}${cardTabs}${renderCycleAnalyticsChartsHtml(plan, ctx, det)}${renderEvolutionTableHtml(plan, ath.name)}${currTable}${otherHtml}`;
         }
       }
 
+      const refreshingBanner = (isLoading && det)
+        ? `<div role="status" aria-live="polite" class="space-y-1.5">
+            <div class="flex items-center gap-2 text-xs text-cyan-300 font-medium">
+              <i class="fa-solid fa-circle-notch fa-spin text-cyan-400" aria-hidden="true"></i>
+              <span>Aggiornamento dati atleta in corso...</span>
+            </div>
+            <div class="plans-progress-track"><div class="plans-progress-bar"></div></div>
+          </div>`
+        : "";
+
       return `<article class="card-surface rounded-2xl bg-slate-900/90 border border-slate-800 p-4 space-y-3">
         <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">${headerLeft}${headerRight}</div>
+        ${refreshingBanner}
         ${bodyHtml}
       </article>`;
     }
@@ -1236,6 +1414,10 @@
     function renderAthletePlanCards() {
       const container = document.getElementById("plans-main-container");
       if (!container) return;
+      if (rosterLoading && rosterAthletes.length === 0) {
+        container.innerHTML = renderRosterLoadingSkeletonHtml();
+        return;
+      }
       const list = filteredAthletes();
       if (rosterAthletes.length === 0) {
         container.innerHTML = `<div class="card-surface rounded-2xl bg-slate-900 border border-slate-800 p-6 text-center text-xs text-slate-400">Nessun atleta attivo trovato nel registro.</div>`;
