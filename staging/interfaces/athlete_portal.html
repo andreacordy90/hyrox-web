@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="4cc26e67ef89">
+  <meta name="build-sha" content="523edd82b156">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -3193,94 +3193,115 @@
           </span>
         </div>
 
-        <!-- 1. Verbosità Bot Telegram -->
-        <div class="space-y-3">
-          <div>
-            <h4 class="text-sm font-bold text-white">Modalità Notifiche Telegram</h4>
-            <p class="text-xs text-slate-300 mt-0.5">Scegli quanto spesso il bot ti scrive durante la giornata.</p>
-          </div>
-          <div id="athlete-verbosity-options" class="grid grid-cols-1 md:grid-cols-3 gap-3" role="group" aria-label="Selezione modalità verbosità notifiche">
-            <button type="button" data-verbosity-option="zen" onclick="selectNotificationVerbosity('zen')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] h-auto py-3.5 px-4 text-left flex flex-col items-start gap-1 rounded-xl">
-              <span class="text-sm font-bold flex items-center gap-2">
-                <span aria-hidden="true">🔕</span>
-                <span>Zen (Silenzioso)</span>
-              </span>
-              <span class="text-xs text-slate-300 font-normal leading-snug">Spegne check-in mattutino, acqua e promemoria serale. Scrive solo su tua richiesta o dopo un allenamento Garmin.</span>
-            </button>
-            <button type="button" data-verbosity-option="smart" onclick="selectNotificationVerbosity('smart')" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] h-auto py-3.5 px-4 text-left flex flex-col items-start gap-1 rounded-xl">
-              <span class="text-sm font-bold flex items-center gap-2">
-                <span aria-hidden="true">⚡</span>
-                <span>Smart (Consigliata)</span>
-              </span>
-              <span class="text-xs font-normal leading-snug">Check-in mattutino compatto (semaforo, meteo, seduta) + promemoria acqua e serale attivi.</span>
-            </button>
-            <button type="button" data-verbosity-option="pro" onclick="selectNotificationVerbosity('pro')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] h-auto py-3.5 px-4 text-left flex flex-col items-start gap-1 rounded-xl">
-              <span class="text-sm font-bold flex items-center gap-2">
-                <span aria-hidden="true">📊</span>
-                <span>Pro (Dettagliato)</span>
-              </span>
-              <span class="text-xs text-slate-300 font-normal leading-snug">Come Smart, ma il check-in mattutino include subito HRV ms, sonno dettagliato, Body Battery e ACWR.</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- 2. Promemoria Serale -->
-        <div class="pt-4 border-t border-brand-border space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h4 class="text-sm font-bold text-white">Promemoria Serale — Allenamento di Domani</h4>
-              <p class="text-xs text-slate-300 mt-0.5">Anteprima serale della seduta di domani con attrezzatura da preparare, note del Coach e logistica.</p>
-            </div>
-            <button type="button" id="athlete-evening-reminder-toggle" onclick="toggleEveningReminderEnabled()" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] px-4 text-xs shrink-0">
-              <span id="athlete-evening-reminder-toggle-label">Attivo</span>
-            </button>
-          </div>
-
-          <p id="athlete-notif-zen-evening-warning" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-2">
-            ℹ️ Con la modalità <strong>Zen</strong> selezionata sopra, anche il promemoria serale è temporaneamente sospeso. Passa a <strong>Smart</strong> o <strong>Pro</strong> per riceverlo.
-          </p>
-
-          <div id="athlete-evening-reminder-times-wrap" class="space-y-2">
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-200">Orario di invio (18:00 - 23:00)</div>
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2.5" role="group" aria-label="Selezione orario promemoria serale">
-              <button type="button" data-reminder-time="18:00" onclick="selectEveningReminderTime('18:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-sm font-mono font-bold">18:00</button>
-              <button type="button" data-reminder-time="19:00" onclick="selectEveningReminderTime('19:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-sm font-mono font-bold">19:00</button>
-              <button type="button" data-reminder-time="20:00" onclick="selectEveningReminderTime('20:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-sm font-mono font-bold">20:00</button>
-              <button type="button" data-reminder-time="21:00" onclick="selectEveningReminderTime('21:00')" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] text-sm font-mono font-bold">21:00</button>
-              <button type="button" data-reminder-time="22:00" onclick="selectEveningReminderTime('22:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-sm font-mono font-bold">22:00</button>
-              <button type="button" data-reminder-time="23:00" onclick="selectEveningReminderTime('23:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-sm font-mono font-bold">23:00</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2-bis. Riepilogo Chiaro delle Notifiche Attive -->
-        <div id="athlete-notif-live-summary" class="pt-4 border-t border-brand-border space-y-3">
+        <!-- 0. Preset Rapidi 1-Tap (opzionali: precompilano le spunte qui sotto senza vincolarti) -->
+        <div class="space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 class="text-sm font-bold text-white">Cosa riceverai su Telegram con queste impostazioni</h4>
-              <p class="text-xs text-slate-400">Riepilogo in tempo reale di tutti i messaggi automatici del bot.</p>
+            <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Preset rapidi (opzionali)</span>
+            <span class="text-[11px] text-slate-400">Oppure spunta una per una solo le notifiche che vuoi</span>
+          </div>
+          <div id="athlete-verbosity-options" class="grid grid-cols-3 gap-2" role="group" aria-label="Preset rapidi notifiche">
+            <button type="button" data-verbosity-option="zen" onclick="selectNotificationVerbosity('zen')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] py-2 px-3 text-xs">
+              <span aria-hidden="true">🔕</span> <span>Zen (Minimo)</span>
+            </button>
+            <button type="button" data-verbosity-option="smart" onclick="selectNotificationVerbosity('smart')" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] py-2 px-3 text-xs">
+              <span aria-hidden="true">⚡</span> <span>Smart</span>
+            </button>
+            <button type="button" data-verbosity-option="pro" onclick="selectNotificationVerbosity('pro')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] py-2 px-3 text-xs">
+              <span aria-hidden="true">📊</span> <span>Pro (Dettagli)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1. Interruttori Indipendenti (una notifica alla volta) -->
+        <div id="athlete-notif-live-summary" class="pt-4 border-t border-brand-border space-y-3">
+          <div>
+            <h4 class="text-sm font-bold text-white">Scegli singolarmente quali notifiche ricevere</h4>
+            <p class="text-xs text-slate-400 mt-0.5">Ogni voce è indipendente: puoi combinare liberamente solo ciò che ti serve.</p>
+          </div>
+
+          <!-- 1a. Check-in Mattutino -->
+          <div class="rounded-xl bg-[#10151c] border border-brand-border p-4 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <label for="notif-chk-morning" class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
+                <input type="checkbox" id="notif-chk-morning" checked onchange="toggleMorningCheckinEnabled(this.checked)" class="mt-0.5 w-5 h-5 accent-[var(--ds-accent)] rounded shrink-0 cursor-pointer">
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white">☀️ Check-in Mattutino</div>
+                  <p id="notif-summary-checkin" class="text-xs text-slate-300 mt-0.5">4 ore prima dell'allenamento: semaforo di prontezza, meteo e seduta del giorno.</p>
+                </div>
+              </label>
+              <span id="notif-badge-morning" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0">ATTIVO</span>
+            </div>
+            <div id="notif-morning-detail-wrap" class="pl-8 flex flex-wrap items-center gap-2">
+              <span class="text-[11px] text-slate-400">Livello dettagli:</span>
+              <button type="button" data-morning-detail="compact" onclick="selectMorningCheckinDetail('compact')" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[38px] px-3 py-1 text-xs">
+                <span>⚡ Compatto</span>
+              </button>
+              <button type="button" data-morning-detail="detailed" onclick="selectMorningCheckinDetail('detailed')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[38px] px-3 py-1 text-xs">
+                <span>📊 Dettagliato (HRV ms, Sonno, ACWR)</span>
+              </button>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-            <div class="rounded-xl bg-[#10151c] border border-brand-border p-3 space-y-1">
-              <div class="font-bold text-white">☀️ Check-in Mattutino</div>
-              <div id="notif-summary-checkin" class="text-slate-300">✅ Attivo (compatto, 4h prima dell'allenamento)</div>
+
+          <!-- 1b. Promemoria Serale -->
+          <div class="rounded-xl bg-[#10151c] border border-brand-border p-4 space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <label for="notif-chk-evening" class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
+                <input type="checkbox" id="notif-chk-evening" checked onchange="toggleEveningReminderEnabled(this.checked)" class="mt-0.5 w-5 h-5 accent-[var(--ds-accent)] rounded shrink-0 cursor-pointer">
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white">🌙 Promemoria Serale — Allenamento di Domani</div>
+                  <p id="notif-summary-evening" class="text-xs text-slate-300 mt-0.5">Anteprima serale della seduta di domani con attrezzatura e note del Coach.</p>
+                </div>
+              </label>
+              <button type="button" id="athlete-evening-reminder-toggle" onclick="toggleEveningReminderEnabled()" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[38px] px-3 text-xs shrink-0">
+                <span id="athlete-evening-reminder-toggle-label">Attivo</span>
+              </button>
             </div>
-            <div class="rounded-xl bg-[#10151c] border border-brand-border p-3 space-y-1">
-              <div class="font-bold text-white">🌙 Promemoria Serale</div>
-              <div id="notif-summary-evening" class="text-slate-300">✅ Attivo ogni sera alle 21:00</div>
-            </div>
-            <div class="rounded-xl bg-[#10151c] border border-brand-border p-3 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-white">💧 Promemoria Acqua &amp; Pre/Post</span>
-                <button type="button" onclick="openHydrationSettingsFromNotifications()" class="text-[11px] font-semibold text-[#2dd4bf] hover:underline">Modifica in Oggi →</button>
+            <div id="athlete-evening-reminder-times-wrap" class="pl-0 sm:pl-8 space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Orario di invio (18:00 - 23:00)</div>
+              <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" role="group" aria-label="Selezione orario promemoria serale">
+                <button type="button" data-reminder-time="18:00" onclick="selectEveningReminderTime('18:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-xs font-mono font-bold">18:00</button>
+                <button type="button" data-reminder-time="19:00" onclick="selectEveningReminderTime('19:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-xs font-mono font-bold">19:00</button>
+                <button type="button" data-reminder-time="20:00" onclick="selectEveningReminderTime('20:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-xs font-mono font-bold">20:00</button>
+                <button type="button" data-reminder-time="21:00" onclick="selectEveningReminderTime('21:00')" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] text-xs font-mono font-bold">21:00</button>
+                <button type="button" data-reminder-time="22:00" onclick="selectEveningReminderTime('22:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-xs font-mono font-bold">22:00</button>
+                <button type="button" data-reminder-time="23:00" onclick="selectEveningReminderTime('23:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-xs font-mono font-bold">23:00</button>
               </div>
-              <div id="notif-summary-water" class="text-slate-300">✅ Standard (10:00, 13:45, 18:30 + Pre/Post)</div>
             </div>
-            <div class="rounded-xl bg-[#10151c] border border-brand-border p-3 space-y-1">
-              <div class="font-bold text-white">🏁 Analisi Allenamento Garmin</div>
-              <div id="notif-summary-garmin" class="text-slate-300">✅ Sempre attivo quando completi una seduta</div>
+          </div>
+
+          <!-- 1c. Promemoria Acqua & Pre/Post -->
+          <div class="rounded-xl bg-[#10151c] border border-brand-border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5 min-w-0">
+              <div class="text-sm font-bold text-white">💧 Promemoria Acqua &amp; Pre/Post Workout</div>
+              <p id="notif-summary-water" class="text-xs text-slate-300">Standard (10:00, 13:45, 18:30 + Pre/Post) — indipendente dalle altre notifiche.</p>
             </div>
+            <button type="button" onclick="openHydrationSettingsFromNotifications()" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3.5 py-2 text-xs text-[#2dd4bf] border-[#2dd4bf]/40 shrink-0">
+              <span>⚙️ Gestisci in Oggi →</span>
+            </button>
+          </div>
+
+          <!-- 1d. Analisi Post-Allenamento Garmin -->
+          <div class="rounded-xl bg-[#10151c] border border-brand-border p-4 flex items-start justify-between gap-3">
+            <label for="notif-chk-post-workout" class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" id="notif-chk-post-workout" checked onchange="togglePostWorkoutAnalysisEnabled(this.checked)" class="mt-0.5 w-5 h-5 accent-[var(--ds-accent)] rounded shrink-0 cursor-pointer">
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white">🏁 Analisi Allenamento Completato (Garmin)</div>
+                <p id="notif-summary-garmin" class="text-xs text-slate-300 mt-0.5">Voto automatico e feedback sulla seduta appena Garmin sincronizza l'attività.</p>
+              </div>
+            </label>
+            <span id="notif-badge-post-workout" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0">ATTIVO</span>
+          </div>
+
+          <!-- 1e. Report Settimanale del Lunedì -->
+          <div class="rounded-xl bg-[#10151c] border border-brand-border p-4 flex items-start justify-between gap-3">
+            <label for="notif-chk-weekly-report" class="flex items-start gap-3 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" id="notif-chk-weekly-report" checked onchange="toggleWeeklyReportEnabled(this.checked)" class="mt-0.5 w-5 h-5 accent-[var(--ds-accent)] rounded shrink-0 cursor-pointer">
+              <div class="min-w-0">
+                <div class="text-sm font-bold text-white">📅 Report Settimanale del Lunedì</div>
+                <p id="notif-summary-weekly" class="text-xs text-slate-300 mt-0.5">Riepilogo settimanale di volumi svolti, trend sonno/HRV e stato di recupero.</p>
+              </div>
+            </label>
+            <span id="notif-badge-weekly-report" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0">ATTIVO</span>
           </div>
         </div>
 
@@ -3387,13 +3408,14 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
-            <label for="race-form-distance" class="race-field-label">Distanza (km)</label>
-            <input type="number" id="race-form-distance" name="race_distance" step="0.1" min="0" placeholder="es. 21.1" class="auth-hud-input py-2.5 px-3.5">
+            <label for="race-form-distance" class="race-field-label">Distanza (km) *</label>
+            <input type="number" id="race-form-distance" name="race_distance" required step="0.1" min="0.1" placeholder="es. 21.1" oninput="raceDistAutoFilled = false" class="auth-hud-input py-2.5 px-3.5">
           </div>
 
           <div>
-            <label for="race-form-elevation" class="race-field-label">Dislivello D+ (m)</label>
-            <input type="number" id="race-form-elevation" name="race_elevation" step="1" min="0" placeholder="es. 1200" class="auth-hud-input py-2.5 px-3.5">
+            <label for="race-form-elevation" class="race-field-label">Dislivello D+ (m) *</label>
+            <input type="number" id="race-form-elevation" name="race_elevation" required step="1" min="0" placeholder="es. 1200 (0 se in piano)" oninput="raceElevAutoFilled = false" class="auth-hud-input py-2.5 px-3.5">
+            <p id="race-elevation-hint" class="text-[11px] text-slate-400 mt-1">Obbligatorio (inserisci 0 se gara pianeggiante).</p>
           </div>
         </div>
 
@@ -6011,6 +6033,9 @@
       return "Open Men";
     }
 
+    let raceDistAutoFilled = false;
+    let raceElevAutoFilled = false;
+
     function selectSpartanRaceFormat(formatKey, autoFillDistance = false) {
       const valid = Object.prototype.hasOwnProperty.call(SPARTAN_FORMAT_DISTANCES_KM, formatKey) ? formatKey : "Beast";
       const sel = document.getElementById("race-form-spartan-format");
@@ -6023,7 +6048,10 @@
       });
       if (autoFillDistance) {
         const distInput = document.getElementById("race-form-distance");
-        if (distInput) distInput.value = String(SPARTAN_FORMAT_DISTANCES_KM[valid]);
+        if (distInput) {
+          distInput.value = String(SPARTAN_FORMAT_DISTANCES_KM[valid]);
+          raceDistAutoFilled = true;
+        }
       }
     }
 
@@ -6031,6 +6059,9 @@
       const disc = (document.getElementById("race-form-discipline")?.value || "Hyrox").trim();
       const spartanWrap = document.getElementById("race-spartan-format-wrap");
       const hyroxWrap = document.getElementById("race-hyrox-category-wrap");
+      const distInput = document.getElementById("race-form-distance");
+      const elevInput = document.getElementById("race-form-elevation");
+      const elevHint = document.getElementById("race-elevation-hint");
       const isSpartan = disc === "Spartan Race";
       const isHyrox = disc === "Hyrox";
       if (spartanWrap) spartanWrap.classList.toggle("hidden", !isSpartan);
@@ -6038,10 +6069,40 @@
       if (isSpartan) {
         const curFmt = document.getElementById("race-form-spartan-format")?.value || "Beast";
         selectSpartanRaceFormat(curFmt, autoFillDistance);
-      } else if (isHyrox && autoFillDistance) {
-        const distInput = document.getElementById("race-form-distance");
-        if (distInput && !String(distInput.value || "").trim()) {
-          distInput.value = "8";
+        if (autoFillDistance && elevInput && raceElevAutoFilled) {
+          elevInput.value = "";
+          raceElevAutoFilled = false;
+        }
+        if (elevHint) {
+          elevHint.textContent = "Obbligatorio: se la mappa Spartan non è ancora uscita, inserisci una stima indicativa (aggiornabile dopo).";
+        }
+      } else if (isHyrox) {
+        if (autoFillDistance) {
+          if (distInput) {
+            distInput.value = "8";
+            raceDistAutoFilled = true;
+          }
+          if (elevInput) {
+            elevInput.value = "0";
+            raceElevAutoFilled = true;
+          }
+        }
+        if (elevHint) {
+          elevHint.textContent = "Precompilato per HYROX indoor (8 km corsa · 0 m D+).";
+        }
+      } else {
+        if (autoFillDistance) {
+          if (distInput && raceDistAutoFilled) {
+            distInput.value = "";
+            raceDistAutoFilled = false;
+          }
+          if (elevInput && raceElevAutoFilled) {
+            elevInput.value = "";
+            raceElevAutoFilled = false;
+          }
+        }
+        if (elevHint) {
+          elevHint.textContent = "Obbligatorio (inserisci 0 se gara pianeggiante).";
         }
       }
     }
@@ -6279,6 +6340,8 @@
         : null;
 
       if (existing) {
+        raceDistAutoFilled = false;
+        raceElevAutoFilled = false;
         if (titleEl) titleEl.textContent = "Modifica Gara";
         if (submitBtn) submitBtn.innerHTML = "<span>Salva Modifiche</span>";
         if (rowIdxInput) rowIdxInput.value = String(existing.row_index);
@@ -6289,15 +6352,19 @@
         if (distInput) distInput.value = existing.distance_km !== null && existing.distance_km !== undefined ? String(existing.distance_km) : "";
         if (elevInput) elevInput.value = existing.elevation_gain_m !== null && existing.elevation_gain_m !== undefined ? String(existing.elevation_gain_m) : "";
         if (normDisc === "Spartan Race") {
-          selectSpartanRaceFormat(extractSpartanFormatFromRace(existing.discipline, existing.name, existing.distance_km), false);
+          selectSpartanRaceFormat(extractSpartanFormatFromRace(existing.discipline, existing.name, existing.distance_km), !distInput || !distInput.value);
         } else if (normDisc === "Hyrox") {
           const hyroxSel = document.getElementById("race-form-hyrox-category");
           if (hyroxSel) hyroxSel.value = extractHyroxCategoryFromRace(existing.discipline, existing.name);
+          if (distInput && !distInput.value) { distInput.value = "8"; raceDistAutoFilled = true; }
+          if (elevInput && !elevInput.value) { elevInput.value = "0"; raceElevAutoFilled = true; }
         }
         handleRaceDisciplineChange(false);
         selectRacePriority(existing.priority || "A - Target Principale");
         if (notesInput) notesInput.value = existing.notes || "";
       } else {
+        raceDistAutoFilled = false;
+        raceElevAutoFilled = false;
         if (titleEl) titleEl.textContent = "Nuova Gara";
         if (submitBtn) submitBtn.innerHTML = "<span>Salva Gara</span>";
         if (rowIdxInput) rowIdxInput.value = "";
@@ -6309,7 +6376,7 @@
         if (dateInput) dateInput.value = "";
         if (distInput) distInput.value = "";
         if (elevInput) elevInput.value = "";
-        handleRaceDisciplineChange(false);
+        handleRaceDisciplineChange(true);
         selectRacePriority("A - Target Principale");
         if (notesInput) notesInput.value = "";
       }
@@ -6355,9 +6422,6 @@
       }
       const date = (document.getElementById("race-form-date")?.value || "").trim();
       const distRaw = (document.getElementById("race-form-distance")?.value || "").trim();
-      const resolvedDist = distRaw === ""
-        ? (baseDiscipline === "Spartan Race" ? SPARTAN_FORMAT_DISTANCES_KM[spartanFormat] : null)
-        : Number(distRaw);
       const elevRaw = (document.getElementById("race-form-elevation")?.value || "").trim();
       const priority = (document.getElementById("race-form-priority")?.value || "A - Target Principale").trim();
       const notes = (document.getElementById("race-form-notes")?.value || "").trim();
@@ -6365,6 +6429,30 @@
       if (!name) {
         showToast("⚠️ Il nome della gara è obbligatorio.", "warning");
         document.getElementById("race-form-name")?.focus();
+        return;
+      }
+
+      const parsedDist = distRaw === "" ? NaN : Number(distRaw);
+      const resolvedDist = !Number.isNaN(parsedDist) && parsedDist > 0
+        ? parsedDist
+        : (baseDiscipline === "Spartan Race"
+            ? SPARTAN_FORMAT_DISTANCES_KM[spartanFormat]
+            : (baseDiscipline === "Hyrox" ? 8 : NaN));
+      if (Number.isNaN(resolvedDist) || resolvedDist <= 0) {
+        showToast("⚠️ Inserisci la distanza della gara in km per salvare.", "warning");
+        document.getElementById("race-form-distance")?.focus();
+        return;
+      }
+
+      const parsedElev = elevRaw === "" ? (baseDiscipline === "Hyrox" ? 0 : NaN) : Number(elevRaw);
+      if (Number.isNaN(parsedElev) || parsedElev < 0) {
+        showToast(
+          baseDiscipline === "Spartan Race"
+            ? "⚠️ Inserisci il dislivello D+ in metri (anche una stima se la mappa Spartan non è ancora uscita)."
+            : "⚠️ Inserisci il dislivello D+ in metri per salvare (0 se pianeggiante).",
+          "warning"
+        );
+        document.getElementById("race-form-elevation")?.focus();
         return;
       }
 
@@ -6388,7 +6476,7 @@
           hyrox_category: baseDiscipline === "Hyrox" ? hyroxCategory : "",
           date,
           distance_km: resolvedDist,
-          elevation_gain_m: elevRaw === "" ? null : Number(elevRaw),
+          elevation_gain_m: parsedElev,
           priority,
           notes
         }
@@ -7471,8 +7559,12 @@
     /* ==================== NOTIFICHE & PROMEMORIA (/notifiche) ==================== */
     let athleteNotificationSettings = {
       verbosity_mode: "smart",
+      morning_checkin_enabled: true,
+      morning_checkin_detail: "compact",
       evening_reminder_enabled: true,
-      evening_reminder_time: "21:00"
+      evening_reminder_time: "21:00",
+      post_workout_analysis_enabled: true,
+      weekly_report_enabled: true
     };
 
     function syncNotificationStateFromData(data) {
@@ -7482,93 +7574,128 @@
       if (!ns) return;
       const v = String(ns.verbosity_mode || "smart").trim().toLowerCase();
       athleteNotificationSettings.verbosity_mode = ["zen", "smart", "pro"].includes(v) ? v : "smart";
+      athleteNotificationSettings.morning_checkin_enabled = ns.morning_checkin_enabled !== undefined
+        ? Boolean(ns.morning_checkin_enabled)
+        : (athleteNotificationSettings.verbosity_mode !== "zen");
+      const det = String(ns.morning_checkin_detail || (athleteNotificationSettings.verbosity_mode === "pro" ? "detailed" : "compact")).trim().toLowerCase();
+      athleteNotificationSettings.morning_checkin_detail = (det === "detailed" || det === "pro") ? "detailed" : "compact";
       athleteNotificationSettings.evening_reminder_enabled = ns.evening_reminder_enabled !== undefined ? Boolean(ns.evening_reminder_enabled) : true;
       const t = String(ns.evening_reminder_time || "21:00").trim();
       if (/^([01]?\d|2[0-3]):[0-5]\d$/.test(t)) {
         athleteNotificationSettings.evening_reminder_time = t;
       }
+      athleteNotificationSettings.post_workout_analysis_enabled = ns.post_workout_analysis_enabled !== undefined ? Boolean(ns.post_workout_analysis_enabled) : true;
+      athleteNotificationSettings.weekly_report_enabled = ns.weekly_report_enabled !== undefined ? Boolean(ns.weekly_report_enabled) : true;
+    }
+
+    function _setNotifPillBadge(id, isOn) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = isOn ? "ATTIVO" : "SPENTO";
+      el.className = isOn
+        ? "px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0"
+        : "px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-800 text-slate-400 border border-slate-700 shrink-0";
     }
 
     function renderNotificationSettingsUI() {
-      const vMode = athleteNotificationSettings.verbosity_mode || "smart";
-      const enabled = Boolean(athleteNotificationSettings.evening_reminder_enabled);
+      const morningOn = Boolean(athleteNotificationSettings.morning_checkin_enabled);
+      const morningDet = athleteNotificationSettings.morning_checkin_detail === "detailed" ? "detailed" : "compact";
+      const eveningOn = Boolean(athleteNotificationSettings.evening_reminder_enabled);
       const timeStr = athleteNotificationSettings.evening_reminder_time || "21:00";
+      const postWoOn = Boolean(athleteNotificationSettings.post_workout_analysis_enabled);
+      const weeklyOn = Boolean(athleteNotificationSettings.weekly_report_enabled);
 
+      const matchedPreset = (!morningOn && !eveningOn && !weeklyOn)
+        ? "zen"
+        : (morningOn && morningDet === "detailed" && eveningOn && postWoOn && weeklyOn)
+          ? "pro"
+          : (morningOn && morningDet === "compact" && eveningOn && postWoOn && weeklyOn)
+            ? "smart"
+            : "";
       document.querySelectorAll("#athlete-verbosity-options [data-verbosity-option]").forEach((btn) => {
-        const isActive = btn.getAttribute("data-verbosity-option") === vMode;
+        const isActive = btn.getAttribute("data-verbosity-option") === matchedPreset;
         btn.setAttribute("aria-pressed", isActive ? "true" : "false");
         btn.classList.remove("btn-tactical--primary", "btn-tactical--secondary");
         btn.classList.add(isActive ? "btn-tactical--primary" : "btn-tactical--secondary");
       });
 
+      const chkMorning = document.getElementById("notif-chk-morning");
+      if (chkMorning) chkMorning.checked = morningOn;
+      _setNotifPillBadge("notif-badge-morning", morningOn);
+      const morningDetWrap = document.getElementById("notif-morning-detail-wrap");
+      if (morningDetWrap) morningDetWrap.classList.toggle("hidden", !morningOn);
+      document.querySelectorAll("#notif-morning-detail-wrap [data-morning-detail]").forEach((btn) => {
+        const active = btn.getAttribute("data-morning-detail") === morningDet;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+        btn.classList.remove("btn-tactical--primary", "btn-tactical--secondary");
+        btn.classList.add(active ? "btn-tactical--primary" : "btn-tactical--secondary");
+      });
+
+      const chkEvening = document.getElementById("notif-chk-evening");
+      if (chkEvening) chkEvening.checked = eveningOn;
       const toggleBtn = document.getElementById("athlete-evening-reminder-toggle");
       const toggleLabel = document.getElementById("athlete-evening-reminder-toggle-label");
       if (toggleBtn) {
-        toggleBtn.setAttribute("aria-pressed", enabled ? "true" : "false");
+        toggleBtn.setAttribute("aria-pressed", eveningOn ? "true" : "false");
         toggleBtn.classList.remove("btn-tactical--primary", "btn-tactical--secondary");
-        toggleBtn.classList.add(enabled ? "btn-tactical--primary" : "btn-tactical--secondary");
+        toggleBtn.classList.add(eveningOn ? "btn-tactical--primary" : "btn-tactical--secondary");
       }
-      if (toggleLabel) {
-        toggleLabel.textContent = enabled ? "Attivo" : "Disattivo";
-      }
+      if (toggleLabel) toggleLabel.textContent = eveningOn ? "Attivo" : "Spento";
 
       const timesWrap = document.getElementById("athlete-evening-reminder-times-wrap");
-      if (timesWrap) {
-        timesWrap.classList.toggle("opacity-55", !enabled);
-      }
+      if (timesWrap) timesWrap.classList.toggle("opacity-55", !eveningOn);
       document.querySelectorAll("#athlete-evening-reminder-times-wrap [data-reminder-time]").forEach((btn) => {
         const isActive = btn.getAttribute("data-reminder-time") === timeStr;
-        btn.disabled = !enabled;
+        btn.disabled = !eveningOn;
         btn.setAttribute("aria-pressed", isActive ? "true" : "false");
         btn.classList.remove("btn-tactical--primary", "btn-tactical--secondary");
         btn.classList.add(isActive ? "btn-tactical--primary" : "btn-tactical--secondary");
       });
 
+      const chkPostWo = document.getElementById("notif-chk-post-workout");
+      if (chkPostWo) chkPostWo.checked = postWoOn;
+      _setNotifPillBadge("notif-badge-post-workout", postWoOn);
+
+      const chkWeekly = document.getElementById("notif-chk-weekly-report");
+      if (chkWeekly) chkWeekly.checked = weeklyOn;
+      _setNotifPillBadge("notif-badge-weekly-report", weeklyOn);
+
+      const hSet = typeof athleteHydrationSettings === "object" && athleteHydrationSettings ? athleteHydrationSettings : {};
+      const waterNotifOn = hSet.tracking_enabled !== false && hSet.reminders_mode !== "off";
+
+      const activeCount = [morningOn, eveningOn, waterNotifOn, postWoOn, weeklyOn].filter(Boolean).length;
       const statusBadge = document.getElementById("athlete-notif-status-badge");
       if (statusBadge) {
-        const modeLabel = vMode === "zen" ? "Zen" : (vMode === "pro" ? "Pro" : "Smart");
-        statusBadge.textContent = (vMode === "zen" || !enabled) ? `${modeLabel} · Serale OFF` : `${modeLabel} · Serale ${timeStr}`;
+        statusBadge.textContent = eveningOn ? `${activeCount}/5 attive · Serale ${timeStr}` : `${activeCount}/5 attive`;
       }
-
-      const zenWarn = document.getElementById("athlete-notif-zen-evening-warning");
-      if (zenWarn) zenWarn.classList.toggle("hidden", vMode !== "zen");
 
       const sumCheckin = document.getElementById("notif-summary-checkin");
       if (sumCheckin) {
-        if (vMode === "zen") {
-          sumCheckin.textContent = "❌ Spento (lo apri solo tu con /check)";
-        } else if (vMode === "pro") {
-          sumCheckin.textContent = "✅ Attivo (dettagliato con HRV ms, sonno e ACWR · 4h prima dell'allenamento)";
-        } else {
-          sumCheckin.textContent = "✅ Attivo (compatto: semaforo, meteo e seduta · 4h prima dell'allenamento)";
-        }
+        sumCheckin.textContent = !morningOn
+          ? "Spento (puoi sempre aprirlo manualmente con /check)."
+          : (morningDet === "detailed"
+              ? "Attivo in modalità dettagliata (HRV ms, sonno, Body Battery, ACWR) 4h prima dell'allenamento."
+              : "Attivo in modalità compatta (semaforo, meteo e seduta del giorno) 4h prima dell'allenamento.");
       }
 
       const sumEvening = document.getElementById("notif-summary-evening");
       if (sumEvening) {
-        if (vMode === "zen") {
-          sumEvening.textContent = "❌ Sospeso in modalità Zen";
-        } else if (!enabled) {
-          sumEvening.textContent = "❌ Disattivato";
-        } else {
-          sumEvening.textContent = `✅ Attivo ogni sera alle ${timeStr}`;
-        }
+        sumEvening.textContent = eveningOn
+          ? `Attivo ogni sera alle ${timeStr} con anteprima allenamento di domani e attrezzatura.`
+          : "Spento (nessun promemoria serale).";
       }
 
       const sumWater = document.getElementById("notif-summary-water");
       if (sumWater) {
-        const hSet = typeof athleteHydrationSettings === "object" && athleteHydrationSettings ? athleteHydrationSettings : {};
-        if (vMode === "zen") {
-          sumWater.textContent = "❌ Sospesi in modalità Zen";
-        } else if (hSet.tracking_enabled === false) {
-          sumWater.textContent = "❌ Monitoraggio acqua disattivato";
+        if (hSet.tracking_enabled === false) {
+          sumWater.textContent = "Monitoraggio acqua disattivato — 0 promemoria.";
         } else if (hSet.reminders_mode === "off") {
-          sumWater.textContent = "❌ Spenti (tracking attivo senza notifiche)";
+          sumWater.textContent = "Promemoria acqua spenti (tracking attivo in Oggi senza notifiche).";
         } else if (hSet.reminders_mode === "workout_only") {
-          sumWater.textContent = "✅ Solo Pre (-55') e Post (+75') allenamento";
+          sumWater.textContent = "Attivi solo Pre (-55') e Post (+75') allenamento.";
         } else {
           const tList = Array.isArray(hSet.reminder_times) && hSet.reminder_times.length ? hSet.reminder_times.join(", ") : "10:00, 13:45, 18:30";
-          sumWater.textContent = `✅ Attivi (${tList}${hSet.pre_post_workout ? " + Pre/Post" : ""})`;
+          sumWater.textContent = `Attivi (${tList}${hSet.pre_post_workout ? " + Pre/Post" : ""}) — gestibili dalla card Acqua in Oggi.`;
         }
       }
     }
@@ -7592,15 +7719,65 @@
       }
     }
 
+    function _syncDerivedVerbosityMode() {
+      if (!athleteNotificationSettings.morning_checkin_enabled) {
+        athleteNotificationSettings.verbosity_mode = "zen";
+      } else if (athleteNotificationSettings.morning_checkin_detail === "detailed") {
+        athleteNotificationSettings.verbosity_mode = "pro";
+      } else {
+        athleteNotificationSettings.verbosity_mode = "smart";
+      }
+    }
+
     function selectNotificationVerbosity(mode) {
       const norm = String(mode || "").trim().toLowerCase();
       if (!["zen", "smart", "pro"].includes(norm)) return;
       athleteNotificationSettings.verbosity_mode = norm;
+      if (norm === "zen") {
+        athleteNotificationSettings.morning_checkin_enabled = false;
+        athleteNotificationSettings.evening_reminder_enabled = false;
+        athleteNotificationSettings.weekly_report_enabled = false;
+      } else if (norm === "pro") {
+        athleteNotificationSettings.morning_checkin_enabled = true;
+        athleteNotificationSettings.morning_checkin_detail = "detailed";
+        athleteNotificationSettings.evening_reminder_enabled = true;
+        athleteNotificationSettings.post_workout_analysis_enabled = true;
+        athleteNotificationSettings.weekly_report_enabled = true;
+      } else {
+        athleteNotificationSettings.morning_checkin_enabled = true;
+        athleteNotificationSettings.morning_checkin_detail = "compact";
+        athleteNotificationSettings.evening_reminder_enabled = true;
+        athleteNotificationSettings.post_workout_analysis_enabled = true;
+        athleteNotificationSettings.weekly_report_enabled = true;
+      }
       renderNotificationSettingsUI();
     }
 
-    function toggleEveningReminderEnabled() {
-      athleteNotificationSettings.evening_reminder_enabled = !athleteNotificationSettings.evening_reminder_enabled;
+    function toggleMorningCheckinEnabled(explicitVal) {
+      athleteNotificationSettings.morning_checkin_enabled = explicitVal !== undefined ? Boolean(explicitVal) : !athleteNotificationSettings.morning_checkin_enabled;
+      _syncDerivedVerbosityMode();
+      renderNotificationSettingsUI();
+    }
+
+    function selectMorningCheckinDetail(detail) {
+      athleteNotificationSettings.morning_checkin_detail = detail === "detailed" ? "detailed" : "compact";
+      athleteNotificationSettings.morning_checkin_enabled = true;
+      _syncDerivedVerbosityMode();
+      renderNotificationSettingsUI();
+    }
+
+    function toggleEveningReminderEnabled(explicitVal) {
+      athleteNotificationSettings.evening_reminder_enabled = explicitVal !== undefined ? Boolean(explicitVal) : !athleteNotificationSettings.evening_reminder_enabled;
+      renderNotificationSettingsUI();
+    }
+
+    function togglePostWorkoutAnalysisEnabled(explicitVal) {
+      athleteNotificationSettings.post_workout_analysis_enabled = explicitVal !== undefined ? Boolean(explicitVal) : !athleteNotificationSettings.post_workout_analysis_enabled;
+      renderNotificationSettingsUI();
+    }
+
+    function toggleWeeklyReportEnabled(explicitVal) {
+      athleteNotificationSettings.weekly_report_enabled = explicitVal !== undefined ? Boolean(explicitVal) : !athleteNotificationSettings.weekly_report_enabled;
       renderNotificationSettingsUI();
     }
 
@@ -7618,6 +7795,7 @@
         lockPortalUI();
         return;
       }
+      _syncDerivedVerbosityMode();
       const btn = document.getElementById("athlete-save-notifications-btn");
       setButtonLoading(btn, true, "Salvataggio...");
       if (typeof showHudLoader === "function") {
@@ -7632,8 +7810,12 @@
             action: "athlete_save_notifications",
             athlete_token: token,
             verbosity_mode: athleteNotificationSettings.verbosity_mode,
+            morning_checkin_enabled: athleteNotificationSettings.morning_checkin_enabled,
+            morning_checkin_detail: athleteNotificationSettings.morning_checkin_detail,
             evening_reminder_enabled: athleteNotificationSettings.evening_reminder_enabled,
-            evening_reminder_time: athleteNotificationSettings.evening_reminder_time
+            evening_reminder_time: athleteNotificationSettings.evening_reminder_time,
+            post_workout_analysis_enabled: athleteNotificationSettings.post_workout_analysis_enabled,
+            weekly_report_enabled: athleteNotificationSettings.weekly_report_enabled
           })
         });
         const res = await response.json();
