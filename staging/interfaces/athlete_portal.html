@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="523edd82b156">
+  <meta name="build-sha" content="1548cdcda759">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1331,6 +1331,13 @@
               <span class="truncate">Notifiche &amp; Promemoria</span>
             </span>
             <span class="hud-drawer-cmd-badge">/notifiche</span>
+          </button>
+          <button type="button" data-drawer-tab="support" onclick="navigateFromDrawer('support')" class="hud-drawer-item">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span aria-hidden="true">🆘</span>
+              <span class="truncate">Assistenza &amp; Segnalazioni</span>
+            </span>
+            <span class="hud-drawer-cmd-badge">/support</span>
           </button>
           <button type="button" id="drawer-palette-btn" onclick="closePortalDrawer(); if(window.UIFeedback){UIFeedback.openPaletteModal();}" class="hud-drawer-item">
             <span class="flex items-center gap-2.5 min-w-0">
@@ -3316,6 +3323,52 @@
       </div>
     </section>
 
+    <!-- VISTA DRAWER: ASSISTENZA & SEGNALAZIONI (/support) -->
+    <section id="athlete-support-section" role="region" aria-label="Assistenza e Segnalazioni" class="portal-tab-panel space-y-5 hidden">
+      <div class="hud-wizard-shell rounded-2xl p-6 space-y-5">
+        <div class="border-b border-brand-border pb-4">
+          <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[rgba(var(--ds-accent-rgb),0.15)] border border-[rgba(var(--ds-accent-rgb),0.4)] text-[var(--ds-accent)] text-xs font-mono font-bold uppercase tracking-wider mb-1.5">
+            <span>SUPPORT DESK // /support</span>
+          </div>
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span aria-hidden="true">🆘</span>
+            <span>Assistenza &amp; Segnalazioni</span>
+          </h3>
+          <p class="text-xs text-slate-300 mt-0.5">Segnala un bug, un problema tecnico con Garmin o proponi un miglioramento.</p>
+        </div>
+
+        <div class="space-y-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-200 block">Tipologia Segnalazione</span>
+          <div id="portal-support-categories" class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Tipologia Segnalazione">
+            <button type="button" data-support-cat="🐛 Bug / Errore" onclick="selectPortalSupportCategory('🐛 Bug / Errore')" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] px-3 py-2 text-xs justify-start">
+              <span>🐛 Bug / Errore</span>
+            </button>
+            <button type="button" data-support-cat="💡 Nuova Idea" onclick="selectPortalSupportCategory('💡 Nuova Idea')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs justify-start">
+              <span>💡 Nuova Idea</span>
+            </button>
+            <button type="button" data-support-cat="⏱️ Garmin / Cardio" onclick="selectPortalSupportCategory('⏱️ Garmin / Cardio')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs justify-start">
+              <span>⏱️ Garmin / Cardio</span>
+            </button>
+            <button type="button" data-support-cat="💬 Altro" onclick="selectPortalSupportCategory('💬 Altro')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs justify-start">
+              <span>💬 Altro</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label for="portal-support-desc" class="block text-xs font-bold uppercase tracking-wider text-slate-200">Descrizione del Problema o Richiesta *</label>
+          <textarea id="portal-support-desc" rows="4" maxlength="1000" placeholder="Spiega cosa è successo o cosa vorresti migliorare..." class="auth-hud-input py-3 px-3.5 resize-none text-xs"></textarea>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-brand-border">
+          <span class="text-xs text-slate-400">🔒 La segnalazione verrà registrata nel backlog tecnico.</span>
+          <button type="button" id="portal-support-submit-btn" onclick="submitPortalSupportTicket()" class="btn-tactical btn-tactical--primary w-full sm:w-auto px-6 min-h-[44px] text-sm font-bold">
+            <span>🚀 Invia Segnalazione</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- MODAL GESTIONE GARA (CREAZIONE / MODIFICA) -->
@@ -3440,6 +3493,10 @@
               <i data-race-priority-check class="fa-solid fa-circle-check text-slate-200 text-sm shrink-0 hidden" aria-hidden="true"></i>
             </button>
           </div>
+        </div>
+        <div>
+          <label for="race-form-url" class="race-field-label">Link Gara (opzionale)</label>
+          <input type="url" id="race-form-url" name="race_url" maxlength="500" placeholder="es. https://it.spartan.com/... oppure sito ufficiale della gara" class="auth-hud-input py-2.5 px-3.5">
         </div>
         <div>
           <label for="race-form-notes" class="race-field-label">Note</label>
@@ -6245,6 +6302,8 @@
         const distDisplay = /km/i.test(distStr) ? distStr : (distStr ? distStr + " km" : "");
         const elevStr = hasElev ? String(race.elevation_gain_m).trim() : "";
         const elevDisplay = /^\d+(?:[.,]\d+)?$/.test(elevStr) ? elevStr + " m D+" : elevStr;
+        const rawRaceUrl = String(race.url || "").trim();
+        const safeRaceUrl = /^https?:\/\/[^\s]+$/i.test(rawRaceUrl) ? escapeHtml(rawRaceUrl) : "";
 
         const card = document.createElement("article");
         card.className = `race-card-surface ${leftBorder} rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4`;
@@ -6260,6 +6319,7 @@
           `<span class="inline-flex items-center gap-1.5"><i class="fa-regular fa-calendar text-brand-yellow" aria-hidden="true"></i><span>${escapeHtml(formattedDate)}</span></span>`,
           distDisplay ? `<span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-route text-[#2dd4bf]" aria-hidden="true"></i><span>${escapeHtml(distDisplay)}</span></span>` : '',
           elevDisplay ? `<span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-mountain-sun text-[var(--ds-accent)]" aria-hidden="true"></i><span>${escapeHtml(elevDisplay)}</span></span>` : '',
+          safeRaceUrl ? `<a href="${safeRaceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[#2dd4bf] hover:underline font-semibold"><i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i><span>Sito gara</span></a>` : '',
           '</div>',
           safeNotes ? `<p class="text-xs text-slate-300 bg-[#10151c] border border-brand-border rounded-lg px-3 py-2 leading-relaxed">${safeNotes}</p>` : '',
           '</div>',
@@ -6332,6 +6392,7 @@
       const distInput = document.getElementById("race-form-distance");
       const elevInput = document.getElementById("race-form-elevation");
       const prioSelect = document.getElementById("race-form-priority");
+      const urlInput = document.getElementById("race-form-url");
       const notesInput = document.getElementById("race-form-notes");
       if (!modal) return;
 
@@ -6361,6 +6422,7 @@
         }
         handleRaceDisciplineChange(false);
         selectRacePriority(existing.priority || "A - Target Principale");
+        if (urlInput) urlInput.value = existing.url || "";
         if (notesInput) notesInput.value = existing.notes || "";
       } else {
         raceDistAutoFilled = false;
@@ -6378,6 +6440,7 @@
         if (elevInput) elevInput.value = "";
         handleRaceDisciplineChange(true);
         selectRacePriority("A - Target Principale");
+        if (urlInput) urlInput.value = "";
         if (notesInput) notesInput.value = "";
       }
 
@@ -6424,6 +6487,15 @@
       const distRaw = (document.getElementById("race-form-distance")?.value || "").trim();
       const elevRaw = (document.getElementById("race-form-elevation")?.value || "").trim();
       const priority = (document.getElementById("race-form-priority")?.value || "A - Target Principale").trim();
+      let raceUrl = (document.getElementById("race-form-url")?.value || "").trim();
+      if (raceUrl && /^www\./i.test(raceUrl)) {
+        raceUrl = "https://" + raceUrl;
+      }
+      if (raceUrl && !/^https?:\/\/[^\s]+$/i.test(raceUrl)) {
+        showToast("⚠️ Link gara non valido: usa un indirizzo che inizia con https://", "warning");
+        document.getElementById("race-form-url")?.focus();
+        return;
+      }
       const notes = (document.getElementById("race-form-notes")?.value || "").trim();
 
       if (!name) {
@@ -6478,6 +6550,7 @@
           distance_km: resolvedDist,
           elevation_gain_m: parsedElev,
           priority,
+          url: raceUrl,
           notes
         }
       };
@@ -7152,7 +7225,8 @@
       weight: "athlete-weight-section",
       vacations: "athlete-vacations-section",
       stats: "athlete-stats-section",
-      notifications: "athlete-notifications-section"
+      notifications: "athlete-notifications-section",
+      support: "athlete-support-section"
     };
     const QUICK_TAB_NAMES = ["dashboard", "week", "history", "questionnaire", "garmin", "vacations", "races"];
     const HASH_ROUTE_ALIASES = {
@@ -7207,7 +7281,12 @@
       promemoria: "notifications",
       notifications: "notifications",
       reminder: "notifications",
-      "athlete-notifications-section": "notifications"
+      "athlete-notifications-section": "notifications",
+      support: "support",
+      assistenza: "support",
+      helpdesk: "support",
+      segnalazione: "support",
+      "athlete-support-section": "support"
     };
     const QUESTIONNAIRE_DISCIPLINES = [
       "Hyrox",
@@ -7840,6 +7919,70 @@
         setButtonLoading(btn, false, "Salva Preferenze");
         if (typeof hideHudLoader === "function") {
           hideHudLoader(didSave ? "PREFERENZE SALVATE" : null);
+        }
+      }
+    }
+
+    /* ==================== ASSISTENZA & SEGNALAZIONI (/support) ==================== */
+    let portalSupportCategory = "🐛 Bug / Errore";
+
+    function selectPortalSupportCategory(cat) {
+      portalSupportCategory = String(cat || "🐛 Bug / Errore");
+      document.querySelectorAll("#portal-support-categories [data-support-cat]").forEach((btn) => {
+        const active = btn.getAttribute("data-support-cat") === portalSupportCategory;
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+        btn.classList.remove("btn-tactical--primary", "btn-tactical--secondary");
+        btn.classList.add(active ? "btn-tactical--primary" : "btn-tactical--secondary");
+      });
+    }
+
+    async function submitPortalSupportTicket() {
+      const token = getAthleteToken();
+      if (!token) {
+        lockPortalUI();
+        return;
+      }
+      const descEl = document.getElementById("portal-support-desc");
+      const desc = (descEl ? descEl.value : "").trim();
+      if (desc.length < 3) {
+        showToast("⚠️ Scrivi una breve descrizione della segnalazione prima di inviare.", "warning");
+        if (descEl) descEl.focus();
+        return;
+      }
+
+      const btn = document.getElementById("portal-support-submit-btn");
+      setButtonLoading(btn, true, "Invio...");
+      if (typeof showHudLoader === "function") {
+        showHudLoader("INVIO SEGNALAZIONE", "REGISTRAZIONE NEL BACKLOG TECNICO...");
+      }
+      let didSend = false;
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "athlete_submit_support_ticket",
+            athlete_token: token,
+            category: portalSupportCategory,
+            description: desc
+          })
+        });
+        const res = await response.json();
+        if (res.status === "ok") {
+          didSend = true;
+          if (descEl) descEl.value = "";
+          showToast("✅ Segnalazione inviata con successo! Verrà presa in carico al più presto.", "success");
+        } else if (res.status === "unauthorized") {
+          logoutAthlete();
+        } else {
+          showToast(res.message || "Impossibile inviare la segnalazione.", "error");
+        }
+      } catch (err) {
+        showToast("Errore di rete durante l'invio della segnalazione.", "error");
+      } finally {
+        setButtonLoading(btn, false, "🚀 Invia Segnalazione");
+        if (typeof hideHudLoader === "function") {
+          hideHudLoader(didSend ? "SEGNALAZIONE INVIATA" : null);
         }
       }
     }

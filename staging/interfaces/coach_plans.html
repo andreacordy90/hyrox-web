@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="523edd82b156">
+  <meta name="build-sha" content="1548cdcda759">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -88,6 +88,9 @@
           </button>
           <button type="button" id="btn-global-view-sheet" onclick="setGlobalPlanViewMode('sheet')" class="chip-btn min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
             📋 Foglio Reale
+          </button>
+          <button type="button" id="btn-global-view-dossier" onclick="setGlobalPlanViewMode('dossier')" class="chip-btn min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            🗂️ Dossier Atleta
           </button>
         </div>
         <button type="button" id="btn-load-all-plans" onclick="loadAllAthletePlans(true)" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition inline-flex items-center gap-1.5">
@@ -233,26 +236,35 @@
       try { localStorage.setItem("coach_plans_theme", next); } catch (e) {}
     }
 
+    function normalizeViewMode(mode) {
+      const clean = String(mode || "").trim().toLowerCase();
+      if (clean === "sheet" || clean === "dossier") return clean;
+      return "cycle";
+    }
+
     function setGlobalPlanViewMode(mode) {
-      globalPlanViewMode = (mode === "sheet") ? "sheet" : "cycle";
+      globalPlanViewMode = normalizeViewMode(mode);
       Object.keys(athleteCardViewMode).forEach((k) => delete athleteCardViewMode[k]);
-      const btnCycle = document.getElementById("btn-global-view-cycle");
-      const btnSheet = document.getElementById("btn-global-view-sheet");
-      if (btnCycle) {
-        btnCycle.classList.toggle("is-active", globalPlanViewMode === "cycle");
-        btnCycle.classList.toggle("bg-cyan-600", globalPlanViewMode === "cycle");
-        btnCycle.classList.toggle("text-white", globalPlanViewMode === "cycle");
-      }
-      if (btnSheet) {
-        btnSheet.classList.toggle("is-active", globalPlanViewMode === "sheet");
-        btnSheet.classList.toggle("bg-cyan-600", globalPlanViewMode === "sheet");
-        btnSheet.classList.toggle("text-white", globalPlanViewMode === "sheet");
-      }
+      const btnMap = {
+        cycle: document.getElementById("btn-global-view-cycle"),
+        sheet: document.getElementById("btn-global-view-sheet"),
+        dossier: document.getElementById("btn-global-view-dossier")
+      };
+      Object.keys(btnMap).forEach((k) => {
+        const btn = btnMap[k];
+        if (!btn) return;
+        const active = globalPlanViewMode === k;
+        btn.classList.toggle("is-active", active);
+        btn.classList.toggle("bg-cyan-600", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("bg-slate-800", !active);
+        btn.classList.toggle("text-slate-300", !active);
+      });
       renderAthletePlanCards();
     }
 
     function setCardViewMode(key, mode) {
-      athleteCardViewMode[key] = (mode === "sheet") ? "sheet" : "cycle";
+      athleteCardViewMode[key] = normalizeViewMode(mode);
       renderAthletePlanCards();
     }
 
@@ -819,6 +831,291 @@
       }).join("");
     }
 
+    function sanitizeSafeHttpUrl(rawUrl) {
+      let u = String(rawUrl || "").trim();
+      if (!u) return "";
+      if (/^www\./i.test(u)) u = "https://" + u;
+      return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : "";
+    }
+
+    function formatPaceSeconds(sec) {
+      const n = Number(sec);
+      if (!Number.isFinite(n) || n <= 0) return "—";
+      const total = Math.round(n);
+      const mins = Math.floor(total / 60);
+      const rem = total % 60;
+      return `${mins}:${rem < 10 ? "0" : ""}${rem}/km`;
+    }
+
+    function formatIsoDateShort(iso) {
+      const m = String(iso || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return String(iso || "—");
+      return `${m[3]}/${m[2]}/${m[1]}`;
+    }
+
+    function computeDaysDiffIso(targetIso, baseIso) {
+      const tM = String(targetIso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+      const bM = String(baseIso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!tM || !bM) return null;
+      const tUtc = Date.UTC(Number(tM[1]), Number(tM[2]) - 1, Number(tM[3]));
+      const bUtc = Date.UTC(Number(bM[1]), Number(bM[2]) - 1, Number(bM[3]));
+      return Math.round((tUtc - bUtc) / 86400000);
+    }
+
+    function renderAthleteDossierHtml(det) {
+      const ctx = (det && det.context) || {};
+      const todayIso = String((det && det.today_iso) || ctx.today_iso || new Date().toISOString().slice(0, 10)).slice(0, 10);
+      const races = Array.isArray(ctx.races) ? ctx.races : [];
+      const vacations = Array.isArray(ctx.vacations) ? ctx.vacations : [];
+      const activities = Array.isArray(det && det.recent_activities) ? det.recent_activities : [];
+      const raceHistory = Array.isArray(det && det.race_history)
+        ? det.race_history
+        : (Array.isArray(ctx.race_history) ? ctx.race_history : []);
+      const raceCal = (ctx.race_calibration && typeof ctx.race_calibration === "object") ? ctx.race_calibration : {};
+      const targetRace = (det && det.plan && det.plan.target_race) || ctx.target_race || null;
+
+      const eqBits = [];
+      if (ctx.has_gym_access === false) eqBits.push("Home/Outdoor");
+      else eqBits.push("Palestra SI");
+      if (ctx.has_sled) eqBits.push("Sled");
+      if (ctx.has_erg) eqBits.push("Erg");
+      if (ctx.has_trail_access) eqBits.push("Trail");
+      if (ctx.has_incline_treadmill) eqBits.push("Tapis inclinato");
+      if (ctx.has_swim_access) eqBits.push("Nuoto");
+
+      const z2Parts = [];
+      if (ctx.z2_road_pace_sec) z2Parts.push(`Strada ${formatPaceSeconds(ctx.z2_road_pace_sec)}`);
+      if (ctx.z2_trail_pace_sec) z2Parts.push(`Trail ${formatPaceSeconds(ctx.z2_trail_pace_sec)}`);
+
+      const indexParts = [];
+      if (raceCal.utmb_index) indexParts.push(`UTMB ${raceCal.utmb_index}`);
+      if (raceCal.itra_score) indexParts.push(`ITRA ${raceCal.itra_score}`);
+      if (raceCal.pb_hyrox_str) indexParts.push(`PB HYROX ${raceCal.pb_hyrox_str}`);
+      if (raceCal.target_run_pace_str) indexParts.push(`Target run ${raceCal.target_run_pace_str}`);
+
+      const profileSummaryHtml = `
+        <div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="heading-txt text-xs font-bold text-cyan-300 uppercase tracking-wider m-0">📌 Profilo Tecnico &amp; Carico Recente</h3>
+            <span class="muted-txt text-[11px] font-mono text-slate-400">Aggiornato al ${escapeHtml(formatIsoDateShort(todayIso))}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+            <div class="rounded-lg bg-slate-900/70 border border-slate-800 p-2.5 space-y-1">
+              <div class="text-[11px] text-slate-400 font-semibold uppercase">Disponibilità &amp; Logistica</div>
+              <div class="text-slate-100 font-semibold">${escapeHtml(ctx.days_per_week || "—")} gg/sett · ${escapeHtml(ctx.habitual_time || "—")}</div>
+              <div class="text-[11px] text-slate-400">${ctx.variable_schedule ? "Orari variabili ON" : "Orari fissi"} · Livello: ${escapeHtml(ctx.fitness_level || "—")}</div>
+              <div class="text-[11px] text-slate-300">${escapeHtml(eqBits.join(" · "))}</div>
+            </div>
+            <div class="rounded-lg bg-slate-900/70 border border-slate-800 p-2.5 space-y-1">
+              <div class="text-[11px] text-slate-400 font-semibold uppercase">Baseline 4 Settimane</div>
+              <div class="text-slate-100 font-semibold">${ctx.recent_weekly_hours ? `${escapeHtml(ctx.recent_weekly_hours)} h/sett` : "Ore N/D"} · Lungo: ${ctx.longest_run_last_4w_km ? `${escapeHtml(ctx.longest_run_last_4w_km)} km` : "N/D"}</div>
+              <div class="text-[11px] text-slate-300">Z2: ${escapeHtml(z2Parts.length ? z2Parts.join(" · ") : "N/D")}</div>
+              ${indexParts.length ? `<div class="text-[11px] text-amber-300 font-mono">${escapeHtml(indexParts.join(" · "))}</div>` : ""}
+            </div>
+            <div class="rounded-lg bg-slate-900/70 border border-slate-800 p-2.5 space-y-1">
+              <div class="text-[11px] text-slate-400 font-semibold uppercase">Salute &amp; Stato Fisico</div>
+              <div class="text-slate-100 font-semibold">Peso: ${ctx.weight_kg ? `${escapeHtml(ctx.weight_kg)} kg` : "N/D"} · Dolore VAS: ${escapeHtml(ctx.pain_vas || 0)}/10</div>
+              ${ctx.pain_zone || ctx.pain_notes ? `<div class="text-[11px] text-rose-300">${escapeHtml([ctx.pain_zone, ctx.pain_notes].filter(Boolean).join(" — "))}</div>` : `<div class="text-[11px] text-emerald-300">Nessun fastidio attivo segnalato</div>`}
+              ${ctx.injury_zones || ctx.injuries ? `<div class="text-[11px] text-amber-300">Storico clinico: ${escapeHtml([ctx.injury_zones, ctx.injuries].filter(Boolean).join(" · "))}</div>` : ""}
+            </div>
+            <div class="rounded-lg bg-slate-900/70 border border-slate-800 p-2.5 space-y-1">
+              <div class="text-[11px] text-slate-400 font-semibold uppercase">Obiettivi &amp; Attrezzatura</div>
+              <div class="text-slate-100">${escapeHtml(ctx.goals || ctx.focus || "Preparazione generale")}</div>
+              ${ctx.race_improvement_goal ? `<div class="text-[11px] text-cyan-300">Target: ${escapeHtml(ctx.race_improvement_goal)}</div>` : ""}
+              ${ctx.equipment ? `<div class="text-[11px] text-slate-400">Attrezzatura: ${escapeHtml(ctx.equipment)}</div>` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const sortedRaces = races.slice().sort((a, b) => String(a.date || "9999-99-99").localeCompare(String(b.date || "9999-99-99")));
+      const racesHtml = sortedRaces.length === 0
+        ? `<div class="text-xs text-slate-400 py-1">Nessuna gara inserita nel calendario dell'atleta.</div>`
+        : `<div class="table-wrap overflow-x-auto rounded-lg border border-slate-800">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Gara</th>
+                  <th>Disciplina</th>
+                  <th>Km / D+</th>
+                  <th>Prio</th>
+                  <th>Note &amp; Link</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${sortedRaces.map((r) => {
+                  const diff = computeDaysDiffIso(r.date, todayIso);
+                  const isPast = diff !== null && diff < 0;
+                  const isTarget = Boolean(targetRace && targetRace.name === r.name && targetRace.date === r.date);
+                  const countdownTxt = diff === null
+                    ? ""
+                    : (diff < 0 ? `Passata (${Math.abs(diff)}g fa)` : (diff === 0 ? "OGGI" : `-${diff} gg`));
+                  const countdownCls = diff === null
+                    ? "text-slate-400"
+                    : (diff < 0 ? "text-slate-500" : (diff <= 14 ? "text-fuchsia-300 font-bold" : "text-emerald-300"));
+                  const prRaw = String(r.priority || "").trim();
+                  const prUpper = prRaw.toUpperCase();
+                  const prCls = prUpper.startsWith("A") || prUpper.includes("GARA A")
+                    ? "bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-400/40"
+                    : (prUpper.startsWith("B") ? "bg-amber-500/20 text-amber-300 border-amber-500/40" : "bg-slate-800 text-slate-300 border-slate-700");
+                  const safeUrl = sanitizeSafeHttpUrl(r.url);
+                  const distTxt = (r.distance_km !== null && r.distance_km !== undefined && r.distance_km !== "") ? `${r.distance_km} km` : "—";
+                  const elevTxt = (r.elevation_gain_m !== null && r.elevation_gain_m !== undefined && r.elevation_gain_m !== "") ? `${r.elevation_gain_m} m D+` : "—";
+                  return `<tr class="${isPast ? "opacity-65" : ""}">
+                    <td class="px-2 py-1.5 font-mono whitespace-nowrap">
+                      <div class="text-slate-100">${escapeHtml(formatIsoDateShort(r.date))}</div>
+                      ${countdownTxt ? `<div class="text-[10px] ${countdownCls}">${escapeHtml(countdownTxt)}</div>` : ""}
+                    </td>
+                    <td class="px-2 py-1.5 font-semibold text-slate-100">
+                      ${escapeHtml(r.name || "Gara")}
+                      ${isTarget ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">TARGET</span>' : ""}
+                    </td>
+                    <td class="px-2 py-1.5 text-slate-300 whitespace-nowrap">${escapeHtml(r.discipline || "—")}</td>
+                    <td class="px-2 py-1.5 font-mono text-slate-200 whitespace-nowrap">${escapeHtml(distTxt)} · ${escapeHtml(elevTxt)}</td>
+                    <td class="px-2 py-1.5 whitespace-nowrap">
+                      ${prRaw ? `<span class="px-1.5 py-0.5 rounded border text-[11px] font-bold ${prCls}">${escapeHtml(prRaw)}</span>` : "—"}
+                    </td>
+                    <td class="px-2 py-1.5 text-slate-300">
+                      ${r.notes ? `<span>${escapeHtml(r.notes)}</span>` : ""}
+                      ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="${r.notes ? "ml-2" : ""} inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35 text-[11px] font-semibold">🔗 Sito gara ↗</a>` : (!r.notes ? "—" : "")}
+                    </td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>`;
+
+      const vacationsHtml = vacations.length === 0
+        ? `<div class="text-xs text-slate-400 py-1">Nessun periodo di ferie o pausa pianificato.</div>`
+        : `<div class="space-y-1.5">
+            ${vacations.map((v) => {
+              const sDiff = computeDaysDiffIso(v.start_date, todayIso);
+              const eDiff = computeDaysDiffIso(v.end_date, todayIso);
+              const durDays = (computeDaysDiffIso(v.end_date, v.start_date) || 0) + 1;
+              let statusBadge = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700">Passata</span>';
+              if (sDiff !== null && eDiff !== null) {
+                if (sDiff <= 0 && eDiff >= 0) {
+                  statusBadge = '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/25 text-amber-200 border border-amber-400/50">IN CORSO</span>';
+                } else if (sDiff > 0) {
+                  statusBadge = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/40">Tra ${sDiff} gg</span>`;
+                }
+              }
+              return `<div class="rounded-lg bg-slate-900/70 border border-slate-800 px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${statusBadge}
+                  <span class="font-mono font-semibold text-slate-100">${escapeHtml(formatIsoDateShort(v.start_date))} → ${escapeHtml(formatIsoDateShort(v.end_date))}</span>
+                  <span class="text-[11px] text-slate-400 font-mono">(${durDays} ${durDays === 1 ? "giorno" : "giorni"})</span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap text-slate-300">
+                  <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-[11px] font-semibold text-cyan-300">${escapeHtml(v.mode || "Pausa / Scarico")}</span>
+                  ${v.notes ? `<span class="text-[11px] text-slate-400">${escapeHtml(v.notes)}</span>` : ""}
+                </div>
+              </div>`;
+            }).join("")}
+          </div>`;
+
+      const activitiesHtml = activities.length === 0
+        ? `<div class="text-xs text-slate-400 py-1">Nessuna attività Garmin trovata nel file Attività per questo atleta.</div>`
+        : `<div class="table-wrap overflow-x-auto rounded-lg border border-slate-800">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Tipo</th>
+                  <th>Attività</th>
+                  <th>Distanza</th>
+                  <th>D+</th>
+                  <th>Durata</th>
+                  <th>FC Media/Max</th>
+                  <th>TE</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${activities.map((a) => {
+                  const hrTxt = (a.avg_hr || a.max_hr)
+                    ? `${a.avg_hr || "—"}/${a.max_hr || "—"}`
+                    : "—";
+                  const distTxt = (a.distance !== null && a.distance !== undefined && String(a.distance).trim() !== "")
+                    ? `${a.distance}`
+                    : "—";
+                  const elevTxt = (a.elevation_gain !== null && a.elevation_gain !== undefined && a.elevation_gain !== "")
+                    ? `${a.elevation_gain} m`
+                    : "—";
+                  return `<tr>
+                    <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(a.date_iso ? formatIsoDateShort(a.date_iso) : (a.date || "—"))}</td>
+                    <td class="px-2 py-1 text-cyan-300 whitespace-nowrap">${escapeHtml(a.type || "—")}</td>
+                    <td class="px-2 py-1 text-slate-100 font-medium">${escapeHtml(a.title || a.type || "Attività")}</td>
+                    <td class="px-2 py-1 font-mono text-slate-200 whitespace-nowrap">${escapeHtml(distTxt)}</td>
+                    <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(elevTxt)}</td>
+                    <td class="px-2 py-1 font-mono text-slate-200 whitespace-nowrap">${escapeHtml(a.duration || "—")}</td>
+                    <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(hrTxt)}</td>
+                    <td class="px-2 py-1 font-mono text-amber-300 whitespace-nowrap">${a.aerobic_te !== null && a.aerobic_te !== undefined ? escapeHtml(a.aerobic_te) : "—"}</td>
+                  </tr>`;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>`;
+
+      const historyHtml = raceHistory.length === 0
+        ? ""
+        : `<div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-3 space-y-2">
+            <h3 class="heading-txt text-xs font-bold text-amber-300 uppercase tracking-wider m-0">🏅 Storico Gare Completate (${raceHistory.length})</h3>
+            <div class="table-wrap overflow-x-auto rounded-lg border border-slate-800">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Gara</th>
+                    <th>Disciplina / Cat.</th>
+                    <th>Tempo</th>
+                    <th>Km / D+</th>
+                    <th>Indice</th>
+                    <th>Note / Risultati</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${raceHistory.map((h) => {
+                    const safeHUrl = sanitizeSafeHttpUrl(h.url);
+                    const scoreTxt = h.score ? `${h.score}${h.source ? ` (${h.source})` : ""}` : (h.source || "—");
+                    return `<tr>
+                      <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(formatIsoDateShort(h.date))}</td>
+                      <td class="px-2 py-1 text-slate-100 font-semibold">${escapeHtml(h.name || "Gara")}</td>
+                      <td class="px-2 py-1 text-slate-300 whitespace-nowrap">${escapeHtml([h.discipline, h.category].filter(Boolean).join(" · ") || "—")}</td>
+                      <td class="px-2 py-1 font-mono text-emerald-300 whitespace-nowrap">${escapeHtml(h.total_time_str || "—")}</td>
+                      <td class="px-2 py-1 font-mono text-slate-200 whitespace-nowrap">${h.distance_km ? `${escapeHtml(h.distance_km)} km` : "—"} · ${h.elevation_gain_m !== null && h.elevation_gain_m !== undefined ? `${escapeHtml(h.elevation_gain_m)} m` : "—"}</td>
+                      <td class="px-2 py-1 font-mono text-amber-300 whitespace-nowrap">${escapeHtml(scoreTxt)}</td>
+                      <td class="px-2 py-1 text-slate-300">
+                        ${h.notes ? `<span>${escapeHtml(h.notes)}</span>` : ""}
+                        ${safeHUrl ? `<a href="${escapeHtml(safeHUrl)}" target="_blank" rel="noopener noreferrer" class="${h.notes ? "ml-2" : ""} text-cyan-300 underline text-[11px]">Risultati ↗</a>` : (!h.notes ? "—" : "")}
+                      </td>
+                    </tr>`;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+
+      return `<div class="space-y-3">
+        ${profileSummaryHtml}
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+          <div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-3 space-y-2">
+            <h3 class="heading-txt text-xs font-bold text-fuchsia-300 uppercase tracking-wider m-0">🏁 Gare in Calendario (${sortedRaces.length})</h3>
+            ${racesHtml}
+          </div>
+          <div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-3 space-y-2">
+            <h3 class="heading-txt text-xs font-bold text-sky-300 uppercase tracking-wider m-0">🏖️ Ferie &amp; Pause (${vacations.length})</h3>
+            ${vacationsHtml}
+          </div>
+        </div>
+        <div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-3 space-y-2">
+          <h3 class="heading-txt text-xs font-bold text-emerald-300 uppercase tracking-wider m-0">📊 Ultime Attività Garmin (${activities.length})</h3>
+          ${activitiesHtml}
+        </div>
+        ${historyHtml}
+      </div>`;
+    }
+
     function renderSingleAthleteCard(ath) {
       const key = getAthleteKey(ath);
       const det = athletePlanDetails[key];
@@ -839,6 +1136,12 @@
       const raceTxt = race ? `${race.name || "Gara"}${race.date ? ` (${race.date})` : ""}${race.priority ? ` [Prio ${race.priority}]` : ""}` : "Nessuna gara target (ciclo base 12w)";
       const viewMode = athleteCardViewMode[key] || globalPlanViewMode;
 
+      const dossierSum = (det && det.dossier_summary) || {};
+      const racesCount = dossierSum.races_count !== undefined ? dossierSum.races_count : (Array.isArray(ctx.races) ? ctx.races.length : 0);
+      const vacsCount = dossierSum.vacations_count !== undefined ? dossierSum.vacations_count : (Array.isArray(ctx.vacations) ? ctx.vacations.length : 0);
+      const actsCount = dossierSum.activities_count !== undefined ? dossierSum.activities_count : (Array.isArray(det && det.recent_activities) ? det.recent_activities.length : 0);
+      const histCount = dossierSum.race_history_count !== undefined ? dossierSum.race_history_count : (Array.isArray(det && det.race_history) ? det.race_history.length : 0);
+
       const headerLeft = `
         <div class="min-w-0 space-y-1">
           <div class="flex items-center gap-2 flex-wrap">
@@ -855,6 +1158,7 @@
             ${disciplines.map((d) => `<span class="pill-badge px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300">${escapeHtml(d)}</span>`).join("")}
             ${ctx.pain_vas ? `<span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-xs text-rose-300">VAS ${escapeHtml(ctx.pain_vas)}/10</span>` : ""}
             ${ctx.weight_kg ? `<span class="pill-badge px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300">⚖️ ${escapeHtml(ctx.weight_kg)} kg</span>` : ""}
+            ${det && det.ok !== false ? `<button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'dossier')" class="px-2 py-0.5 rounded bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/35 text-xs text-cyan-300 transition" title="Apri Dossier Atleta (Gare, Ferie e Storico Attività)">🏁 ${racesCount} Gare · 🏖️ ${vacsCount} Ferie · 📊 ${actsCount} Attività${histCount ? ` · 🏅 ${histCount}` : ""}</button>` : ""}
           </div>
         </div>
       `;
@@ -894,14 +1198,17 @@
           : "";
 
         const cardTabs = `<div class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden">
+          <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden flex-wrap">
             <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'cycle')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'cycle' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🔭 Proiezione Ciclo (${(plan && plan.total_weeks) || 0}w)</button>
             <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'sheet')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'sheet' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">📋 Su Foglio (${(det.sheet_weeks || []).length} sett.)</button>
+            <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'dossier')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'dossier' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🗂️ Dossier (${racesCount}G · ${vacsCount}F · ${actsCount}A)</button>
           </div>
           <span class="muted-txt text-xs font-mono text-slate-400">Inizio ciclo: ${escapeHtml(det.cycle_start_date || "—")}</span>
         </div>`;
 
-        if (viewMode === "sheet") {
+        if (viewMode === "dossier") {
+          bodyHtml = `${blocksHtml}${cardTabs}${renderAthleteDossierHtml(det)}`;
+        } else if (viewMode === "sheet") {
           bodyHtml = `${blocksHtml}${cardTabs}<div class="space-y-2">${renderSheetWeeksHtml(det)}</div>`;
         } else {
           const weeks = (plan && Array.isArray(plan.weeks)) ? plan.weeks : [];
@@ -950,6 +1257,10 @@
         COACH_TOKEN = readStoredCoachToken();
       }
       focusedAthleteParam = String(params.get("athlete") || "").trim();
+      const initialView = String(params.get("view") || "").trim().toLowerCase();
+      if (initialView === "dossier" || initialView === "sheet" || initialView === "cycle") {
+        setGlobalPlanViewMode(initialView);
+      }
       initCoachPlansRoster();
     });
   </script>

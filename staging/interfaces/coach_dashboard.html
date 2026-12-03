@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="523edd82b156">
+  <meta name="build-sha" content="1548cdcda759">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HYROX & UTMB Coach HQ | Coach</title>
@@ -2426,8 +2426,11 @@
               <button type="button" onclick="focusWeeklyAdaptation('${escapeHtml(ownerAdaptationId)}')" class="min-h-[44px] px-3 py-2 text-xs font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-lg flex items-center gap-1.5 transition animate-pulse" title="Proposta di adattamento settimanale pendente: clicca per revisionare e approvare">
                 <i class="fa-solid fa-lightbulb text-amber-400" aria-hidden="true"></i> Adattamento Settimanale
               </button>` : ""}
-              <button type="button" data-athlete-id="${escapeHtml(ownerPlanId)}" onclick="openCoachPlansViewer(this.getAttribute('data-athlete-id'))" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-lg flex items-center gap-1.5 transition" title="Visualizza piano completo e macrociclo stile Sandbox">
+              <button type="button" data-athlete-id="${escapeHtml(ownerPlanId)}" onclick="openCoachPlansViewer(this.getAttribute('data-athlete-id'))" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-lg flex items-center gap-1.5 transition" title="Visualizza piano completo, foglio reale e macrociclo">
                 <i class="fa-solid fa-calendar-check text-cyan-400" aria-hidden="true"></i> Vedi Piano
+              </button>
+              <button type="button" data-athlete-id="${escapeHtml(ownerPlanId)}" onclick="openCoachPlansViewer(this.getAttribute('data-athlete-id'), 'dossier')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 rounded-lg flex items-center gap-1.5 transition" title="Apri Dossier Atleta: Gare, Ferie, Storico Attività Garmin e Profilo">
+                <i class="fa-solid fa-folder-open text-sky-400" aria-hidden="true"></i> Dossier
               </button>
               <button type="button" data-athlete-id="${escapeHtml(ownerPlanId)}" onclick="openPlanGeneratorModal(this.getAttribute('data-athlete-id'), '${escapeHtml(sheetId || '')}', '${safeName}')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-lg flex items-center gap-1.5 transition" title="Genera o aggiorna il piano di allenamento">
                 <i class="fa-solid fa-wand-magic-sparkles text-emerald-400" aria-hidden="true"></i> Genera Piano
@@ -2599,6 +2602,9 @@
                   </button>` : ""}
                   <button type="button" data-athlete-id="${escapeHtml(athleteId)}" onclick="openCoachPlansViewer(this.getAttribute('data-athlete-id'))" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-lg flex items-center gap-1.5 transition" title="Visualizza piano completo, foglio reale e macrociclo di questo atleta">
                     <i class="fa-solid fa-calendar-check text-cyan-400" aria-hidden="true"></i> Vedi Piano
+                  </button>
+                  <button type="button" data-athlete-id="${escapeHtml(athleteId)}" onclick="openCoachPlansViewer(this.getAttribute('data-athlete-id'), 'dossier')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 rounded-lg flex items-center gap-1.5 transition" title="Apri Dossier Atleta: Gare, Ferie, Storico Attività Garmin e Profilo">
+                    <i class="fa-solid fa-folder-open text-sky-400" aria-hidden="true"></i> Dossier
                   </button>
                   <button type="button" data-athlete-id="${escapeHtml(athleteId)}" onclick="openPlanGeneratorModal(this.getAttribute('data-athlete-id'))" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-lg flex items-center gap-1.5 transition" title="Genera o aggiorna il piano di allenamento per questo atleta">
                     <i class="fa-solid fa-wand-magic-sparkles text-emerald-400" aria-hidden="true"></i> Genera Piano
@@ -4449,12 +4455,16 @@
       }
     }
 
-    function openCoachPlansViewer(athleteId = "") {
+    function openCoachPlansViewer(athleteId = "", viewMode = "") {
       if (CURRENT_TOKEN) {
         setCoachToken(CURRENT_TOKEN);
       }
       const key = String(athleteId || "").trim();
-      const targetUrl = key ? `coach_plans.html?athlete=${encodeURIComponent(key)}` : "coach_plans.html";
+      const view = String(viewMode || "").trim().toLowerCase();
+      const qs = [];
+      if (key) qs.push(`athlete=${encodeURIComponent(key)}`);
+      if (view === "dossier" || view === "sheet" || view === "cycle") qs.push(`view=${encodeURIComponent(view)}`);
+      const targetUrl = qs.length ? `coach_plans.html?${qs.join("&")}` : "coach_plans.html";
       if (window.location && typeof window.location.assign === "function") {
         window.location.assign(targetUrl);
       } else {
