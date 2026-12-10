@@ -43,7 +43,11 @@
     th { color:var(--muted); font-weight:600; }
     .persona-card { background:var(--card); border:1px solid var(--border); border-radius:0.85rem; padding:1rem; }
     details { background:var(--card-sub); border:1px solid var(--border-sub); border-radius:0.65rem; padding:0.5rem; }
-    input, button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--border); border-radius:0.45rem; padding:0.35rem 0.65rem; }
+    input, button, select { font:inherit; color:inherit; background:var(--card); border:1px solid var(--border); border-radius:0.45rem; padding:0.35rem 0.65rem; }
+    .picker-bar { background:var(--card); border:1px solid var(--border); border-radius:0.75rem; padding:0.75rem 0.9rem; display:flex; flex-direction:column; gap:0.6rem; }
+    .chip-selected { display:inline-flex; align-items:center; gap:0.35rem; padding:0.2rem 0.55rem; border-radius:999px; background:rgba(56,189,248,0.16); border:1px solid rgba(56,189,248,0.45); color:var(--accent); font-size:0.78rem; font-weight:600; }
+    .chip-selected button { background:none; border:none; padding:0 0.15rem; cursor:pointer; color:inherit; font-weight:700; }
+    .grid.single-col { grid-template-columns:1fr !important; }
     .bg-emerald-950\/30 { background:rgba(16,185,129,0.12); border-color:rgba(16,185,129,0.35); }
     .bg-amber-950\/50 { background:rgba(245,158,11,0.12); border-color:rgba(245,158,11,0.4); }
     .bg-rose-950\/60 { background:rgba(244,63,94,0.14); border-color:rgba(244,63,94,0.45); }
@@ -57,7 +61,7 @@
   <header class="flex items-center justify-between flex-wrap gap-3 border-b pb-4">
     <div>
       <h1 class="text-2xl font-extrabold text-white" style="margin:0;">🧪 Sandbox Matrice Atleti Persona (#356)</h1>
-      <p class="text-sm text-slate-400" style="margin:0.2rem 0 0;">Verifica end-to-end di <code>computePeriodizedPlan_</code> (gas/Code.js) · v1.18.0 · Start 2026-12-07 · Generato 2026-12-10 16:08</p>
+      <p class="text-sm text-slate-400" style="margin:0.2rem 0 0;">Verifica end-to-end di <code>computePeriodizedPlan_</code> (gas/Code.js) · v1.18.0 · Start 2026-12-07 · Generato 2026-12-10 16:22</p>
     </div>
     <div class="flex items-center gap-3 flex-wrap">
       <label for="persona-filter" class="sr-only">Filtra persona o vincolo</label>
@@ -74,9 +78,57 @@
     <strong>Zone L/H:</strong> quota % minuti bassa intensità (Z1-Z2/Moderata) vs qualità (HIGH) &middot;
     <strong>Anti-Picco &amp; Adeguatezza:</strong> rampa multi-settimana post-ferie/giallo/dolore/Ultra, Back-to-Back Sab+Dom, periodizzazione forza BASE/BUILD/PEAK e 11 guardie negative.
   </div>
-  <div class="grid gap-5">
+  <div class="picker-bar" role="region" aria-label="Selettore Persona">
+    <div class="flex items-center gap-2 flex-wrap">
+      <label for="persona-select" class="text-xs font-bold text-slate-300">👤 Seleziona Persona (anche più di una):</label>
+      <select id="persona-select" onchange="addSelectedPersona(this.value); this.value='';" class="text-xs" style="min-width:280px; max-width:100%;">
+        <option value="">— Scegli una Persona da visualizzare / aggiungere —</option>
+        <option value='persona_01_gym_only'>✅ 1. Minimo / Solo Palestra</option>
+<option value='persona_02_run_only'>✅ 2. Solo Corsa (Principiante Strada)</option>
+<option value='persona_03_hyrox_novice_public'>✅ 3. HYROX Esordiente (Palestra Pubblica)</option>
+<option value='persona_04_hyrox_pro_history'>✅ 4. HYROX Evoluto con Storico Hyresult</option>
+<option value='persona_05a_trail_ultra_outdoor'>✅ 5a. Trail / Ultra (Accesso Sentieri + Ferie)</option>
+<option value='persona_05b_trail_treadmill_fallback'>✅ 5b. Trail 50K (Tapis Infrasettimanale + Trail Weekend)</option>
+<option value='persona_06a_pain_vas5_swim_true'>✅ 6a. Dolore Ginocchio VAS 5-&gt;3-&gt;1-&gt;0 (swim: true, 40m)</option>
+<option value='persona_06b_pain_vas5_swim_false'>✅ 6b. Dolore Ginocchio VAS 5-&gt;3-&gt;1-&gt;0 (swim: false, 40m)</option>
+<option value='persona_06c_pain_vas8_rest'>✅ 6c. Dolore Acuto VAS 8-&gt;5-&gt;2-&gt;0 (Stop Impatto &amp; Rientro)</option>
+<option value='persona_07_spartan_ocr'>✅ 7. Spartan Race (OCR Beast)</option>
+<option value='persona_08_full_stack'>✅ 8. Full Stack Multi-Disciplina (6 gg/sett)</option>
+<option value='persona_09_fixed_blocks_35m'>✅ 9. Giorni Fissi Bloccati + Budget Differenziato (35m feriali / 50m Sab)</option>
+<option value='persona_10_multi_race_close_abc'>✅ 10. Multi-Gara Ravvicinata (7-14gg) A/B + Post-Gara</option>
+<option value='persona_11_repeated_yellow_readiness'>✅ 11. Semaforo Giallo Ripetuto -&gt; Rientro Normale (8 sett)</option>
+<option value='persona_12_conservative_cardio_swap'>✅ 12. Sostituzione Conservativa (Cyclette/Nuoto al posto Corsa)</option>
+<option value='persona_13_basic_device_minimal_data'>✅ 13. Dispositivo Base / Dati Incompleti</option>
+<option value='persona_14_post_ultra_recovery'>✅ 14. Post-Gara Ultra Alto Dislivello (W1–W8 Ripresa Graduale)</option>
+<option value='persona_15_low_freq_upper_injury'>✅ 15. Bassa Frequenza (2 gg/sett) + Dolore Spalla (VAS 5)</option>
+<option value='persona_16_swim_primary_imminent_race'>✅ 16. Nuoto Disciplina Primaria + Gara Imminente (&lt; 7gg)</option>
+<option value='persona_17_female_hyrox_pro_weights'>✅ 17. Atleta HYROX Pro Women (Carichi Gara Fissi)</option>
+<option value='persona_18_female_trail_cycle_flex'>✅ 18. Trail Endurance + Flessibilità Fluttuazioni Readiness</option>
+<option value='persona_19_master_over55_2to1'>✅ 19. Master Over-55 (Scarico 2:1 &amp; Tutela Tendinea)</option>
+<option value='persona_20_ultra_100k_back_to_back'>✅ 20. Ultra 100K con Back-to-Back Weekend (Sab+Dom)</option>
+<option value='persona_21_injury_in_taper_race_imminent'>✅ 21. Infortunio Acuto in Taper (-10gg da Mezza Maratona A)</option>
+<option value='persona_22_mid_build_illness_5d'>✅ 22. Stop Malattia / Febbre 5 Giorni a Metà BUILD (W5)</option>
+<option value='persona_26_road_marathon_42k'>✅ 26. Maratona su Strada 42.2K (Target 3h25, Taper 3 Sett)</option>
+<option value='persona_27_pain_relapse_mid_build'>✅ 27. Recidiva Dolore in Rientro (VAS 5-&gt;3-&gt;1-&gt;0-&gt;6-&gt;4-&gt;2-&gt;0)</option>
+<option value='persona_28_intermediate_b_race_4w_before_a'>✅ 28. Gara B Intermedia (-4 Sett da Gara A Trail 35K)</option>
+<option value='persona_29_hyrox_commercial_gym_kb_peak_vac'>✅ 29. HYROX Palestra Commerciale (KB/WB, no Slitta) + Ferie in PEAK (-3 Sett)</option>
+<option value='persona_30_post_hyrox_to_ultra_vac'>✅ 30. Post-HYROX -&gt; Ultra 82K + Gara B 30K + Ferie W1 + Palestra 3x Multi-Focus</option>
+<option value='persona_31_7of7_rest_vs_b2b_ultra'>✅ 31. Ultra 100K 7/7 con Riposo Preferito Domenica vs Back-to-Back</option>
+<option value='persona_32_multi_gym_3x_bodyweight_deload'>✅ 32. Palestra 3x/sett Multi-Focus (Upper + Trail) + Festività 25/12 &amp; Deload</option>
+<option value='persona_33_no_future_races_offseason'>✅ 33. Off-Season Multi-Disciplina Senza Gare Future + Lungo Sabato</option>
+<option value='persona_34_true_novice_short_baseline_no_season'>✅ 34. Rientro Senza Fondo Stagionale (4w=8km, 0 Ultra) -&gt; Trail 45K</option>
+<option value='persona_35_hybrid_ultra_abc_holidays_swap'>✅ 35. Ibrido 7/7 Ultra 82K (Gare A+B+C, Riposo Dom, Palestra 3x, Swap VAS=0, Festività)</option>
+      </select>
+      <button type="button" onclick="selectSinglePersona('persona_35_hybrid_ultra_abc_holidays_swap')" class="text-xs cursor-pointer">🎯 Solo #35</button>
+      <button type="button" onclick="showAllPersonas()" class="text-xs cursor-pointer">📋 Mostra tutte (35)</button>
+      <button type="button" onclick="clearSelectedPersonas()" class="text-xs cursor-pointer">✕ Pulisci</button>
+      <span id="persona-selection-count" class="text-xs font-mono text-slate-400"></span>
+    </div>
+    <div id="selected-persona-chips" class="flex items-center gap-2 flex-wrap"></div>
+  </div>
+  <div id="persona-grid" class="grid gap-5">
     
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="1. minimo / solo palestra 3 gg/sett (lun/mer/ven 50m), nessuna corsa/gara, home gym principiante (3x10-12), swim: false">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_01_gym_only" data-persona-title="1. Minimo / Solo Palestra" data-label="1. minimo / solo palestra 3 gg/sett (lun/mer/ven 50m), nessuna corsa/gara, home gym principiante (3x10-12), swim: false">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">1. Minimo / Solo Palestra</h2>
@@ -138,7 +190,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="2. solo corsa (principiante strada) 3 gg/sett (mar/gio 45m, sab 60m), nessuna palestra, obj 10k città (taper 1 sett +2 post)">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_02_run_only" data-persona-title="2. Solo Corsa (Principiante Strada)" data-label="2. solo corsa (principiante strada) 3 gg/sett (mar/gio 45m, sab 60m), nessuna palestra, obj 10k città (taper 1 sett +2 post)">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">2. Solo Corsa (Principiante Strada)</h2>
@@ -212,7 +264,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Lungo Progressivo Run/Walk (40m: alternanza 5m Corsa Z2 + 1m Camminata svelta)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:3 U:1 C:4</span></td><td class='px-2 py-1 text-slate-300 text-xs'>🏁 Target: 10K Città | Pre: Attivazione dinamica 6m (caviglie, anca, glutei, calf raises + 2 allunghi, no statico) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="3. hyrox esordiente (palestra pubblica) 4 gg/sett (lun/mer/ven 60m, sab 70m), palestra commerciale no slitta, esordio single 14/03/2027">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_03_hyrox_novice_public" data-persona-title="3. HYROX Esordiente (Palestra Pubblica)" data-label="3. hyrox esordiente (palestra pubblica) 4 gg/sett (lun/mer/ven 60m, sab 70m), palestra commerciale no slitta, esordio single 14/03/2027">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">3. HYROX Esordiente (Palestra Pubblica)</h2>
@@ -304,7 +356,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Fondo Aerobico HYROX &amp; Ergometro Singolo (45m Z2: 20m Corsa costante + 15m SkiErg/Row isolato — recuperi ampi)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:5 U:4 C:5</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Stazioni singole con recuperi ampi e libertà d&#x27;uso macchine (zero circuiti concatenati) | 🏁 Target: HYROX Esordio | Esordio HYROX: priorità gestione ritmo e tecnica stazioni | Pre: Attivazione dinamica 6m (caviglie, anca, glutei, calf raises + 2 allunghi, no statico) | Post: Stretching/mobilità 8-10m (dorsali, spalle, glutei, lombare) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="4. hyrox evoluto con storico hyresult 5 gg/sett (feriali 70m, sab 85m), forza 4x6-8, slitta/erg completi, obj sub 1h08 11/04/2027">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_04_hyrox_pro_history" data-persona-title="4. HYROX Evoluto con Storico Hyresult" data-label="4. hyrox evoluto con storico hyresult 5 gg/sett (feriali 70m, sab 85m), forza 4x6-8, slitta/erg completi, obj sub 1h08 11/04/2027">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">4. HYROX Evoluto con Storico Hyresult</h2>
@@ -402,7 +454,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Lungo Aerobico Progressivo (75m Z2)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:8 U:1 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>🎯 Obj: Sub 1h08 Single Pro | Passo gara calibrato: ~4:25/km | Pre: Attivazione dinamica 6m (caviglie, anca, glutei, calf raises + 2 allunghi, no statico) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="5a. trail / ultra (accesso sentieri + ferie) 5 gg/sett (feriali 75–90m, dom 210m), utmb 620, ultra 75k/+4200m (taper 3 sett), ferie 09–11/12">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_05a_trail_ultra_outdoor" data-persona-title="5a. Trail / Ultra (Accesso Sentieri + Ferie)" data-label="5a. trail / ultra (accesso sentieri + ferie) 5 gg/sett (feriali 75–90m, dom 210m), utmb 620, ultra 75k/+4200m (taper 3 sett), ferie 09–11/12">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">5a. Trail / Ultra (Accesso Sentieri + Ferie)</h2>
@@ -530,7 +582,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Lungo Trail Aerobico Z2: anello ~14 km con ~620m D+ (stima 105m, bastoncini &amp; salite)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:8 U:3 C:7</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Target GPX consigliato: ~14 km / ~620m D+ | 🏁 Target: Ultra Trail 75K | Storico Trail (UTMB 620, max 55km) | Pre: Attivazione dinamica 6-8m (stabilità caviglie/propriocezione + gluteo medio + allunghi) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🔄 Rientro graduale post-stop/ferie (4gg fermi): volume modulato al -30% per evitare picchi a freddo | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="5b. trail 50k (tapis infrasettimanale + trail weekend) 4 gg/sett (mar/gio 60m tapis inclinato, sab 65m + dom 180m trail weekend), verso trail 50k">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_05b_trail_treadmill_fallback" data-persona-title="5b. Trail 50K (Tapis Infrasettimanale + Trail Weekend)" data-label="5b. trail 50k (tapis infrasettimanale + trail weekend) 4 gg/sett (mar/gio 60m tapis inclinato, sab 65m + dom 180m trail weekend), verso trail 50k">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">5b. Trail 50K (Tapis Infrasettimanale + Trail Weekend)</h2>
@@ -640,7 +692,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Corsa Rigenerante &amp; Tecnica (36m totali incl. risc./defat.: Z1/Z2 facile + 4 allunghi leggeri nel finale)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:4 U:1 C:4</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Regola anti-accumulo: corsa facile pre-lungo del weekend | 🏁 Target: Trail 50K | Pre: Attivazione dinamica 6m (caviglie, anca, glutei, calf raises + 2 allunghi, no statico) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 3-4/10 (Talk Test fluido)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Lungo Trail Aerobico Z2: anello ~16 km con ~700m D+ (stima 135m, bastoncini &amp; salite)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:9 U:3 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Target GPX consigliato: ~16 km / ~700m D+ | Se solo in piano: sostituisci il dislivello con gradoni/cavalcavia o progressione Z2/Z3 | 🏁 Target: Trail 50K | Storico Trail (UTMB 540) | Pre: Attivazione dinamica 6-8m (stabilità caviglie/propriocezione + gluteo medio + allunghi) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="6a. dolore ginocchio vas 5-&gt;3-&gt;1-&gt;0 (swim: true, 40m) budget 40m/gg, serie vas 5-&gt;3-&gt;1-&gt;0 su 8 sett, swim: true -&gt; nuoto z1 poi rientro graduale alla corsa">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_06a_pain_vas5_swim_true" data-persona-title="6a. Dolore Ginocchio VAS 5-&gt;3-&gt;1-&gt;0 (swim: true, 40m)" data-label="6a. dolore ginocchio vas 5-&gt;3-&gt;1-&gt;0 (swim: true, 40m) budget 40m/gg, serie vas 5-&gt;3-&gt;1-&gt;0 su 8 sett, swim: true -&gt; nuoto z1 poi rientro graduale alla corsa">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">6a. Dolore Ginocchio VAS 5-&gt;3-&gt;1-&gt;0 (swim: true, 40m)</h2>
@@ -684,7 +736,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>💪 Rinforzo Upper Body, Core &amp; Isometria Controllata (36m: Push-up inclinati, Tirate elastico, Wall-Sit isometrico)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:2 U:6 C:3</span></td><td class='px-2 py-1 text-slate-300 text-xs'>⚠️ Dolore VAS 5/10 (ginocchio sx): upper/core + isometria protettiva (adattato corpo libero / senza palestra) | Interrompere subito l&#x27;isometria al minimo fastidio rotuleo/articolare — durata max 36m</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="6b. dolore ginocchio vas 5-&gt;3-&gt;1-&gt;0 (swim: false, 40m) budget 40m/gg, serie vas 5-&gt;3-&gt;1-&gt;0 su 8 sett, swim: false -&gt; cyclette z1 poi rientro alla corsa">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_06b_pain_vas5_swim_false" data-persona-title="6b. Dolore Ginocchio VAS 5-&gt;3-&gt;1-&gt;0 (swim: false, 40m)" data-label="6b. dolore ginocchio vas 5-&gt;3-&gt;1-&gt;0 (swim: false, 40m) budget 40m/gg, serie vas 5-&gt;3-&gt;1-&gt;0 su 8 sett, swim: false -&gt; cyclette z1 poi rientro alla corsa">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">6b. Dolore Ginocchio VAS 5-&gt;3-&gt;1-&gt;0 (swim: false, 40m)</h2>
@@ -728,7 +780,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>💪 Rinforzo Upper Body, Core &amp; Isometria Controllata (36m: Push-up inclinati, Tirate elastico, Wall-Sit isometrico)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:2 U:6 C:3</span></td><td class='px-2 py-1 text-slate-300 text-xs'>⚠️ Dolore VAS 5/10 (ginocchio sx): upper/core + isometria protettiva (adattato corpo libero / senza palestra) | Interrompere subito l&#x27;isometria al minimo fastidio rotuleo/articolare — durata max 36m</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="6c. dolore acuto vas 8-&gt;5-&gt;2-&gt;0 (stop impatto &amp; rientro) w1 vas 8 (riposo passivo) -&gt; w2 vas 5 (cyclette z1) -&gt; w3 vas 2 (cautela) -&gt; w4+ normale (8 sett)">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_06c_pain_vas8_rest" data-persona-title="6c. Dolore Acuto VAS 8-&gt;5-&gt;2-&gt;0 (Stop Impatto &amp; Rientro)" data-label="6c. dolore acuto vas 8-&gt;5-&gt;2-&gt;0 (stop impatto &amp; rientro) w1 vas 8 (riposo passivo) -&gt; w2 vas 5 (cyclette z1) -&gt; w3 vas 2 (cautela) -&gt; w4+ normale (8 sett)">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">6c. Dolore Acuto VAS 8-&gt;5-&gt;2-&gt;0 (Stop Impatto &amp; Rientro)</h2>
@@ -772,7 +824,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>😴 Riposo Passivo &amp; Decompressione Dolce (26m — stop impatti, respirazione diaframmatica)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'>🚨 Sospensione carichi per dolore acuto VAS 8/10 | Consigliata valutazione medica o fisioterapica prima di riprendere gli allenamenti</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="7. spartan race (ocr beast) 4 gg/sett (feriali 60m, dom 85m), focus ocr + grip/trazioni/ostacoli, spartan beast 16/05/2027">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_07_spartan_ocr" data-persona-title="7. Spartan Race (OCR Beast)" data-label="7. spartan race (ocr beast) 4 gg/sett (feriali 60m, dom 85m), focus ocr + grip/trazioni/ostacoli, spartan beast 16/05/2027">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">7. Spartan Race (OCR Beast)</h2>
@@ -882,7 +934,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Lungo Trail Aerobico Z2: anello ~11 km con ~280m D+ (stima 85m, bastoncini &amp; salite)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:8 U:3 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Target GPX consigliato: ~11 km / ~280m D+ | 🏁 Target: Spartan Beast | Pre: Attivazione dinamica 6-8m (stabilità caviglie/propriocezione + gluteo medio + allunghi) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="8. full stack multi-disciplina (6 gg/sett) 6 gg/sett (feriali 60–75m, sab 150m), hyrox doubles b 28/02 + utmb 100k a 29/08, ferie 16–18/12 (w2)">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_08_full_stack" data-persona-title="8. Full Stack Multi-Disciplina (6 gg/sett)" data-label="8. full stack multi-disciplina (6 gg/sett) 6 gg/sett (feriali 60–75m, sab 150m), hyrox doubles b 28/02 + utmb 100k a 29/08, ferie 16–18/12 (w2)">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">8. Full Stack Multi-Disciplina (6 gg/sett)</h2>
@@ -1034,7 +1086,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Lungo Trail Aerobico Z2: anello ~21 km con ~930m D+ (stima 155m, bastoncini &amp; salite)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:9 U:3 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Target GPX consigliato: ~21 km / ~930m D+ | 🎯 Obj: Sub 1h09 + Top 30% UTMB | Storico Trail (UTMB 645, ITRA 612, max 78km) | Pre: Attivazione dinamica 6-8m (stabilità caviglie/propriocezione + gluteo medio + allunghi) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="9. giorni fissi bloccati + budget differenziato (35m feriali / 50m sab) pilates lun, spinning gio, palestra sab 50m, corsa feriali 35m (mar/ven), obj 10k 21/03/2027">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_09_fixed_blocks_35m" data-persona-title="9. Giorni Fissi Bloccati + Budget Differenziato (35m feriali / 50m Sab)" data-label="9. giorni fissi bloccati + budget differenziato (35m feriali / 50m sab) pilates lun, spinning gio, palestra sab 50m, corsa feriali 35m (mar/ven), obj 10k 21/03/2027">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">9. Giorni Fissi Bloccati + Budget Differenziato (35m feriali / 50m Sab)</h2>
@@ -1120,7 +1172,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Forza Full Body A (Squat/Step-up, Panca/Spinta, Rematore, Core — 3x10-12 (RIR 2-3, rec 90s)) — 45m</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:6 U:7 C:4</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Palestra Commerciale: stazioni separate a ordine libero (zero circuiti concatenati con monopolio macchine) | 📈 Doppia progressione: RIR 2-3, rec 90s; aumenta +2.5–5% quando tutte le serie raggiungono 12 rep con tecnica pulita | Pre: Mobilità toracica, scapole/spalle e anche (5-7m) | Post: Stretching/mobilità 8-10m (dorsali, spalle, glutei, lombare)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="10. multi-gara ravvicinata (7-14gg) a/b + post-gara gara b sab 12/12 (w1) -&gt; ponte critico w2 verso gara a dom 20/12 (+8gg) -&gt; w3–w4 recupero post-a">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_10_multi_race_close_abc" data-persona-title="10. Multi-Gara Ravvicinata (7-14gg) A/B + Post-Gara" data-label="10. multi-gara ravvicinata (7-14gg) a/b + post-gara gara b sab 12/12 (w1) -&gt; ponte critico w2 verso gara a dom 20/12 (+8gg) -&gt; w3–w4 recupero post-a">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">10. Multi-Gara Ravvicinata (7-14gg) A/B + Post-Gara</h2>
@@ -1158,7 +1210,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>🏆 GARA: Mezza Test B (Corsa) — 21 km</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:10 U:6 C:10</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Race Day (Priorità B) | 🎯 Gestione gara: negative split controllato, gestione passo gara e idratazione/gel regolari</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Recupero Post-Gara — Riposo Completo &amp; Reidratazione</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Post-Gara Mezza Test B</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="11. semaforo giallo ripetuto -&gt; rientro normale (8 sett) w1 gialla 3gg (vas 2, esordio hyrox, studio privato) -&gt; w2+ semaforo rientrato e ritorno a intensità piena">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_11_repeated_yellow_readiness" data-persona-title="11. Semaforo Giallo Ripetuto -&gt; Rientro Normale (8 sett)" data-label="11. semaforo giallo ripetuto -&gt; rientro normale (8 sett) w1 gialla 3gg (vas 2, esordio hyrox, studio privato) -&gt; w2+ semaforo rientrato e ritorno a intensità piena">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">11. Semaforo Giallo Ripetuto -&gt; Rientro Normale (8 sett)</h2>
@@ -1202,7 +1254,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Corsa Rigenerante &amp; Tecnica (28m totali incl. risc./defat.: Z1/Z2 facile + 4 allunghi leggeri nel finale)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:4 U:1 C:4</span></td><td class='px-2 py-1 text-slate-300 text-xs'>🟡 Semaforo giallo ripetuto (3gg, VAS &lt; 4): intensità modulata in Z2/tecnica senza blocco totale | Pre: Attivazione dinamica 6m (caviglie, anca, glutei, calf raises + 2 allunghi, no statico) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 3-4/10 (Talk Test fluido)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="12. sostituzione conservativa (cyclette/nuoto al posto corsa) 4 gg/sett (feriali 60m, sab 70m), corsa sostituita da cyclette z2 equivalente non penalizzata (8 sett)">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_12_conservative_cardio_swap" data-persona-title="12. Sostituzione Conservativa (Cyclette/Nuoto al posto Corsa)" data-label="12. sostituzione conservativa (cyclette/nuoto al posto corsa) 4 gg/sett (feriali 60m, sab 70m), corsa sostituita da cyclette z2 equivalente non penalizzata (8 sett)">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">12. Sostituzione Conservativa (Cyclette/Nuoto al posto Corsa)</h2>
@@ -1264,7 +1316,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>🚴 Cyclette Aerobica Z2 — Sostituzione Conservativa (65m: cadenza agile 85-95rpm a zero impatto)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:4 U:1 C:5</span></td><td class='px-2 py-1 text-slate-300 text-xs'>🔄 Sostituzione conservativa valida (tutela articolare): stimolo aerobico Z2 equivalente mantenuto (guida FC/RPE 4-5) — seduta completata senza penalità; tolleranza tendinea e impatto corsa da ricostruire separatamente</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="13. dispositivo base / dati incompleti 3 gg/sett (45m/gg), no hrv/sensori potenza/ergometri, guida rpe &amp; talk-test su tutte le 8 sett">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_13_basic_device_minimal_data" data-persona-title="13. Dispositivo Base / Dati Incompleti" data-label="13. dispositivo base / dati incompleti 3 gg/sett (45m/gg), no hrv/sensori potenza/ergometri, guida rpe &amp; talk-test su tutte le 8 sett">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">13. Dispositivo Base / Dati Incompleti</h2>
@@ -1326,7 +1378,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Corsa Fartlek Leggero &amp; Cadenza (28m: risc. + 5x1m brillante Z3 rec 2m + defat.)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:4 U:1 C:4</span></td><td class='px-2 py-1 text-slate-300 text-xs'>📡 Modalità Base (no HRV/sensori potenza): guida su RPE 5-6/10 &amp; Talk-Test Z2 | Pre: Attivazione dinamica 6m (caviglie, anca, glutei, calf raises + 2 allunghi, no statico) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="14. post-gara ultra alto dislivello (w1–w8 ripresa graduale) 80k/+4800m il 06/12: w1 decompressione, w2–w4 ripresa graduale senza picchi, w5–w8 nuovo blocco">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_14_post_ultra_recovery" data-persona-title="14. Post-Gara Ultra Alto Dislivello (W1–W8 Ripresa Graduale)" data-label="14. post-gara ultra alto dislivello (w1–w8 ripresa graduale) 80k/+4800m il 06/12: w1 decompressione, w2–w4 ripresa graduale senza picchi, w5–w8 nuovo blocco">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">14. Post-Gara Ultra Alto Dislivello (W1–W8 Ripresa Graduale)</h2>
@@ -1370,7 +1422,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Forza Controllata Post-Ultra &amp; Propriocezione (20m: 3x10-12 Step-up bassi, Soleus, McGill Core — zero cedimento)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:3 U:4 C:3</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Palestra Commerciale: stazioni separate a ordine libero (zero circuiti concatenati con monopolio macchine) | 🏔️ Ripresa graduale post-Ultra (Tor Ultra 80K): nessun picco improvviso — avanza di step solo con sonno regolare e zero DOMS/dolore residui | Pre: Mobilità toracica, scapole/spalle e anche (5-7m) | Post: Stretching/mobilità 8-10m (dorsali, spalle, glutei, lombare) | 🎯 Intensità: RPE 3-4/10 (Talk Test fluido)</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="15. bassa frequenza (2 gg/sett) + dolore spalla (vas 5) 2 gg/sett (lun/gio 45m), dolore spalla/arto superiore vas 5 -&gt; protegge overhead/spinte mantenendo lower/corsa (8 sett)">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_15_low_freq_upper_injury" data-persona-title="15. Bassa Frequenza (2 gg/sett) + Dolore Spalla (VAS 5)" data-label="15. bassa frequenza (2 gg/sett) + dolore spalla (vas 5) 2 gg/sett (lun/gio 45m), dolore spalla/arto superiore vas 5 -&gt; protegge overhead/spinte mantenendo lower/corsa (8 sett)">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">15. Bassa Frequenza (2 gg/sett) + Dolore Spalla (VAS 5)</h2>
@@ -1414,7 +1466,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="16. nuoto disciplina primaria + gara imminente (&lt; 7gg) 3 gg/sett, nuoto primario + palestra, gara tra 5gg (sab 12/12) + 2 sett recupero post-gara">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_16_swim_primary_imminent_race" data-persona-title="16. Nuoto Disciplina Primaria + Gara Imminente (&lt; 7gg)" data-label="16. nuoto disciplina primaria + gara imminente (&lt; 7gg) 3 gg/sett, nuoto primario + palestra, gara tra 5gg (sab 12/12) + 2 sett recupero post-gara">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">16. Nuoto Disciplina Primaria + Gara Imminente (&lt; 7gg)</h2>
@@ -1446,7 +1498,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>🏆 GARA: Acque Libere 5K (Nuoto) — 5 km</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:5 U:9 C:9</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Race Day (Priorità A) | 🎯 Gestione gara Acque Libere: sighting regolare ogni 6-8 bracciate, respirazione bilaterale, scia controllata e gestione muta</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Recupero Post-Gara — Riposo Completo &amp; Reidratazione</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Post-Gara Acque Libere 5K</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="17. atleta hyrox pro women (carichi gara fissi) 4 gg/sett, hyrox pro women + corsa + palestra (60kg, zero benchmark forza -&gt; pesi pro women 152/103kg, wb 6kg)">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_17_female_hyrox_pro_weights" data-persona-title="17. Atleta HYROX Pro Women (Carichi Gara Fissi)" data-label="17. atleta hyrox pro women (carichi gara fissi) 4 gg/sett, hyrox pro women + corsa + palestra (60kg, zero benchmark forza -&gt; pesi pro women 152/103kg, wb 6kg)">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">17. Atleta HYROX Pro Women (Carichi Gara Fissi)</h2>
@@ -1550,7 +1602,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Focus Transizioni Roxzone &amp; Stazioni (55m: 4x (600m Corsa + uscita rapida Roxzone + Wall Balls / Row))</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:6 U:7 C:6</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Studio/Box Privato: circuiti concatenati continui abilitati | 🏁 Target: HYROX Roma Pro Women | Standard Pro Women: Sled Push 152kg / Pull 103kg, WB 6kg | Pre: Attivazione dinamica 6m (caviglie, anca, glutei, calf raises + 2 allunghi, no statico) | Post: Stretching/mobilità 8-10m (dorsali, spalle, glutei, lombare) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="18. trail endurance + flessibilità fluttuazioni readiness 4 gg/sett, trail mezza montagna + fluttuazione readiness gialla vas &lt; 4 (modulazione z2 senza tagliare il blocco)">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_18_female_trail_cycle_flex" data-persona-title="18. Trail Endurance + Flessibilità Fluttuazioni Readiness" data-label="18. trail endurance + flessibilità fluttuazioni readiness 4 gg/sett, trail mezza montagna + fluttuazione readiness gialla vas &lt; 4 (modulazione z2 senza tagliare il blocco)">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">18. Trail Endurance + Flessibilità Fluttuazioni Readiness</h2>
@@ -1630,7 +1682,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Lungo Trail Aerobico Z2: anello ~11 km con ~410m D+ (stima 100m, bastoncini &amp; salite)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:9 U:3 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Target GPX consigliato: ~11 km / ~410m D+ | 🏁 Target: SkyTrail 32K | Pre: Attivazione dinamica 6-8m (stabilità caviglie/propriocezione + gluteo medio + allunghi) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="19. master over-55 (scarico 2:1 &amp; tutela tendinea) 58 anni, 4 gg/sett (50m feriali, 85m dom), scarico ravvicinato 2:1 (bone_strength_priority), mezza maratona 28/02/2027">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_19_master_over55_2to1" data-persona-title="19. Master Over-55 (Scarico 2:1 &amp; Tutela Tendinea)" data-label="19. master over-55 (scarico 2:1 &amp; tutela tendinea) 58 anni, 4 gg/sett (50m feriali, 85m dom), scarico ravvicinato 2:1 (bone_strength_priority), mezza maratona 28/02/2027">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">19. Master Over-55 (Scarico 2:1 &amp; Tutela Tendinea)</h2>
@@ -1716,7 +1768,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Lungo Aerobico Progressivo (75m Z2)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:8 U:1 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>🏁 Target: Mezza Primavera 21K | Priorità qualità forza e scarichi ravvicinati per tenuta recupero | Pre: Attivazione dinamica 6m (caviglie, anca, glutei, calf raises + 2 allunghi, no statico) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="20. ultra 100k con back-to-back weekend (sab+dom) 5 gg/sett (mar/mer/ven 70m, sab 140m + dom 210m), utmb 100k/+5800m: blocchi back-to-back in build/peak + decompressione post-ultra">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_20_ultra_100k_back_to_back" data-persona-title="20. Ultra 100K con Back-to-Back Weekend (Sab+Dom)" data-label="20. ultra 100k con back-to-back weekend (sab+dom) 5 gg/sett (mar/mer/ven 70m, sab 140m + dom 210m), utmb 100k/+5800m: blocchi back-to-back in build/peak + decompressione post-ultra">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">20. Ultra 100K con Back-to-Back Weekend (Sab+Dom)</h2>
@@ -1826,7 +1878,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Trail Facile Z1/Z2: anello ~10 km con ~280m D+ (stima 75m, sentiero scorrevole)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:3 U:2 C:4</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Target GPX consigliato: ~10 km / ~280m D+ | 🏁 Target: Alpine Ultra 100K | Storico Trail (UTMB 640, max 80km) | Pre: Attivazione dinamica 6-8m (stabilità caviglie/propriocezione + gluteo medio + allunghi) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 3-4/10 (Talk Test fluido)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Lungo Trail Aerobico Z2: anello ~21 km con ~920m D+ (stima 165m, bastoncini &amp; salite)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:9 U:3 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Target GPX consigliato: ~21 km / ~920m D+ | 🏁 Target: Alpine Ultra 100K | Storico Trail (UTMB 640, max 80km) | Pre: Attivazione dinamica 6-8m (stabilità caviglie/propriocezione + gluteo medio + allunghi) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="21. infortunio acuto in taper (-10gg da mezza maratona a) 4 gg/sett, mezza maratona a fine w8: dolore vas 6/10 al ginocchio in w7 taper -&gt; stop immediato impatti + cyclette zero impatto">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_21_injury_in_taper_race_imminent" data-persona-title="21. Infortunio Acuto in Taper (-10gg da Mezza Maratona A)" data-label="21. infortunio acuto in taper (-10gg da mezza maratona a) 4 gg/sett, mezza maratona a fine w8: dolore vas 6/10 al ginocchio in w7 taper -&gt; stop immediato impatti + cyclette zero impatto">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">21. Infortunio Acuto in Taper (-10gg da Mezza Maratona A)</h2>
@@ -1900,7 +1952,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Lungo Aerobico Progressivo (85m Z2)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:8 U:1 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>🏁 Target: Mezza Maratona Cittadina | Pre: Attivazione dinamica 6m (caviglie, anca, glutei, calf raises + 2 allunghi, no statico) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="22. stop malattia / febbre 5 giorni a metà build (w5) 4 gg/sett (corsa + palestra), 5gg stop malattia in w5: rientro controllato w6-w7 senza lavori high immediati">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_22_mid_build_illness_5d" data-persona-title="22. Stop Malattia / Febbre 5 Giorni a Metà BUILD (W5)" data-label="22. stop malattia / febbre 5 giorni a metà build (w5) 4 gg/sett (corsa + palestra), 5gg stop malattia in w5: rientro controllato w6-w7 senza lavori high immediati">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">22. Stop Malattia / Febbre 5 Giorni a Metà BUILD (W5)</h2>
@@ -1986,7 +2038,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Lungo Aerobico Progressivo (80m Z2)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:8 U:1 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>🏁 Target: 10K Primavera | Pre: Attivazione dinamica 6m (caviglie, anca, glutei, calf raises + 2 allunghi, no statico) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="26. maratona su strada 42.2k (target 3h25, taper 3 sett) 5 gg/sett (feriali 60–75m, dom 165m), maratona 42.2 km il 18/04/2027: lunghi progressivi e taper graduale">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_26_road_marathon_42k" data-persona-title="26. Maratona su Strada 42.2K (Target 3h25, Taper 3 Sett)" data-label="26. maratona su strada 42.2k (target 3h25, taper 3 sett) 5 gg/sett (feriali 60–75m, dom 165m), maratona 42.2 km il 18/04/2027: lunghi progressivi e taper graduale">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">26. Maratona su Strada 42.2K (Target 3h25, Taper 3 Sett)</h2>
@@ -2090,7 +2142,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Lungo Aerobico Progressivo (105m Z2)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:8 U:1 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>🎯 Obj: Sub 3h25 Maratona | Passo gara calibrato: ~4:50/km | Pre: Attivazione dinamica 6m (caviglie, anca, glutei, calf raises + 2 allunghi, no statico) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="27. recidiva dolore in rientro (vas 5-&gt;3-&gt;1-&gt;0-&gt;6-&gt;4-&gt;2-&gt;0) 4 gg/sett, riacutizzazione dolore ginocchio vas 6 in w5 dopo rientro a vas 0: verifica passo indietro immediato">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_27_pain_relapse_mid_build" data-persona-title="27. Recidiva Dolore in Rientro (VAS 5-&gt;3-&gt;1-&gt;0-&gt;6-&gt;4-&gt;2-&gt;0)" data-label="27. recidiva dolore in rientro (vas 5-&gt;3-&gt;1-&gt;0-&gt;6-&gt;4-&gt;2-&gt;0) 4 gg/sett, riacutizzazione dolore ginocchio vas 6 in w5 dopo rientro a vas 0: verifica passo indietro immediato">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">27. Recidiva Dolore in Rientro (VAS 5-&gt;3-&gt;1-&gt;0-&gt;6-&gt;4-&gt;2-&gt;0)</h2>
@@ -2134,7 +2186,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>🚴 Cyclette / Spin Bike Z1/Z2 a zero impatto (42m cadenza agile 90rpm) + Mobilità Decompressiva 8m</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:3 U:1 C:3</span></td><td class='px-2 py-1 text-slate-300 text-xs'>⚠️ Fastidio moderato VAS 5/10 (ginocchio sinistro): scarico attivo in Z1 (cyclette agile)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="28. gara b intermedia (-4 sett da gara a trail 35k) 4 gg/sett, mezza maratona b a -4 settimane da trail 35k/+1600m a: verifica mini-scarico e recupero senza rompere il peak">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_28_intermediate_b_race_4w_before_a" data-persona-title="28. Gara B Intermedia (-4 Sett da Gara A Trail 35K)" data-label="28. gara b intermedia (-4 sett da gara a trail 35k) 4 gg/sett, mezza maratona b a -4 settimane da trail 35k/+1600m a: verifica mini-scarico e recupero senza rompere il peak">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">28. Gara B Intermedia (-4 Sett da Gara A Trail 35K)</h2>
@@ -2226,7 +2278,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Lungo Trail Aerobico Z2: anello ~11 km con ~400m D+ (stima 90m, bastoncini &amp; salite)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:9 U:3 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Target GPX consigliato: ~11 km / ~400m D+ | 🏁 Target: Trail Obiettivo 35K | Pre: Attivazione dinamica 6-8m (stabilità caviglie/propriocezione + gluteo medio + allunghi) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="29. hyrox palestra commerciale (kb/wb, no slitta) + ferie in peak (-3 sett) 4 gg/sett, palestra commerciale senza slitta ma con manubri/wb/ergometri + ferie 4gg a -3 sett dalla gara a hyrox">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_29_hyrox_commercial_gym_kb_peak_vac" data-persona-title="29. HYROX Palestra Commerciale (KB/WB, no Slitta) + Ferie in PEAK (-3 Sett)" data-label="29. hyrox palestra commerciale (kb/wb, no slitta) + ferie in peak (-3 sett) 4 gg/sett, palestra commerciale senza slitta ma con manubri/wb/ergometri + ferie 4gg a -3 sett dalla gara a hyrox">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">29. HYROX Palestra Commerciale (KB/WB, no Slitta) + Ferie in PEAK (-3 Sett)</h2>
@@ -2318,7 +2370,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Fondo Aerobico HYROX &amp; Ergometro Singolo (45m Z2: 20m Corsa costante + 15m SkiErg/Row isolato — recuperi ampi)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:5 U:4 C:5</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Stazioni singole con recuperi ampi e libertà d&#x27;uso macchine (zero circuiti concatenati) | 🏁 Target: HYROX Open Primavera | Pre: Attivazione dinamica 6m (caviglie, anca, glutei, calf raises + 2 allunghi, no statico) | Post: Stretching/mobilità 8-10m (dorsali, spalle, glutei, lombare) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="30. post-hyrox -&gt; ultra 82k + gara b 30k + ferie w1 + palestra 3x multi-focus 7 gg/sett (sab lungo 240m, dom riposo), hyrox #1 in profilo ma solo trail in calendario, 4w=8.3km ma fondo stagionale 46.1km/+2912m, ferie w1, palestra 3x multi-focus">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_30_post_hyrox_to_ultra_vac" data-persona-title="30. Post-HYROX -&gt; Ultra 82K + Gara B 30K + Ferie W1 + Palestra 3x Multi-Focus" data-label="30. post-hyrox -&gt; ultra 82k + gara b 30k + ferie w1 + palestra 3x multi-focus 7 gg/sett (sab lungo 240m, dom riposo), hyrox #1 in profilo ma solo trail in calendario, 4w=8.3km ma fondo stagionale 46.1km/+2912m, ferie w1, palestra 3x multi-focus">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">30. Post-HYROX -&gt; Ultra 82K + Gara B 30K + Ferie W1 + Palestra 3x Multi-Focus</h2>
@@ -2416,7 +2468,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Lungo Trail Aerobico Z2: anello ~13 km con ~570m D+ (stima 110m, bastoncini &amp; salite)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:9 U:3 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Target GPX consigliato: ~13 km / ~570m D+ | 🏁 Target: Ultra Trail 82K | Storico Trail (max 46.1km) | Pre: Attivazione dinamica 6-8m (stabilità caviglie/propriocezione + gluteo medio + allunghi) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare Obbligatoria (15m — recupero settimanale garantito)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Garanzia recupero su programma 7/7</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="31. ultra 100k 7/7 con riposo preferito domenica vs back-to-back 7 gg/sett (preferred_rest_day=sunday, long_run_day=auto): riposo domenica e lungo sabato nelle settimane standard, b2b sab+dom con riposo infrasettimanale in build/peak">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_31_7of7_rest_vs_b2b_ultra" data-persona-title="31. Ultra 100K 7/7 con Riposo Preferito Domenica vs Back-to-Back" data-label="31. ultra 100k 7/7 con riposo preferito domenica vs back-to-back 7 gg/sett (preferred_rest_day=sunday, long_run_day=auto): riposo domenica e lungo sabato nelle settimane standard, b2b sab+dom con riposo infrasettimanale in build/peak">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">31. Ultra 100K 7/7 con Riposo Preferito Domenica vs Back-to-Back</h2>
@@ -2526,7 +2578,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Lungo Trail Aerobico Z2: anello ~21 km con ~920m D+ (stima 170m, bastoncini &amp; salite)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:9 U:3 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Target GPX consigliato: ~21 km / ~920m D+ | 🏁 Target: Alpine Ultra 100K | Storico Trail (max 65km) | Pre: Attivazione dinamica 6-8m (stabilità caviglie/propriocezione + gluteo medio + allunghi) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare Obbligatoria (15m — recupero settimanale garantito)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Garanzia recupero su programma 7/7</td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="32. palestra 3x/sett multi-focus (upper + trail) + festività 25/12 &amp; deload 6 gg/sett, focus combinato trail_functional+upper_body, 3 sedute/sett, festività 25/12 upper body corpo libero senza esercizi gambe su upperbody">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_32_multi_gym_3x_bodyweight_deload" data-persona-title="32. Palestra 3x/sett Multi-Focus (Upper + Trail) + Festività 25/12 &amp; Deload" data-label="32. palestra 3x/sett multi-focus (upper + trail) + festività 25/12 &amp; deload 6 gg/sett, focus combinato trail_functional+upper_body, 3 sedute/sett, festività 25/12 upper body corpo libero senza esercizi gambe su upperbody">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">32. Palestra 3x/sett Multi-Focus (Upper + Trail) + Festività 25/12 &amp; Deload</h2>
@@ -2618,7 +2670,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Lungo Trail Aerobico Z2: anello ~11 km con ~430m D+ (stima 95m, bastoncini &amp; salite)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:9 U:3 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Target GPX consigliato: ~11 km / ~430m D+ | 🏁 Target: Trail Montano 35K | Pre: Attivazione dinamica 6-8m (stabilità caviglie/propriocezione + gluteo medio + allunghi) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="33. off-season multi-disciplina senza gare future + lungo sabato 5 gg/sett senza gare future in calendario: mantiene tutte le discipline attive (hyrox, trail, corsa, palestra) con lungo al sabato">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_33_no_future_races_offseason" data-persona-title="33. Off-Season Multi-Disciplina Senza Gare Future + Lungo Sabato" data-label="33. off-season multi-disciplina senza gare future + lungo sabato 5 gg/sett senza gare future in calendario: mantiene tutte le discipline attive (hyrox, trail, corsa, palestra) con lungo al sabato">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">33. Off-Season Multi-Disciplina Senza Gare Future + Lungo Sabato</h2>
@@ -2680,7 +2732,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Fondo Aerobico HYROX &amp; Ergometro Singolo (45m Z2: 20m Corsa costante + 15m SkiErg/Row isolato — recuperi ampi)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:5 U:4 C:5</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Stazioni singole con recuperi ampi e libertà d&#x27;uso macchine (zero circuiti concatenati) | Pre: Attivazione dinamica 6m (caviglie, anca, glutei, calf raises + 2 allunghi, no statico) | Post: Stretching/mobilità 8-10m (dorsali, spalle, glutei, lombare) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="34. rientro senza fondo stagionale (4w=8km, 0 ultra) -&gt; trail 45k 5 gg/sett con lungo recente 8 km e zero fondo stagionale (no ultra/trail &gt;20 km ultimi 12 mesi): lungo iniziale tenuto prudente">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_34_true_novice_short_baseline_no_season" data-persona-title="34. Rientro Senza Fondo Stagionale (4w=8km, 0 Ultra) -&gt; Trail 45K" data-label="34. rientro senza fondo stagionale (4w=8km, 0 ultra) -&gt; trail 45k 5 gg/sett con lungo recente 8 km e zero fondo stagionale (no ultra/trail &gt;20 km ultimi 12 mesi): lungo iniziale tenuto prudente">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">34. Rientro Senza Fondo Stagionale (4w=8km, 0 Ultra) -&gt; Trail 45K</h2>
@@ -2784,7 +2836,7 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Sab 12/12</td><td class='px-2 py-1 text-white'>Lungo Trail Aerobico Z2: anello ~9 km con ~400m D+ (stima 85m, bastoncini &amp; salite)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:8 U:3 C:8</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Target GPX consigliato: ~9 km / ~400m D+ | 🏁 Target: Trail 45K Esordio | Pre: Attivazione dinamica 6-8m (stabilità caviglie/propriocezione + gluteo medio + allunghi) | Post: Mobilità 8-10m (psoas, quadricipiti, soleo, catena posteriore) | 🎯 Intensità: RPE 5-6/10 (sforzo aerobico/tecnico controllato)</td></tr>
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare (15m)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'></td></tr></tbody></table></div>
         </section>
-        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-label="35. ibrido 7/7 ultra 82k (gare a+b+c, riposo dom, palestra 3x, swap vas=0, festività) 7/7 con riposo preferito domenica e lungo sabato, multi-disciplina hyrox+trail+corsa+palestra 3x multi-focus+cyclette/nuoto, swap conservativo a vas=0, storico ultra 62km, gare b 21k/42k + c 20k + ocr + ultra a 82k, ferie ponte + capodanno + natale">
+        <section class="persona-card rounded-2xl bg-slate-900/90 border border-slate-700/80 p-4 space-y-3" data-persona-id="persona_35_hybrid_ultra_abc_holidays_swap" data-persona-title="35. Ibrido 7/7 Ultra 82K (Gare A+B+C, Riposo Dom, Palestra 3x, Swap VAS=0, Festività)" data-label="35. ibrido 7/7 ultra 82k (gare a+b+c, riposo dom, palestra 3x, swap vas=0, festività) 7/7 con riposo preferito domenica e lungo sabato, multi-disciplina hyrox+trail+corsa+palestra 3x multi-focus+cyclette/nuoto, swap conservativo a vas=0, storico ultra 62km, gare b 21k/42k + c 20k + ocr + ultra a 82k, ferie ponte + capodanno + natale">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div>
               <h2 class="text-base font-bold text-white">35. Ibrido 7/7 Ultra 82K (Gare A+B+C, Riposo Dom, Palestra 3x, Swap VAS=0, Festività)</h2>
@@ -2984,18 +3036,111 @@
     </div>
   </section>
   <script>
-    function filterPersonas(q) {
-      var needle = String(q || '').toLowerCase().trim();
-      var cards = document.querySelectorAll('.persona-card[data-label]');
+    var selectedPersonaIds = ["persona_35_hybrid_ultra_abc_holidays_swap"];
+    var showAllMode = false;
+
+    function applyPersonaVisibility() {
+      var filterEl = document.getElementById('persona-filter');
+      var needle = String(filterEl ? filterEl.value : '').toLowerCase().trim();
+      var cards = document.querySelectorAll('.persona-card[data-persona-id]');
+      var visibleCount = 0;
       for (var i = 0; i < cards.length; i++) {
+        var pid = cards[i].getAttribute('data-persona-id') || '';
         var txt = cards[i].getAttribute('data-label') || '';
-        cards[i].style.display = (!needle || txt.indexOf(needle) !== -1) ? '' : 'none';
+        var visible = false;
+        if (needle) {
+          visible = txt.indexOf(needle) !== -1;
+        } else if (showAllMode) {
+          visible = true;
+        } else {
+          visible = selectedPersonaIds.indexOf(pid) !== -1;
+        }
+        cards[i].style.display = visible ? '' : 'none';
+        if (visible) visibleCount++;
       }
+      var grid = document.getElementById('persona-grid');
+      if (grid) {
+        if (visibleCount === 1) grid.classList.add('single-col');
+        else grid.classList.remove('single-col');
+      }
+      renderSelectedChips(visibleCount, cards.length, Boolean(needle));
     }
+
+    function renderSelectedChips(visibleCount, totalCount, isFiltered) {
+      var box = document.getElementById('selected-persona-chips');
+      var cnt = document.getElementById('persona-selection-count');
+      if (cnt) {
+        cnt.textContent = isFiltered
+          ? ('Filtro testo: ' + visibleCount + '/' + totalCount)
+          : (showAllMode ? ('Visibili: tutte (' + totalCount + ')') : ('Selezionate: ' + selectedPersonaIds.length + '/' + totalCount));
+      }
+      if (!box) return;
+      if (showAllMode) {
+        box.innerHTML = '<span class="text-xs text-slate-400">Modalità completa: tutte le ' + totalCount + ' Persona visibili. Scegline una dal menu sopra per filtrare.</span>';
+        return;
+      }
+      if (!selectedPersonaIds.length) {
+        box.innerHTML = '<span class="text-xs text-amber-300">Nessuna Persona selezionata — scegli dal menu a tendina qui sopra oppure clicca "Mostra tutte".</span>';
+        return;
+      }
+      var html = '';
+      for (var i = 0; i < selectedPersonaIds.length; i++) {
+        var pid = selectedPersonaIds[i];
+        var card = document.querySelector('.persona-card[data-persona-id="' + pid + '"]');
+        var title = card ? (card.getAttribute('data-persona-title') || pid) : pid;
+        html += '<span class="chip-selected"><span>' + title.replace(/</g, '&lt;') + '</span>' +
+          '<button type="button" onclick="removeSelectedPersona(\'' + pid + '\')" title="Rimuovi">✕</button></span>';
+      }
+      box.innerHTML = html;
+    }
+
+    function addSelectedPersona(pid) {
+      if (!pid) return;
+      showAllMode = false;
+      if (selectedPersonaIds.indexOf(pid) === -1) selectedPersonaIds.push(pid);
+      var filterEl = document.getElementById('persona-filter');
+      if (filterEl) filterEl.value = '';
+      applyPersonaVisibility();
+    }
+
+    function removeSelectedPersona(pid) {
+      selectedPersonaIds = selectedPersonaIds.filter(function(x) { return x !== pid; });
+      applyPersonaVisibility();
+    }
+
+    function selectSinglePersona(pid) {
+      showAllMode = false;
+      selectedPersonaIds = pid ? [pid] : [];
+      var filterEl = document.getElementById('persona-filter');
+      if (filterEl) filterEl.value = '';
+      applyPersonaVisibility();
+    }
+
+    function showAllPersonas() {
+      showAllMode = true;
+      var filterEl = document.getElementById('persona-filter');
+      if (filterEl) filterEl.value = '';
+      applyPersonaVisibility();
+    }
+
+    function clearSelectedPersonas() {
+      showAllMode = false;
+      selectedPersonaIds = [];
+      var filterEl = document.getElementById('persona-filter');
+      if (filterEl) filterEl.value = '';
+      applyPersonaVisibility();
+    }
+
+    function filterPersonas(q) {
+      applyPersonaVisibility();
+    }
+
     function toggleTheme() {
       var root = document.documentElement;
       root.setAttribute('data-theme', root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
     }
+
+    applyPersonaVisibility();
   </script>
 </body>
 </html>
