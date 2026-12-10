@@ -61,7 +61,7 @@
   <header class="flex items-center justify-between flex-wrap gap-3 border-b pb-4">
     <div>
       <h1 class="text-2xl font-extrabold text-white" style="margin:0;">🧪 Sandbox Matrice Atleti Persona (#356)</h1>
-      <p class="text-sm text-slate-400" style="margin:0.2rem 0 0;">Verifica end-to-end di <code>computePeriodizedPlan_</code> (gas/Code.js) · v1.18.0 · Start 2026-12-07 · Generato 2026-12-10 16:23</p>
+      <p class="text-sm text-slate-400" style="margin:0.2rem 0 0;">Verifica end-to-end di <code>computePeriodizedPlan_</code> (gas/Code.js) · v1.18.0 · Start 2026-12-07 · Generato 2026-12-10 16:25</p>
     </div>
     <div class="flex items-center gap-3 flex-wrap">
       <label for="persona-filter" class="sr-only">Filtra persona o vincolo</label>
@@ -2953,12 +2953,12 @@
 <tr><td class='px-2 py-1 font-mono text-slate-300 whitespace-nowrap'>Dom 13/12</td><td class='px-2 py-1 text-white'>Riposo &amp; Mobilità Articolare Obbligatoria (15m — recupero settimanale garantito)</td><td class='px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-300'><span class='px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700'>L:1 U:1 C:1</span></td><td class='px-2 py-1 text-slate-300 text-xs'>Garanzia recupero su programma 7/7</td></tr></tbody></table></div>
         </section>
   </div>
-  <section class="persona-card space-y-3" aria-label="Guardie negative e casi respinti">
-    <div class="flex items-center justify-between flex-wrap gap-2">
-      <h2 class="text-lg font-bold text-white" style="margin:0;">🛡️ Casi Respinti &amp; Guardie Negative (STOP / RESPINTI / FAIL attesi)</h2>
+  <details class="persona-card space-y-3" aria-label="Guardie negative e casi respinti">
+    <summary class="flex items-center justify-between flex-wrap gap-2 cursor-pointer" style="list-style:none;">
+      <h2 class="text-lg font-bold text-white" style="margin:0;">▸ 🛡️ Casi Respinti &amp; Guardie Negative (STOP / RESPINTI / FAIL attesi)</h2>
       <span class="px-2.5 py-0.5 rounded text-xs font-mono border bg-emerald-500/20">34/34 Guardie Attive</span>
-    </div>
-    <div class="overflow-x-auto">
+    </summary>
+    <div class="overflow-x-auto mt-2">
       <table class="w-full text-left text-xs">
         <caption class="sr-only">Verifica profili respinti, blocchi clinici di sicurezza e controlli negativi del validatore</caption>
         <thead><tr class="border-b text-slate-400"><th scope="col" class="px-2 py-1">Esito</th><th scope="col" class="px-2 py-1">Scenario Negativo / Bloccante</th><th scope="col" class="px-2 py-1">Motivazione &amp; Azione Motore / Validatore</th></tr></thead>
@@ -2998,13 +2998,13 @@
 <tr><td class='px-2 py-1.5 font-mono whitespace-nowrap'><span class='px-2 py-0.5 rounded text-xs border bg-emerald-500/20'>GUARDIA GARE B &amp; FORZA ATTIVA</span></td><td class='px-2 py-1.5 font-bold text-white'>Guardia Zero Palestre Consecutive (3x) &amp; Tutela Gambe Pre-Gara B (-4gg)</td><td class='px-2 py-1.5 text-slate-300'>0 palestre 3x consecutive e 0 gambe pesanti pre-Gara B su 35 Persona</td></tr></tbody>
       </table>
     </div>
-  </section>
-  <section class="persona-card space-y-3" aria-label="Adattamento settimana precedente non rispettata">
-    <div class="flex items-center justify-between flex-wrap gap-2">
-      <h2 class="text-lg font-bold text-white" style="margin:0;">🔁 Simulazione Settimana Precedente Non Rispettata (3 Pilastri &amp; Baseline GAS)</h2>
+  </details>
+  <details class="persona-card space-y-3" aria-label="Adattamento settimana precedente non rispettata">
+    <summary class="flex items-center justify-between flex-wrap gap-2 cursor-pointer" style="list-style:none;">
+      <h2 class="text-lg font-bold text-white" style="margin:0;">▸ 🔁 Simulazione Settimana Precedente Non Rispettata (3 Pilastri &amp; Baseline GAS)</h2>
       <span class="px-2.5 py-0.5 rounded text-xs font-mono border bg-emerald-500/20">7/7 Scenari OK</span>
-    </div>
-    <div class="overflow-x-auto">
+    </summary>
+    <div class="overflow-x-auto mt-2">
       <table class="w-full text-left text-xs">
         <caption class="sr-only">Verifica adattamento multi-pilastro e calo baseline quando la settimana precedente non viene rispettata</caption>
         <thead><tr class="border-b text-slate-400"><th scope="col" class="px-2 py-1">Esito</th><th scope="col" class="px-2 py-1">Deviazione Settimana Precedente</th><th scope="col" class="px-2 py-1">Risposta Motore Adattamento &amp; GAS</th></tr></thead>
@@ -3017,10 +3017,13 @@
 <tr><td class='px-2 py-1.5 font-mono whitespace-nowrap'><span class='px-2 py-0.5 rounded text-xs border bg-emerald-500/20'>LOOP E2E OK</span></td><td class='px-2 py-1.5 font-bold text-white'>Loop E2E Bot → Baseline persistita (data/fonte) → Rigenerazione GAS</td><td class='px-2 py-1.5 text-slate-300'>Baseline 38.0km→28.0km (lungo 20.0→15.0km, source=bot_weekly_sync) · GAS rigenerato: lungo 90m→85m, tot 225m→220m.</td></tr></tbody>
       </table>
     </div>
-  </section>
-  <section class="persona-card space-y-3">
-    <h2 class="text-lg font-bold text-white" style="margin:0;">📋 Audit Completo: Questionario Atleta ↔ Generatore Piani &amp; Garmin</h2>
-    <div class="overflow-x-auto">
+  </details>
+  <details class="persona-card space-y-3">
+    <summary class="flex items-center justify-between flex-wrap gap-2 cursor-pointer" style="list-style:none;">
+      <h2 class="text-lg font-bold text-white" style="margin:0;">▸ 📋 Audit Completo: Questionario Atleta ↔ Generatore Piani &amp; Garmin</h2>
+      <span class="px-2.5 py-0.5 rounded text-xs font-mono border" style="background:var(--card-sub);">Apri dettaglio</span>
+    </summary>
+    <div class="overflow-x-auto mt-2">
       <table class="w-full text-left text-xs">
         <caption class="sr-only">Mappatura domande questionario e funzioni GAS/Garmin</caption>
         <thead><tr class="border-b text-slate-400"><th scope="col" class="px-2 py-1">Chiave</th><th scope="col" class="px-2 py-1">Controllo Questionario</th><th scope="col" class="px-2 py-1">Campo GAS</th><th scope="col" class="px-2 py-1">Effetto Reale su Piano / Garmin</th></tr></thead>
@@ -3034,7 +3037,7 @@
 <tr><td class='px-2 py-1.5 font-mono text-amber-300'>pain_vas_injuries_mobility</td><td class='px-2 py-1.5 text-slate-200'>Step 5: Zone infortuni, Scala VAS 0-10, Zona/Note dolore, Toggle Mobilità</td><td class='px-2 py-1.5 text-cyan-300 font-mono'>pain_vas, pain_zone, injury_flags, mobility_routine</td><td class='px-2 py-1.5 text-slate-300'>VAS &gt;= 7 -&gt; Riposo passivo; VAS 4-6 -&gt; Nuoto (se `swim: true`) o Cyclette Z1 (se `swim: false`); attiva routine pre/post.</td></tr></tbody>
       </table>
     </div>
-  </section>
+  </details>
   <script>
     var selectedPersonaIds = [];
     var showAllMode = false;
