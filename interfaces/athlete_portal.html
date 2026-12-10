@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="16bc7328b728">
+  <meta name="build-sha" content="5b4645737ac5">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -2270,6 +2270,38 @@
               </button>
             </div>
           </div>
+
+          <!-- FOCUS PALESTRA / FORZA -->
+          <div class="space-y-2.5 pt-2 border-t border-brand-border">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-200">
+                Focus Palestra / Forza
+              </span>
+              <span class="text-xs font-mono text-slate-400">Specifica il taglio delle sedute di forza in sala pesi</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" role="radiogroup" aria-label="Focus Palestra / Forza">
+              <button type="button" data-q-strength-goal="full_body" onclick="selectQuestionnaireStrengthGoal('full_body')" aria-checked="false" role="radio" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">Full Body Equilibrato</div>
+                <p class="text-xs text-slate-300 mt-0.5">Gambe, parte superiore e core bilanciati su tutto il corpo.</p>
+              </button>
+              <button type="button" data-q-strength-goal="upper_body" onclick="selectQuestionnaireStrengthGoal('upper_body')" aria-checked="false" role="radio" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">Focus Upper Body &amp; Core</div>
+                <p class="text-xs text-slate-300 mt-0.5">Schiena, petto, spalle, braccia e core — salva-gambe per chi fa molto Trail/Corsa.</p>
+              </button>
+              <button type="button" data-q-strength-goal="trail_functional" onclick="selectQuestionnaireStrengthGoal('trail_functional')" aria-checked="false" role="radio" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">Funzionale Trail / Gambe</div>
+                <p class="text-xs text-slate-300 mt-0.5">Forza monopodalica, polpacci, stabilità in discesa e core.</p>
+              </button>
+              <button type="button" data-q-strength-goal="hyrox_strength" onclick="selectQuestionnaireStrengthGoal('hyrox_strength')" aria-checked="false" role="radio" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">Forza Ibrida / HYROX</div>
+                <p class="text-xs text-slate-300 mt-0.5">Stacco, squat, carry, spinte e tirate ad alta potenza.</p>
+              </button>
+              <button type="button" data-q-strength-goal="general_hypertrophy" onclick="selectQuestionnaireStrengthGoal('general_hypertrophy')" aria-checked="false" role="radio" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">Ipertrofia / Split A-B-C</div>
+                <p class="text-xs text-slate-300 mt-0.5">Tonificazione e forza muscolare generale su tutto il corpo.</p>
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- STEP 3: ORARI & FREQUENZA -->
@@ -2439,6 +2471,29 @@
                   <input type="text" id="q-sched-lock-label-sunday" aria-label="Attività fissa Domenica" onchange="updateQuestionnaireDaySchedule('sunday')" maxlength="40" placeholder="es. Uscita fissa" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
                 </div>
               </div>
+            </div>
+
+            <!-- GIORNO PREFERITO PER IL LUNGO (CORSA / TRAIL) -->
+            <div class="p-3.5 rounded-xl bg-[#10151c]/80 border border-brand-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3">
+              <div class="space-y-0.5">
+                <label for="q-long-run-day" class="text-xs font-bold text-white flex items-center gap-1.5">
+                  <i class="fa-solid fa-mountain-sun text-emerald-400" aria-hidden="true"></i>
+                  <span>Giorno preferito per il Lungo (Corsa / Trail)</span>
+                </label>
+                <p class="text-xs text-slate-300">
+                  Scegli in quale giorno della settimana preferisci posizionare l'uscita lunga. In automatico viene scelto il weekend o il giorno con più tempo.
+                </p>
+              </div>
+              <select id="q-long-run-day" onchange="questionnaireDraft.longRunDay = this.value" class="auth-hud-input py-2 px-3 text-xs sm:w-56 shrink-0">
+                <option value="">Automatico (weekend / più tempo)</option>
+                <option value="monday">Lunedì</option>
+                <option value="tuesday">Martedì</option>
+                <option value="wednesday">Mercoledì</option>
+                <option value="thursday">Giovedì</option>
+                <option value="friday">Venerdì</option>
+                <option value="saturday">Sabato</option>
+                <option value="sunday">Domenica</option>
+              </select>
             </div>
 
             <!-- TOGGLE ORARI VARIABILI -->
@@ -7399,6 +7454,7 @@
         physiologyContext: "",
         equipment: [],
         gymType: "public",
+        strengthGoal: "",
         daysPerWeek: 4,
         timeSlot: "Pomeriggio 17-20",
         weeklySchedule: {
@@ -7411,6 +7467,7 @@
           sunday: { enabled: false, start_time: "09:00", max_duration_min: 60 }
         },
         variableSchedule: false,
+        longRunDay: "",
         hydrationTracking: true,
         waterTargetMode: "physio",
         waterLiters: 1.5,
@@ -9773,10 +9830,12 @@
         physiologyContext: String(rawQ.physiology_context || "").trim(),
         equipment: _mapEquipmentFromRaw(rawQ),
         gymType: gymType,
+        strengthGoal: String(rawQ.strength_goal || "").trim().toLowerCase(),
         daysPerWeek,
         timeSlot: _mapTimeSlotFromRaw(rawQ.habitual_time),
         weeklySchedule: sched || defaultSched,
         variableSchedule: Boolean(rawQ.variable_schedule),
+        longRunDay: String(rawQ.long_run_day || "").trim().toLowerCase(),
         hydrationTracking: rawQ.hydration_tracking !== false && String(rawQ.water_target_mode || "").toLowerCase() !== "off",
         waterTargetMode: String(rawQ.water_target_mode || "").toLowerCase() === "off" || rawQ.hydration_tracking === false ? "off" : (rawQ.water_target_mode === "custom" ? "custom" : "physio"),
         waterLiters,
@@ -9854,6 +9913,16 @@
         : "";
       const gymTypeMap = { public: "Palestra Pubblica (Commerciale)", private: "Box / Studio Privato", home: "Home Gym" };
       const gymTypeLabel = gymTypeMap[parsed.gymType] || "Palestra Pubblica";
+      const strengthGoalLabelsMap = {
+        full_body: "Full Body Equilibrato",
+        upper_body: "Focus Upper Body & Core",
+        trail_functional: "Funzionale Trail / Gambe",
+        hyrox_strength: "Forza Ibrida / HYROX",
+        general_hypertrophy: "Ipertrofia / Split A-B-C"
+      };
+      const strengthGoalBadge = (parsed.strengthGoal && strengthGoalLabelsMap[parsed.strengthGoal])
+        ? `<div class="text-xs text-slate-300 mt-1">🏋️ Focus forza: <span class="text-white font-medium">${escapeHtml(strengthGoalLabelsMap[parsed.strengthGoal])}</span></div>`
+        : "";
       const equipmentHtml = parsed.equipment.length > 0
         ? parsed.equipment.map((eq) => `<span class="px-2 py-0.5 rounded-md bg-[#1e252f] border border-brand-border text-xs text-slate-200">${escapeHtml(eq)}</span>`).join("")
         : '<span class="text-xs text-slate-300">Solo corpo libero / Nessun attrezzo segnalato</span>';
@@ -9890,6 +9959,10 @@
       const deviceSummaryBadge = watchSummaryBadge + (parsed.deviceBasic
         ? '<div class="text-xs text-amber-300 mt-1">Cardio: <span class="font-mono">Senza sensore FC (passo/RPE)</span></div>'
         : "");
+      const longDayLabelsMap = { monday: "Lunedì", tuesday: "Martedì", wednesday: "Mercoledì", thursday: "Giovedì", friday: "Venerdì", saturday: "Sabato", sunday: "Domenica" };
+      const longDayBadge = (parsed.longRunDay && longDayLabelsMap[parsed.longRunDay])
+        ? `<div class="text-xs text-emerald-300 mt-1">🏔️ Lungo preferito: <span class="font-semibold">${escapeHtml(longDayLabelsMap[parsed.longRunDay])}</span></div>`
+        : "";
       const swapSummaryBadge = parsed.conservativeSwap
         ? '<div class="text-xs text-amber-300 mt-1">Tutela articolare: <span class="font-mono">Sostituzione Bici/Nuoto ON</span></div>'
         : "";
@@ -9911,6 +9984,8 @@
           </div>
           <div class="text-sm font-bold text-white">${escapeHtml(String(parsed.daysPerWeek))} gg/settimana • ${escapeHtml(parsed.timeSlot)}${varSchedBadge}</div>
           <div class="text-xs text-slate-300 mt-1">Setup: <span class="text-white font-medium">${escapeHtml(gymTypeLabel)}</span></div>
+          ${strengthGoalBadge}
+          ${longDayBadge}
           ${lockedBadge}
         </div>`,
         `<div class="hud-summary-tile space-y-2 md:col-span-2">
@@ -10116,6 +10191,11 @@
 
     function selectQuestionnaireGymType(type) {
       questionnaireDraft.gymType = type || "public";
+      syncWizardControls();
+    }
+
+    function selectQuestionnaireStrengthGoal(goal) {
+      questionnaireDraft.strengthGoal = (questionnaireDraft.strengthGoal === goal) ? "" : (goal || "");
       syncWizardControls();
     }
 
@@ -10348,6 +10428,13 @@
         btn.setAttribute("aria-checked", active ? "true" : "false");
       });
 
+      document.querySelectorAll("[data-q-strength-goal]").forEach((btn) => {
+        const val = btn.getAttribute("data-q-strength-goal");
+        const active = (questionnaireDraft.strengthGoal || "") === val;
+        btn.classList.toggle("is-selected", active);
+        btn.setAttribute("aria-checked", active ? "true" : "false");
+      });
+
       document.querySelectorAll("[data-q-days]").forEach((btn) => {
         const val = Number(btn.getAttribute("data-q-days"));
         const active = questionnaireDraft.daysPerWeek === val;
@@ -10466,6 +10553,9 @@
         watchNo.setAttribute("aria-pressed", !watchOn ? "true" : "false");
       }
 
+      const longRunDayEl = document.getElementById("q-long-run-day");
+      if (longRunDayEl) longRunDayEl.value = questionnaireDraft.longRunDay || "";
+
       const devBasicEl = document.getElementById("q-device-basic");
       if (devBasicEl) devBasicEl.checked = Boolean(questionnaireDraft.deviceBasic);
       const swapEl = document.getElementById("q-conservative-swap");
@@ -10566,10 +10656,12 @@
         equipment: questionnaireDraft.equipment.length > 0 ? [...questionnaireDraft.equipment] : "",
         gym_access: gymAccessLabel,
         gym_environment: { type: gType, notes: gNotes },
+        strength_goal: questionnaireDraft.strengthGoal || "",
         days_per_week: questionnaireDraft.daysPerWeek,
         habitual_time: questionnaireDraft.timeSlot,
         weekly_schedule: questionnaireDraft.weeklySchedule,
         variable_schedule: Boolean(questionnaireDraft.variableSchedule),
+        long_run_day: questionnaireDraft.longRunDay || "",
         hydration_tracking: questionnaireDraft.hydrationTracking !== false && questionnaireDraft.waterTargetMode !== "off",
         water_target_mode: questionnaireDraft.waterTargetMode || "physio",
         habitual_water_liters: questionnaireDraft.waterLiters,
