@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="1548cdcda759">
+  <meta name="build-sha" content="b21f23fbe55b">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1590,7 +1590,7 @@
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
               <i class="fa-solid fa-droplet text-[#2dd4bf]"></i> Idratazione Giornaliera
             </h3>
-            <p id="water-target-reason" class="text-[11px] text-slate-400 mt-0.5">Target dinamico: peso · stagione · allenamento</p>
+            <p id="water-target-reason" class="text-xs text-slate-400 mt-0.5">Target dinamico: peso · stagione · allenamento</p>
           </div>
           <div class="flex items-center gap-2">
             <span class="text-xs font-mono font-bold text-[#2dd4bf]" id="water-display">0.00 L / -- L</span>
@@ -1643,9 +1643,9 @@
           <div class="flex items-center justify-between gap-2 border-b border-brand-border pb-2.5">
             <div>
               <div class="text-xs font-bold text-white uppercase tracking-wider">Impostazioni Idratazione &amp; Promemoria</div>
-              <p class="text-[11px] text-slate-400">Scegli se calcolare il target in automatico e quanti promemoria ricevere su Telegram.</p>
+              <p class="text-xs text-slate-400">Scegli se calcolare il target in automatico e quanti promemoria ricevere su Telegram.</p>
             </div>
-            <span id="water-reminders-badge" class="px-2.5 py-1 rounded-full bg-[#2dd4bf]/15 border border-[#2dd4bf]/35 text-[#2dd4bf] text-[11px] font-mono font-bold">Standard (3/gg)</span>
+            <span id="water-reminders-badge" class="px-2.5 py-1 rounded-full bg-[#2dd4bf]/15 border border-[#2dd4bf]/35 text-[#2dd4bf] text-xs font-mono font-bold">Standard (3/gg)</span>
           </div>
 
           <!-- 1. Modalità Target -->
@@ -1662,7 +1662,7 @@
                 <span>🎯 Fisso (Litri)</span>
               </button>
             </div>
-            <p id="water-dynamic-hint" class="text-[11px] text-slate-400 leading-relaxed">
+            <p id="water-dynamic-hint" class="text-xs text-slate-400 leading-relaxed">
               Si adatta ogni giorno al tuo peso, alla stagione/temperatura (meno in inverno, di più in estate) e alla durata della seduta prevista.
             </p>
             <div id="water-ramp-wrap" class="hidden rounded-lg bg-[#10151c] border border-[#2dd4bf]/25 p-3 space-y-2.5">
@@ -1675,14 +1675,14 @@
                 <button type="button" data-water-habitual="2.0" onclick="selectWaterHabitualLiters(2.0)" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">2.0 L</button>
                 <input id="water-habitual-input" type="number" min="0.6" max="3.5" step="0.1" value="1.5" onchange="selectWaterHabitualLiters(this.value)" aria-label="Litri abituali di partenza" class="w-20 rounded-lg bg-[#0d1219] border border-brand-border px-2.5 py-2 text-xs font-mono text-white focus:border-[#2dd4bf] focus:outline-none" />
               </div>
-              <p id="water-ramp-progress-label" class="text-[11px] text-[#2dd4bf] leading-relaxed">
+              <p id="water-ramp-progress-label" class="text-xs text-[#2dd4bf] leading-relaxed">
                 Parti da +200 ml rispetto alla tua abitudine e sali di +200 ml solo dopo 4 giorni centrati (≥90%). Se salti un giorno non perdi i progressi.
               </p>
             </div>
             <div id="water-custom-target-wrap" class="hidden flex items-center gap-3 pt-1">
               <label for="water-custom-target-input" class="text-xs text-slate-300">Obiettivo fisso (L):</label>
               <input id="water-custom-target-input" type="number" min="1.5" max="5.5" step="0.1" value="2.5" class="w-24 rounded-lg bg-[#10151c] border border-brand-border px-3 py-2 text-sm font-mono text-white focus:border-[#2dd4bf] focus:outline-none" />
-              <span class="text-[11px] text-slate-400">1.5 – 5.5 L</span>
+              <span class="text-xs text-slate-400">1.5 – 5.5 L</span>
             </div>
           </div>
 
@@ -1715,7 +1715,7 @@
           <div id="water-prepost-wrap" class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[#10151c] border border-brand-border px-3 py-2.5">
             <div>
               <div class="text-xs font-semibold text-white">Timing Pre/Post Allenamento</div>
-              <p class="text-[11px] text-slate-400">Promemoria 55 min prima (350–450 ml) e +75 min dopo la seduta.</p>
+              <p class="text-xs text-slate-400">Promemoria 55 min prima (350–450 ml) e +75 min dopo la seduta.</p>
             </div>
             <button type="button" id="water-prepost-toggle" onclick="toggleWaterPrePost()" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] px-3 py-1.5 text-xs">
               <span id="water-prepost-toggle-label">Attivo</span>
@@ -1723,13 +1723,13 @@
           </div>
 
           <div id="water-times-summary-wrap" class="space-y-2">
-            <div class="text-[11px] text-slate-300">
+            <div class="text-xs text-slate-300">
               <span class="font-semibold text-slate-200">Orari promemoria attivi:</span>
               <span id="water-active-times-summary" class="font-mono text-[#2dd4bf] ml-1">10:00, 13:45, 18:30</span>
             </div>
 
             <div id="water-custom-times-controls" class="hidden space-y-2.5 pt-1">
-              <div class="text-[11px] text-slate-400">Tocca gli orari desiderati oppure aggiungine uno personalizzato (max 8):</div>
+              <div class="text-xs text-slate-400">Tocca gli orari desiderati oppure aggiungine uno personalizzato (max 8):</div>
               <div id="water-custom-slot-chips" class="flex flex-wrap gap-1.5">
                 <button type="button" data-water-slot="08:30" onclick="toggleWaterCustomTime('08:30')" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">08:30</button>
                 <button type="button" data-water-slot="10:00" onclick="toggleWaterCustomTime('10:00')" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-1 text-xs font-mono">10:00</button>
@@ -2270,6 +2270,66 @@
               </button>
             </div>
           </div>
+
+          <!-- FOCUS PALESTRA / FORZA (MULTI-SELEZIONE) -->
+          <div class="space-y-2.5 pt-2 border-t border-brand-border">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-200">
+                Focus Palestra / Forza
+              </span>
+              <span class="text-xs font-mono text-slate-400">Puoi scegliere 1 o più focus (es. Funzionale Trail + Upper Body &amp; Core)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5" role="group" aria-label="Focus Palestra / Forza">
+              <button type="button" data-q-strength-goal="full_body" onclick="toggleQuestionnaireStrengthGoal('full_body')" aria-pressed="false" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">Full Body Equilibrato</div>
+                <p class="text-xs text-slate-300 mt-0.5">Gambe, parte superiore e core bilanciati su tutto il corpo.</p>
+              </button>
+              <button type="button" data-q-strength-goal="upper_body" onclick="toggleQuestionnaireStrengthGoal('upper_body')" aria-pressed="false" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">Focus Upper Body &amp; Core</div>
+                <p class="text-xs text-slate-300 mt-0.5">Schiena, petto, spalle, braccia e core — salva-gambe per chi fa molto Trail/Corsa.</p>
+              </button>
+              <button type="button" data-q-strength-goal="trail_functional" onclick="toggleQuestionnaireStrengthGoal('trail_functional')" aria-pressed="false" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">Funzionale Trail / Gambe</div>
+                <p class="text-xs text-slate-300 mt-0.5">Forza monopodalica, polpacci, stabilità in discesa e core.</p>
+              </button>
+              <button type="button" data-q-strength-goal="hyrox_strength" onclick="toggleQuestionnaireStrengthGoal('hyrox_strength')" aria-pressed="false" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">Forza Ibrida / HYROX</div>
+                <p class="text-xs text-slate-300 mt-0.5">Stacco, squat, carry, spinte e tirate ad alta potenza.</p>
+              </button>
+              <button type="button" data-q-strength-goal="general_hypertrophy" onclick="toggleQuestionnaireStrengthGoal('general_hypertrophy')" aria-pressed="false" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">Ipertrofia / Split A-B-C</div>
+                <p class="text-xs text-slate-300 mt-0.5">Tonificazione e forza muscolare generale su tutto il corpo.</p>
+              </button>
+            </div>
+          </div>
+
+          <!-- FREQUENZA SEDUTE PALESTRA -->
+          <div class="space-y-2.5 pt-2 border-t border-brand-border">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-200">
+                Sedute Palestra / Settimana
+              </span>
+              <span class="text-xs font-mono text-slate-400">Imposta quante sedute di sala pesi vuoi a settimana</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" role="radiogroup" aria-label="Sedute Palestra a settimana">
+              <button type="button" data-q-gym-freq="" onclick="selectQuestionnaireGymFreq('')" aria-checked="false" role="radio" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">Automatico</div>
+                <p class="text-xs text-slate-300 mt-0.5">Bilanciato dal motore sulle gare.</p>
+              </button>
+              <button type="button" data-q-gym-freq="1" onclick="selectQuestionnaireGymFreq('1')" aria-checked="false" role="radio" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">1x / sett</div>
+                <p class="text-xs text-slate-300 mt-0.5">Richiamo essenziale forza.</p>
+              </button>
+              <button type="button" data-q-gym-freq="2" onclick="selectQuestionnaireGymFreq('2')" aria-checked="false" role="radio" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">2x / sett</div>
+                <p class="text-xs text-slate-300 mt-0.5">Equilibrio forza e endurance.</p>
+              </button>
+              <button type="button" data-q-gym-freq="3" onclick="selectQuestionnaireGymFreq('3')" aria-checked="false" role="radio" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">3x / sett</div>
+                <p class="text-xs text-slate-300 mt-0.5">Più focus e volume in palestra.</p>
+              </button>
+            </div>
+          </div>
         </div>
 
         <!-- STEP 3: ORARI & FREQUENZA -->
@@ -2310,7 +2370,7 @@
                 <div class="flex items-center gap-1.5">
                   <input type="checkbox" id="q-sched-locked-monday" onchange="updateQuestionnaireDaySchedule('monday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
                   <label for="q-sched-locked-monday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
-                  <input type="text" id="q-sched-lock-label-monday" onchange="updateQuestionnaireDaySchedule('monday')" maxlength="40" placeholder="es. Pilates" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
+                  <input type="text" id="q-sched-lock-label-monday" aria-label="Attività fissa Lunedì" onchange="updateQuestionnaireDaySchedule('monday')" maxlength="40" placeholder="es. Pilates" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
                 </div>
               </div>
               <!-- Martedì -->
@@ -2331,7 +2391,7 @@
                 <div class="flex items-center gap-1.5">
                   <input type="checkbox" id="q-sched-locked-tuesday" onchange="updateQuestionnaireDaySchedule('tuesday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
                   <label for="q-sched-locked-tuesday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
-                  <input type="text" id="q-sched-lock-label-tuesday" onchange="updateQuestionnaireDaySchedule('tuesday')" maxlength="40" placeholder="es. Spinning" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
+                  <input type="text" id="q-sched-lock-label-tuesday" aria-label="Attività fissa Martedì" onchange="updateQuestionnaireDaySchedule('tuesday')" maxlength="40" placeholder="es. Spinning" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
                 </div>
               </div>
               <!-- Mercoledì -->
@@ -2352,7 +2412,7 @@
                 <div class="flex items-center gap-1.5">
                   <input type="checkbox" id="q-sched-locked-wednesday" onchange="updateQuestionnaireDaySchedule('wednesday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
                   <label for="q-sched-locked-wednesday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
-                  <input type="text" id="q-sched-lock-label-wednesday" onchange="updateQuestionnaireDaySchedule('wednesday')" maxlength="40" placeholder="es. Pilates" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
+                  <input type="text" id="q-sched-lock-label-wednesday" aria-label="Attività fissa Mercoledì" onchange="updateQuestionnaireDaySchedule('wednesday')" maxlength="40" placeholder="es. Pilates" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
                 </div>
               </div>
               <!-- Giovedì -->
@@ -2373,7 +2433,7 @@
                 <div class="flex items-center gap-1.5">
                   <input type="checkbox" id="q-sched-locked-thursday" onchange="updateQuestionnaireDaySchedule('thursday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
                   <label for="q-sched-locked-thursday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
-                  <input type="text" id="q-sched-lock-label-thursday" onchange="updateQuestionnaireDaySchedule('thursday')" maxlength="40" placeholder="es. Spinning" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
+                  <input type="text" id="q-sched-lock-label-thursday" aria-label="Attività fissa Giovedì" onchange="updateQuestionnaireDaySchedule('thursday')" maxlength="40" placeholder="es. Spinning" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
                 </div>
               </div>
               <!-- Venerdì -->
@@ -2394,7 +2454,7 @@
                 <div class="flex items-center gap-1.5">
                   <input type="checkbox" id="q-sched-locked-friday" onchange="updateQuestionnaireDaySchedule('friday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
                   <label for="q-sched-locked-friday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
-                  <input type="text" id="q-sched-lock-label-friday" onchange="updateQuestionnaireDaySchedule('friday')" maxlength="40" placeholder="es. Corso" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
+                  <input type="text" id="q-sched-lock-label-friday" aria-label="Attività fissa Venerdì" onchange="updateQuestionnaireDaySchedule('friday')" maxlength="40" placeholder="es. Corso" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
                 </div>
               </div>
               <!-- Sabato -->
@@ -2415,7 +2475,7 @@
                 <div class="flex items-center gap-1.5">
                   <input type="checkbox" id="q-sched-locked-saturday" onchange="updateQuestionnaireDaySchedule('saturday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
                   <label for="q-sched-locked-saturday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
-                  <input type="text" id="q-sched-lock-label-saturday" onchange="updateQuestionnaireDaySchedule('saturday')" maxlength="40" placeholder="es. Palestra fissa" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
+                  <input type="text" id="q-sched-lock-label-saturday" aria-label="Attività fissa Sabato" onchange="updateQuestionnaireDaySchedule('saturday')" maxlength="40" placeholder="es. Palestra fissa" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
                 </div>
               </div>
               <!-- Domenica -->
@@ -2436,9 +2496,55 @@
                 <div class="flex items-center gap-1.5">
                   <input type="checkbox" id="q-sched-locked-sunday" onchange="updateQuestionnaireDaySchedule('sunday')" class="w-3.5 h-3.5 rounded accent-[#f3d87a] cursor-pointer">
                   <label for="q-sched-locked-sunday" class="text-xs text-slate-300 font-mono cursor-pointer">Fisso</label>
-                  <input type="text" id="q-sched-lock-label-sunday" onchange="updateQuestionnaireDaySchedule('sunday')" maxlength="40" placeholder="es. Uscita fissa" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
+                  <input type="text" id="q-sched-lock-label-sunday" aria-label="Attività fissa Domenica" onchange="updateQuestionnaireDaySchedule('sunday')" maxlength="40" placeholder="es. Uscita fissa" class="hidden auth-hud-input py-1 px-2 text-xs w-28">
                 </div>
               </div>
+            </div>
+
+            <!-- GIORNO PREFERITO PER IL LUNGO (CORSA / TRAIL) -->
+            <div class="p-3.5 rounded-xl bg-[#10151c]/80 border border-brand-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3">
+              <div class="space-y-0.5">
+                <label for="q-long-run-day" class="text-xs font-bold text-white flex items-center gap-1.5">
+                  <i class="fa-solid fa-mountain-sun text-emerald-400" aria-hidden="true"></i>
+                  <span>Giorno preferito per il Lungo (Corsa / Trail)</span>
+                </label>
+                <p class="text-xs text-slate-300">
+                  Scegli in quale giorno della settimana preferisci posizionare l'uscita lunga. In automatico viene scelto il weekend o il giorno con più tempo.
+                </p>
+              </div>
+              <select id="q-long-run-day" onchange="questionnaireDraft.longRunDay = this.value" class="auth-hud-input py-2 px-3 text-xs sm:w-56 shrink-0">
+                <option value="">Automatico (weekend / più tempo)</option>
+                <option value="monday">Lunedì</option>
+                <option value="tuesday">Martedì</option>
+                <option value="wednesday">Mercoledì</option>
+                <option value="thursday">Giovedì</option>
+                <option value="friday">Venerdì</option>
+                <option value="saturday">Sabato</option>
+                <option value="sunday">Domenica</option>
+              </select>
+            </div>
+
+            <!-- GIORNO PREFERITO PER IL RIPOSO (SU 7/7) -->
+            <div class="p-3.5 rounded-xl bg-[#10151c]/80 border border-brand-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-3">
+              <div class="space-y-0.5">
+                <label for="q-rest-day" class="text-xs font-bold text-white flex items-center gap-1.5">
+                  <i class="fa-solid fa-bed text-sky-400" aria-hidden="true"></i>
+                  <span>Giorno preferito per il Riposo (su 7/7)</span>
+                </label>
+                <p class="text-xs text-slate-300">
+                  Scegli il tuo giorno di riposo su 7/7 (es. Domenica o Lunedì). Nelle settimane chiave di Back-to-Back Ultra, se dai disponibilità 7/7, il riposo slitta automaticamente a un giorno infrasettimanale.
+                </p>
+              </div>
+              <select id="q-rest-day" onchange="questionnaireDraft.restDay = this.value" class="auth-hud-input py-2 px-3 text-xs sm:w-56 shrink-0">
+                <option value="">Automatico (infrasettimanale)</option>
+                <option value="monday">Lunedì</option>
+                <option value="tuesday">Martedì</option>
+                <option value="wednesday">Mercoledì</option>
+                <option value="thursday">Giovedì</option>
+                <option value="friday">Venerdì</option>
+                <option value="saturday">Sabato</option>
+                <option value="sunday">Domenica</option>
+              </select>
             </div>
 
             <!-- TOGGLE ORARI VARIABILI -->
@@ -2547,13 +2653,32 @@
             </div>
           </div>
 
+          <!-- TOGGLE OROLOGIO 24/7 (NOTTE + GIORNATA) -->
+          <div class="hud-summary-tile flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-200 flex items-center gap-1.5">
+                <i class="fa-solid fa-clock text-[var(--ds-accent)]" aria-hidden="true"></i>
+                <span>Orologio 24/7 (Notte + Giornata)</span>
+              </div>
+              <p class="text-xs text-slate-300 mt-0.5">Indossi lo smartwatch anche di notte e durante tutta la giornata per sonno, HRV e Body Battery?</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0" role="group" aria-label="Uso orologio notte e giornata">
+              <button type="button" id="q-watch-247-yes-btn" onclick="setQuestionnaireWatchAllDay(true)" aria-pressed="true" class="hud-toggle-pill px-4 is-selected">
+                <span>Sì, 24/7</span>
+              </button>
+              <button type="button" id="q-watch-247-no-btn" onclick="setQuestionnaireWatchAllDay(false)" aria-pressed="false" class="hud-toggle-pill px-4">
+                <span>Solo allenamento</span>
+              </button>
+            </div>
+          </div>
+
           <!-- TOGGLE DISPOSITIVO BASE SENZA HRV/SENSORI -->
           <div class="p-3.5 rounded-xl bg-[#10151c]/70 border border-brand-border">
             <label class="flex items-center gap-3 min-h-[44px] cursor-pointer text-xs text-slate-200">
               <input type="checkbox" id="q-device-basic" onchange="questionnaireDraft.deviceBasic = this.checked" class="w-4 h-4 accent-[#f3d87a] rounded shrink-0">
               <div>
-                <div class="font-bold text-slate-100">Orologio GPS base / Dati incompleti (senza HRV notturna né fascia FC)</div>
-                <div class="text-slate-400">Calibra i workout su passo/RPE percepito invece che su zone di potenza o HRV.</div>
+                <div class="font-bold text-slate-100">Orologio senza cardio / fascia FC (solo passo e RPE)</div>
+                <div class="text-slate-400">Attiva solo se non registri la frequenza cardiaca (FC). Se usi Garmin con FC al polso o fascia, lascia spento anche se non monitori il sonno notturno.</div>
               </div>
             </label>
           </div>
@@ -2653,8 +2778,8 @@
             <label class="flex items-center gap-3 min-h-[44px] cursor-pointer text-xs text-slate-200">
               <input type="checkbox" id="q-conservative-swap" onchange="questionnaireDraft.conservativeSwap = this.checked" class="w-4 h-4 accent-[#f3d87a] rounded shrink-0">
               <div>
-                <div class="font-bold text-slate-100">Sostituzione Conservativa Bici / Nuoto al posto di Corsa/Trail</div>
-                <div class="text-slate-400">Mantiene durata e fascia aerobica riducendo gli impatti articolari in fase di scarico o recupero.</div>
+                <div class="font-bold text-slate-100">Disponibilità Sostituzione Conservativa (Bici / Nuoto quando serve)</div>
+                <div class="text-slate-400">Quando serve scaricare le articolazioni (settimane di scarico, recupero post-gara, affaticamento o dolore) sostituisce automaticamente la corsa con Bici/Nuoto Z2. Nelle settimane normali Corsa e Trail restano invariati.</div>
               </div>
             </label>
           </div>
@@ -3204,7 +3329,7 @@
         <div class="space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-semibold text-slate-300 uppercase tracking-wider">Preset rapidi (opzionali)</span>
-            <span class="text-[11px] text-slate-400">Oppure spunta una per una solo le notifiche che vuoi</span>
+            <span class="text-xs text-slate-400">Oppure spunta una per una solo le notifiche che vuoi</span>
           </div>
           <div id="athlete-verbosity-options" class="grid grid-cols-3 gap-2" role="group" aria-label="Preset rapidi notifiche">
             <button type="button" data-verbosity-option="zen" onclick="selectNotificationVerbosity('zen')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] py-2 px-3 text-xs">
@@ -3236,10 +3361,10 @@
                   <p id="notif-summary-checkin" class="text-xs text-slate-300 mt-0.5">4 ore prima dell'allenamento: semaforo di prontezza, meteo e seduta del giorno.</p>
                 </div>
               </label>
-              <span id="notif-badge-morning" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0">ATTIVO</span>
+              <span id="notif-badge-morning" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0">ATTIVO</span>
             </div>
             <div id="notif-morning-detail-wrap" class="pl-8 flex flex-wrap items-center gap-2">
-              <span class="text-[11px] text-slate-400">Livello dettagli:</span>
+              <span class="text-xs text-slate-400">Livello dettagli:</span>
               <button type="button" data-morning-detail="compact" onclick="selectMorningCheckinDetail('compact')" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[38px] px-3 py-1 text-xs">
                 <span>⚡ Compatto</span>
               </button>
@@ -3264,7 +3389,7 @@
               </button>
             </div>
             <div id="athlete-evening-reminder-times-wrap" class="pl-0 sm:pl-8 space-y-2">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Orario di invio (18:00 - 23:00)</div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-300">Orario di invio (18:00 - 23:00)</div>
               <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" role="group" aria-label="Selezione orario promemoria serale">
                 <button type="button" data-reminder-time="18:00" onclick="selectEveningReminderTime('18:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-xs font-mono font-bold">18:00</button>
                 <button type="button" data-reminder-time="19:00" onclick="selectEveningReminderTime('19:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-xs font-mono font-bold">19:00</button>
@@ -3296,7 +3421,7 @@
                 <p id="notif-summary-garmin" class="text-xs text-slate-300 mt-0.5">Voto automatico e feedback sulla seduta appena Garmin sincronizza l'attività.</p>
               </div>
             </label>
-            <span id="notif-badge-post-workout" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0">ATTIVO</span>
+            <span id="notif-badge-post-workout" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0">ATTIVO</span>
           </div>
 
           <!-- 1e. Report Settimanale del Lunedì -->
@@ -3308,7 +3433,7 @@
                 <p id="notif-summary-weekly" class="text-xs text-slate-300 mt-0.5">Riepilogo settimanale di volumi svolti, trend sonno/HRV e stato di recupero.</p>
               </div>
             </label>
-            <span id="notif-badge-weekly-report" class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0">ATTIVO</span>
+            <span id="notif-badge-weekly-report" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0">ATTIVO</span>
           </div>
         </div>
 
@@ -3426,19 +3551,19 @@
           </select>
           <div id="race-spartan-format-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2" role="group" aria-label="Formato Spartan Race">
             <button type="button" data-spartan-format="Sprint" onclick="selectSpartanRaceFormat('Sprint', true)" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-2 text-xs flex-col gap-0.5">
-              <span class="font-bold">Sprint</span><span class="text-[10px] opacity-80">5 km</span>
+              <span class="font-bold">Sprint</span><span class="text-xs opacity-80">5 km</span>
             </button>
             <button type="button" data-spartan-format="Super" onclick="selectSpartanRaceFormat('Super', true)" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-2 text-xs flex-col gap-0.5">
-              <span class="font-bold">Super</span><span class="text-[10px] opacity-80">10 km</span>
+              <span class="font-bold">Super</span><span class="text-xs opacity-80">10 km</span>
             </button>
             <button type="button" data-spartan-format="Beast" onclick="selectSpartanRaceFormat('Beast', true)" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] px-2.5 py-2 text-xs flex-col gap-0.5">
-              <span class="font-bold">Beast</span><span class="text-[10px] opacity-80">21 km</span>
+              <span class="font-bold">Beast</span><span class="text-xs opacity-80">21 km</span>
             </button>
             <button type="button" data-spartan-format="Ultra" onclick="selectSpartanRaceFormat('Ultra', true)" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2.5 py-2 text-xs flex-col gap-0.5">
-              <span class="font-bold">Ultra</span><span class="text-[10px] opacity-80">50 km</span>
+              <span class="font-bold">Ultra</span><span class="text-xs opacity-80">50 km</span>
             </button>
           </div>
-          <p class="text-[11px] text-slate-400">Imposta automaticamente la distanza standard (sempre modificabile qui sotto se diversa).</p>
+          <p class="text-xs text-slate-400">Imposta automaticamente la distanza standard (sempre modificabile qui sotto se diversa).</p>
         </div>
 
         <!-- SOTTO-OPZIONI HYROX (Categoria ufficiale) -->
@@ -3456,7 +3581,7 @@
             <option value="Pro Doubles Women">Pro Doubles Women</option>
             <option value="Relay">Relay (Staffetta 4)</option>
           </select>
-          <p class="text-[11px] text-slate-400">Serve per calibrare i pesi ufficiali (slitte, wall ball, farmer carry) anche senza scriverlo nel titolo.</p>
+          <p class="text-xs text-slate-400">Serve per calibrare i pesi ufficiali (slitte, wall ball, farmer carry) anche senza scriverlo nel titolo.</p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -3468,7 +3593,7 @@
           <div>
             <label for="race-form-elevation" class="race-field-label">Dislivello D+ (m) *</label>
             <input type="number" id="race-form-elevation" name="race_elevation" required step="1" min="0" placeholder="es. 1200 (0 se in piano)" oninput="raceElevAutoFilled = false" class="auth-hud-input py-2.5 px-3.5">
-            <p id="race-elevation-hint" class="text-[11px] text-slate-400 mt-1">Obbligatorio (inserisci 0 se gara pianeggiante).</p>
+            <p id="race-elevation-hint" class="text-xs text-slate-400 mt-1">Obbligatorio (inserisci 0 se gara pianeggiante).</p>
           </div>
         </div>
 
@@ -6304,6 +6429,7 @@
         const elevDisplay = /^\d+(?:[.,]\d+)?$/.test(elevStr) ? elevStr + " m D+" : elevStr;
         const rawRaceUrl = String(race.url || "").trim();
         const safeRaceUrl = /^https?:\/\/[^\s]+$/i.test(rawRaceUrl) ? escapeHtml(rawRaceUrl) : "";
+        const isHyroxRaceCard = /hyrox/i.test(String(race.discipline || "") + " " + String(race.name || ""));
 
         const card = document.createElement("article");
         card.className = `race-card-surface ${leftBorder} rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4`;
@@ -6319,7 +6445,8 @@
           `<span class="inline-flex items-center gap-1.5"><i class="fa-regular fa-calendar text-brand-yellow" aria-hidden="true"></i><span>${escapeHtml(formattedDate)}</span></span>`,
           distDisplay ? `<span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-route text-[#2dd4bf]" aria-hidden="true"></i><span>${escapeHtml(distDisplay)}</span></span>` : '',
           elevDisplay ? `<span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-mountain-sun text-[var(--ds-accent)]" aria-hidden="true"></i><span>${escapeHtml(elevDisplay)}</span></span>` : '',
-          safeRaceUrl ? `<a href="${safeRaceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[#2dd4bf] hover:underline font-semibold"><i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i><span>Sito gara</span></a>` : '',
+          safeRaceUrl ? `<a href="${safeRaceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[#2dd4bf] hover:underline font-semibold"><i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i><span>Sito gara</span></a>` : '',
+          isHyroxRaceCard ? '<a href="https://roxlapper.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-brand-yellow hover:underline font-semibold"><i class="fa-solid fa-map-location-dot text-xs" aria-hidden="true"></i><span>Distanze giri (Roxlapper)</span></a>' : '',
           '</div>',
           safeNotes ? `<p class="text-xs text-slate-300 bg-[#10151c] border border-brand-border rounded-lg px-3 py-2 leading-relaxed">${safeNotes}</p>` : '',
           '</div>',
@@ -7380,6 +7507,8 @@
         physiologyContext: "",
         equipment: [],
         gymType: "public",
+        strengthGoals: [],
+        gymSessionsPerWeek: "",
         daysPerWeek: 4,
         timeSlot: "Pomeriggio 17-20",
         weeklySchedule: {
@@ -7392,10 +7521,13 @@
           sunday: { enabled: false, start_time: "09:00", max_duration_min: 60 }
         },
         variableSchedule: false,
+        longRunDay: "",
+        restDay: "",
         hydrationTracking: true,
         waterTargetMode: "physio",
         waterLiters: 1.5,
         sleepHours: 7.5,
+        watchAllDay: true,
         smartScale: false,
         deviceBasic: false,
         nutrition: "",
@@ -7672,8 +7804,8 @@
       if (!el) return;
       el.textContent = isOn ? "ATTIVO" : "SPENTO";
       el.className = isOn
-        ? "px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0"
-        : "px-2.5 py-1 rounded-full text-[11px] font-mono font-bold bg-slate-800 text-slate-400 border border-slate-700 shrink-0";
+        ? "px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0"
+        : "px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-slate-800 text-slate-400 border border-slate-700 shrink-0";
     }
 
     function renderNotificationSettingsUI() {
@@ -9753,14 +9885,25 @@
         physiologyContext: String(rawQ.physiology_context || "").trim(),
         equipment: _mapEquipmentFromRaw(rawQ),
         gymType: gymType,
+        strengthGoals: (Array.isArray(rawQ.strength_goal)
+          ? rawQ.strength_goal
+          : String(rawQ.strength_goal || "").split(/[,;|]+/))
+          .map((x) => String(x || "").trim().toLowerCase())
+          .filter(Boolean),
+        gymSessionsPerWeek: (["1", "2", "3"].includes(String(rawQ.gym_sessions_per_week || "").trim())
+          ? String(rawQ.gym_sessions_per_week).trim()
+          : ""),
         daysPerWeek,
         timeSlot: _mapTimeSlotFromRaw(rawQ.habitual_time),
         weeklySchedule: sched || defaultSched,
         variableSchedule: Boolean(rawQ.variable_schedule),
+        longRunDay: String(rawQ.long_run_day || "").trim().toLowerCase(),
+        restDay: String(rawQ.preferred_rest_day || "").trim().toLowerCase(),
         hydrationTracking: rawQ.hydration_tracking !== false && String(rawQ.water_target_mode || "").toLowerCase() !== "off",
         waterTargetMode: String(rawQ.water_target_mode || "").toLowerCase() === "off" || rawQ.hydration_tracking === false ? "off" : (rawQ.water_target_mode === "custom" ? "custom" : "physio"),
         waterLiters,
         sleepHours: _parseSleepHoursFromRaw(rawQ),
+        watchAllDay: rawQ.sleep_tracking !== false && String(rawQ.sleep_tracking || "").trim().toUpperCase() !== "NO",
         smartScale: Boolean(rawQ.smart_scale),
         deviceBasic: String(rawQ.device_profile || "").trim().toLowerCase() === "basic",
         nutrition: String(rawQ.nutrition || "").trim(),
@@ -9833,6 +9976,20 @@
         : "";
       const gymTypeMap = { public: "Palestra Pubblica (Commerciale)", private: "Box / Studio Privato", home: "Home Gym" };
       const gymTypeLabel = gymTypeMap[parsed.gymType] || "Palestra Pubblica";
+      const strengthGoalLabelsMap = {
+        full_body: "Full Body Equilibrato",
+        upper_body: "Focus Upper Body & Core",
+        trail_functional: "Funzionale Trail / Gambe",
+        hyrox_strength: "Forza Ibrida / HYROX",
+        general_hypertrophy: "Ipertrofia / Split A-B-C"
+      };
+      const strengthGoalLabels = (Array.isArray(parsed.strengthGoals) ? parsed.strengthGoals : [])
+        .map((g) => strengthGoalLabelsMap[g] || g)
+        .filter(Boolean);
+      const gymFreqTxt = parsed.gymSessionsPerWeek ? ` · ${parsed.gymSessionsPerWeek}x/sett` : "";
+      const strengthGoalBadge = (strengthGoalLabels.length > 0 || parsed.gymSessionsPerWeek)
+        ? `<div class="text-xs text-slate-300 mt-1">🏋️ Focus forza: <span class="text-white font-medium">${escapeHtml(strengthGoalLabels.length > 0 ? strengthGoalLabels.join(" + ") : "Automatico")}${escapeHtml(gymFreqTxt)}</span></div>`
+        : "";
       const equipmentHtml = parsed.equipment.length > 0
         ? parsed.equipment.map((eq) => `<span class="px-2 py-0.5 rounded-md bg-[#1e252f] border border-brand-border text-xs text-slate-200">${escapeHtml(eq)}</span>`).join("")
         : '<span class="text-xs text-slate-300">Solo corpo libero / Nessun attrezzo segnalato</span>';
@@ -9865,8 +10022,16 @@
       const baselineHtml = baselineParts.length > 0
         ? `<div class="text-xs text-slate-300 mt-1">Baseline: <span class="text-white font-mono">${escapeHtml(baselineParts.join(" · "))}</span></div>`
         : "";
-      const deviceSummaryBadge = parsed.deviceBasic
-        ? '<div class="text-xs text-amber-300 mt-1">Telemetria: <span class="font-mono">Orologio base (passo/RPE)</span></div>'
+      const watchSummaryBadge = `<div class="text-xs text-slate-300 mt-1">Orologio: <span class="text-white font-mono">${parsed.watchAllDay ? "24/7 (Notte + Giornata · HRV/Sonno)" : "Solo in allenamento (Check-in soggettivo)"}</span></div>`;
+      const deviceSummaryBadge = watchSummaryBadge + (parsed.deviceBasic
+        ? '<div class="text-xs text-amber-300 mt-1">Cardio: <span class="font-mono">Senza sensore FC (passo/RPE)</span></div>'
+        : "");
+      const longDayLabelsMap = { monday: "Lunedì", tuesday: "Martedì", wednesday: "Mercoledì", thursday: "Giovedì", friday: "Venerdì", saturday: "Sabato", sunday: "Domenica" };
+      const longDayBadge = (parsed.longRunDay && longDayLabelsMap[parsed.longRunDay])
+        ? `<div class="text-xs text-emerald-300 mt-1">🏔️ Lungo preferito: <span class="font-semibold">${escapeHtml(longDayLabelsMap[parsed.longRunDay])}</span></div>`
+        : "";
+      const restDayBadge = (parsed.restDay && longDayLabelsMap[parsed.restDay])
+        ? `<div class="text-xs text-sky-300 mt-1">🛌 Riposo preferito: <span class="font-semibold">${escapeHtml(longDayLabelsMap[parsed.restDay])}</span></div>`
         : "";
       const swapSummaryBadge = parsed.conservativeSwap
         ? '<div class="text-xs text-amber-300 mt-1">Tutela articolare: <span class="font-mono">Sostituzione Bici/Nuoto ON</span></div>'
@@ -9889,6 +10054,9 @@
           </div>
           <div class="text-sm font-bold text-white">${escapeHtml(String(parsed.daysPerWeek))} gg/settimana • ${escapeHtml(parsed.timeSlot)}${varSchedBadge}</div>
           <div class="text-xs text-slate-300 mt-1">Setup: <span class="text-white font-medium">${escapeHtml(gymTypeLabel)}</span></div>
+          ${strengthGoalBadge}
+          ${longDayBadge}
+          ${restDayBadge}
           ${lockedBadge}
         </div>`,
         `<div class="hud-summary-tile space-y-2 md:col-span-2">
@@ -10097,6 +10265,19 @@
       syncWizardControls();
     }
 
+    function toggleQuestionnaireStrengthGoal(goal) {
+      if (!Array.isArray(questionnaireDraft.strengthGoals)) questionnaireDraft.strengthGoals = [];
+      const idx = questionnaireDraft.strengthGoals.indexOf(goal);
+      if (idx >= 0) questionnaireDraft.strengthGoals.splice(idx, 1);
+      else if (goal) questionnaireDraft.strengthGoals.push(goal);
+      syncWizardControls();
+    }
+
+    function selectQuestionnaireGymFreq(freq) {
+      questionnaireDraft.gymSessionsPerWeek = ["1", "2", "3"].includes(String(freq || "")) ? String(freq) : "";
+      syncWizardControls();
+    }
+
     function selectStrengthExperience(exp) {
       questionnaireDraft.strengthExperience = (questionnaireDraft.strengthExperience === exp) ? "" : exp;
       syncWizardControls();
@@ -10228,6 +10409,11 @@
       syncWizardControls();
     }
 
+    function setQuestionnaireWatchAllDay(enabled) {
+      questionnaireDraft.watchAllDay = Boolean(enabled);
+      syncWizardControls();
+    }
+
     function toggleQuestionnaireInjury(zone) {
       if (zone === "Nessuno fastidio") {
         const already = questionnaireDraft.injuryZones.includes("Nessuno fastidio");
@@ -10317,6 +10503,20 @@
       document.querySelectorAll("[data-q-gym-type]").forEach((btn) => {
         const val = btn.getAttribute("data-q-gym-type");
         const active = (questionnaireDraft.gymType || "public") === val;
+        btn.classList.toggle("is-selected", active);
+        btn.setAttribute("aria-checked", active ? "true" : "false");
+      });
+
+      document.querySelectorAll("[data-q-strength-goal]").forEach((btn) => {
+        const val = btn.getAttribute("data-q-strength-goal");
+        const active = Array.isArray(questionnaireDraft.strengthGoals) && questionnaireDraft.strengthGoals.includes(val);
+        btn.classList.toggle("is-selected", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+
+      document.querySelectorAll("[data-q-gym-freq]").forEach((btn) => {
+        const val = btn.getAttribute("data-q-gym-freq") || "";
+        const active = (questionnaireDraft.gymSessionsPerWeek || "") === val;
         btn.classList.toggle("is-selected", active);
         btn.setAttribute("aria-checked", active ? "true" : "false");
       });
@@ -10427,6 +10627,23 @@
       if (clinEl) clinEl.value = questionnaireDraft.injuries || "";
       const mobEl = document.getElementById("q-mobility-routine");
       if (mobEl) mobEl.checked = questionnaireDraft.mobilityRoutine !== false;
+      const watchYes = document.getElementById("q-watch-247-yes-btn");
+      const watchNo = document.getElementById("q-watch-247-no-btn");
+      const watchOn = questionnaireDraft.watchAllDay !== false;
+      if (watchYes) {
+        watchYes.classList.toggle("is-selected", watchOn);
+        watchYes.setAttribute("aria-pressed", watchOn ? "true" : "false");
+      }
+      if (watchNo) {
+        watchNo.classList.toggle("is-selected-teal", !watchOn);
+        watchNo.setAttribute("aria-pressed", !watchOn ? "true" : "false");
+      }
+
+      const longRunDayEl = document.getElementById("q-long-run-day");
+      if (longRunDayEl) longRunDayEl.value = questionnaireDraft.longRunDay || "";
+      const restDayEl = document.getElementById("q-rest-day");
+      if (restDayEl) restDayEl.value = questionnaireDraft.restDay || "";
+
       const devBasicEl = document.getElementById("q-device-basic");
       if (devBasicEl) devBasicEl.checked = Boolean(questionnaireDraft.deviceBasic);
       const swapEl = document.getElementById("q-conservative-swap");
@@ -10527,15 +10744,19 @@
         equipment: questionnaireDraft.equipment.length > 0 ? [...questionnaireDraft.equipment] : "",
         gym_access: gymAccessLabel,
         gym_environment: { type: gType, notes: gNotes },
+        strength_goal: Array.isArray(questionnaireDraft.strengthGoals) ? questionnaireDraft.strengthGoals.join(", ") : "",
+        gym_sessions_per_week: questionnaireDraft.gymSessionsPerWeek || "",
         days_per_week: questionnaireDraft.daysPerWeek,
         habitual_time: questionnaireDraft.timeSlot,
         weekly_schedule: questionnaireDraft.weeklySchedule,
         variable_schedule: Boolean(questionnaireDraft.variableSchedule),
+        long_run_day: questionnaireDraft.longRunDay || "",
+        preferred_rest_day: questionnaireDraft.restDay || "",
         hydration_tracking: questionnaireDraft.hydrationTracking !== false && questionnaireDraft.waterTargetMode !== "off",
         water_target_mode: questionnaireDraft.waterTargetMode || "physio",
         habitual_water_liters: questionnaireDraft.waterLiters,
         water_liters: questionnaireDraft.waterLiters,
-        sleep_tracking: !questionnaireDraft.deviceBasic && questionnaireDraft.sleepHours > 0,
+        sleep_tracking: Boolean(questionnaireDraft.watchAllDay),
         sleep_hours: questionnaireDraft.sleepHours,
         smart_scale: questionnaireDraft.smartScale,
         device_profile: questionnaireDraft.deviceBasic ? "basic" : "full_telemetry",

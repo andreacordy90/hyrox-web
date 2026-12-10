@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="1548cdcda759">
+  <meta name="build-sha" content="b21f23fbe55b">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HYROX & UTMB Coach HQ | Coach</title>
@@ -713,6 +713,15 @@
           <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-70" aria-hidden="true"></i>
         </a>
       </div>
+    </div>
+
+    <!-- BANNER ANIMATO CARICAMENTO / SINCRONIZZAZIONE COACH HQ -->
+    <div id="coach-sync-banner" role="status" aria-live="polite" class="hidden mb-4 px-4 py-3 rounded-2xl bg-cyan-500/10 border border-cyan-500/35 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <i class="fa-solid fa-circle-notch fa-spin text-cyan-400 text-base shrink-0" aria-hidden="true"></i>
+        <span id="coach-sync-banner-text" class="text-xs font-semibold text-cyan-200 truncate">Caricamento dati Coach HQ in corso...</span>
+      </div>
+      <span class="text-xs font-mono text-cyan-300/80 shrink-0 animate-pulse">SYNC</span>
     </div>
 
     <!-- TAB 1: ROSTER ATLETI -->
@@ -1533,6 +1542,45 @@
       loadCoachCloudData(enteredOtp);
     }
 
+    function setCoachSyncBanner(message) {
+      const banner = document.getElementById("coach-sync-banner");
+      const textEl = document.getElementById("coach-sync-banner-text");
+      if (!banner) return;
+      const msg = String(message || "").trim();
+      if (msg) {
+        if (textEl) textEl.textContent = msg;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function setRosterInitialSkeleton(active) {
+      const grid = document.getElementById("athletes-grid");
+      const emptyState = document.getElementById("athletes-empty-state");
+      if (!grid) return;
+      if (active && (!Array.isArray(currentActiveAthletes) || currentActiveAthletes.length === 0)) {
+        if (emptyState) emptyState.classList.add("hidden");
+        const skCard = `
+          <div class="glass-card rounded-2xl p-5 border border-slate-800 space-y-3 animate-pulse">
+            <div class="flex items-center justify-between gap-3">
+              <div class="space-y-2 flex-1">
+                <div class="h-4 w-44 rounded bg-slate-800"></div>
+                <div class="h-3 w-64 max-w-full rounded bg-slate-800/80"></div>
+              </div>
+              <div class="h-9 w-28 rounded-lg bg-slate-800"></div>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div class="h-12 rounded-xl bg-slate-900/70 border border-slate-800"></div>
+              <div class="h-12 rounded-xl bg-slate-900/70 border border-slate-800"></div>
+              <div class="h-12 rounded-xl bg-slate-900/70 border border-slate-800"></div>
+              <div class="h-12 rounded-xl bg-slate-900/70 border border-slate-800"></div>
+            </div>
+          </div>`;
+        grid.innerHTML = skCard + skCard;
+      }
+    }
+
     async function loadCoachCloudData(enteredOtp = "") {
       const verifyBtn = document.getElementById("verify-otp-btn");
       const inputEl = document.getElementById("coach-pin-input");
@@ -1541,10 +1589,13 @@
         verifyBtn.disabled = true;
         verifyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Verifica in corso...';
       }
+      setCoachSyncBanner(enteredOtp ? "Verifica accesso Coach e caricamento roster..." : "Caricamento roster atleti e telemetria...");
+      setRosterInitialSkeleton(true);
       if (window.UIFeedback && isAuthenticated) {
         UIFeedback.setSkeleton("#athletes-grid", true);
       }
-      const ownsLoader = Boolean(enteredOtp) || (isAuthenticated && typeof hudOverlayMode !== "undefined" && hudOverlayMode !== "intro" && Boolean(sessionStorage.getItem(PWA_INTRO_SEEN_KEY)));
+      const introActiveNow = typeof hudOverlayMode !== "undefined" && hudOverlayMode === "intro";
+      const ownsLoader = Boolean(enteredOtp) || (isAuthenticated && !introActiveNow);
       if (ownsLoader && typeof showHudLoader === "function") {
         showHudLoader(
           enteredOtp ? "VERIFICA ACCESSO COACH..." : "SINCRONIZZAZIONE COACH HQ...",
@@ -1599,6 +1650,7 @@
       if (window.UIFeedback) {
         UIFeedback.setSkeleton("#athletes-grid", false);
       }
+      setCoachSyncBanner("");
 
       if (data && data.status === "ok" && cloudHttpStatus !== 401) {
         if (ownsLoader && typeof hideHudLoader === "function") {
@@ -1645,6 +1697,7 @@
       if (!CURRENT_TOKEN) return;
       const ownsLoader = Boolean(showLoader) && typeof showHudLoader === "function";
       let ovSucceeded = false;
+      setCoachSyncBanner("Aggiornamento semafori, piani e telemetria team...");
       if (ownsLoader) {
         showHudLoader("AGGIORNAMENTO TELEMETRIA...", "SINCRONIZZAZIONE DATI TEAM COACH HQ");
       }
@@ -1685,6 +1738,7 @@
       } catch (ovErr) {
         // Fallback silenzioso ai dati base già caricati da get_coach_data
       } finally {
+        setCoachSyncBanner("");
         if (ownsLoader && typeof hideHudLoader === "function") {
           hideHudLoader(ovSucceeded ? "TELEMETRIA TEAM AGGIORNATA" : null, !ovSucceeded);
         }
@@ -2361,6 +2415,50 @@
       return !!name && !!coach && name === coach;
     }
 
+    function renderVacationsSummaryHtml(ath) {
+      const rawList = Array.isArray(ath && ath.vacations) && ath.vacations.length > 0
+        ? ath.vacations
+        : ((ath && ath.upcoming_vacation && ath.upcoming_vacation.start_date) ? [ath.upcoming_vacation] : []);
+      const validList = rawList.filter((v) => v && v.start_date);
+      if (validList.length === 0) return "";
+      if (validList.length === 1) {
+        const v = validList[0];
+        const vStart = escapeHtml(v.start_date);
+        const vEnd = v.end_date ? escapeHtml(v.end_date) : "";
+        const vMode = v.mode ? escapeHtml(v.mode) : "";
+        const vNotes = v.notes ? escapeHtml(v.notes) : "";
+        const period = vEnd && vEnd !== vStart ? `Dal ${vStart} al ${vEnd}` : `Dal ${vStart}`;
+        const meta = [vMode, vNotes].filter(Boolean).join(" • ");
+        return `
+          <div class="mt-2.5 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 flex items-start gap-2">
+            <i class="fa-solid fa-umbrella-beach mt-0.5 text-amber-400 shrink-0" aria-hidden="true"></i>
+            <div>
+              <span class="font-semibold text-amber-200">Ferie: ${period}</span>
+              ${meta ? `<div class="text-xs text-amber-300/90 mt-0.5">${meta}</div>` : ""}
+            </div>
+          </div>`;
+      }
+      const itemsHtml = validList.map((v) => {
+        const vStart = escapeHtml(v.start_date);
+        const vEnd = v.end_date ? escapeHtml(v.end_date) : "";
+        const vMode = v.mode ? escapeHtml(v.mode) : "";
+        const vNotes = v.notes ? escapeHtml(v.notes) : "";
+        const period = vEnd && vEnd !== vStart ? `Dal ${vStart} al ${vEnd}` : `Dal ${vStart}`;
+        const meta = [vMode, vNotes].filter(Boolean).join(" • ");
+        return `<div class="leading-snug">
+          <span class="font-semibold text-amber-200">${period}</span>${meta ? ` <span class="text-amber-300/90">(${meta})</span>` : ""}
+        </div>`;
+      }).join("");
+      return `
+        <div class="mt-2.5 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 flex items-start gap-2">
+          <i class="fa-solid fa-umbrella-beach mt-0.5 text-amber-400 shrink-0" aria-hidden="true"></i>
+          <div class="space-y-1 min-w-0">
+            <div class="font-bold text-amber-200">Ferie (${validList.length} periodi)</div>
+            ${itemsHtml}
+          </div>
+        </div>`;
+    }
+
     function renderOwnerCard(owner) {
       const container = document.getElementById("owner-card");
       if (!container) return;
@@ -2419,6 +2517,7 @@
                   ${safeGoals ? `<span><i class="fa-solid fa-medal text-brand-yellow" aria-hidden="true"></i> ${safeGoals}</span>` : ""}
                 </p>
                 ${renderRaceProfileSummary(owner)}
+                ${renderVacationsSummaryHtml(owner)}
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -2551,21 +2650,7 @@
               </div>`;
           }
 
-          let vacationHtml = "";
-          if (ath.upcoming_vacation && ath.upcoming_vacation.start_date) {
-            const vStart = escapeHtml(ath.upcoming_vacation.start_date);
-            const vEnd = ath.upcoming_vacation.end_date ? escapeHtml(ath.upcoming_vacation.end_date) : "";
-            const vNotes = ath.upcoming_vacation.notes ? escapeHtml(ath.upcoming_vacation.notes) : "";
-            const period = vEnd ? `Dal ${vStart} al ${vEnd}` : `Dal ${vStart}`;
-            vacationHtml = `
-              <div class="mt-2.5 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-300 flex items-start gap-2">
-                <i class="fa-solid fa-umbrella-beach mt-0.5 text-amber-400" aria-hidden="true"></i>
-                <div>
-                  <span class="font-semibold text-amber-200">Ferie: ${period}</span>
-                  ${vNotes ? `<div class="text-xs text-amber-300/90 mt-0.5">${vNotes}</div>` : ""}
-                </div>
-              </div>`;
-          }
+          const vacationHtml = renderVacationsSummaryHtml(ath);
 
           return `
             <div class="glass-card glass-card--themed rounded-2xl p-4 sm:p-6 border border-[var(--ds-border-subtle)] border-l-4 border-l-cyan-400 hover:border-[rgba(var(--ds-accent-rgb),0.4)] transition">
@@ -4461,6 +4546,12 @@
       }
       const key = String(athleteId || "").trim();
       const view = String(viewMode || "").trim().toLowerCase();
+      if (typeof showHudLoader === "function") {
+        showHudLoader(
+          view === "dossier" ? "APERTURA DOSSIER ATLETA..." : "APERTURA PIANI & MACROCICLI...",
+          "CARICAMENTO VISTA COACH IN CORSO"
+        );
+      }
       const qs = [];
       if (key) qs.push(`athlete=${encodeURIComponent(key)}`);
       if (view === "dossier" || view === "sheet" || view === "cycle") qs.push(`view=${encodeURIComponent(view)}`);
@@ -4489,8 +4580,10 @@
       renderPlanModalSummary(ath, null);
 
       const currRadio = document.getElementById("plan-mode-current-week");
+      const nextRadio = document.getElementById("plan-mode-from-next-week");
       const fullRadio = document.getElementById("plan-mode-full");
       if (currRadio) currRadio.checked = true;
+      if (nextRadio) nextRadio.checked = false;
       if (fullRadio) fullRadio.checked = false;
 
       const confirmBtn = document.getElementById("confirm-generate-plan-btn");
@@ -4526,9 +4619,11 @@
 
     function getSelectedPlanMode() {
       const checked = document.querySelector('input[name="plan_generation_mode"]:checked');
-      if (checked && (checked.value === "full" || checked.value === "current_week")) {
+      if (checked && (checked.value === "full" || checked.value === "current_week" || checked.value === "from_next_week")) {
         return checked.value;
       }
+      const nextEl = document.getElementById("plan-mode-from-next-week");
+      if (nextEl && nextEl.checked) return "from_next_week";
       const fullEl = document.getElementById("plan-mode-full");
       if (fullEl && fullEl.checked) return "full";
       const currEl = document.getElementById("plan-mode-current-week");
@@ -6132,13 +6227,20 @@
 
         <div>
           <span class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Modalità di Generazione</span>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label class="flex flex-col p-3 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-800 cursor-pointer transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10">
               <div class="flex items-center gap-2 mb-1">
                 <input id="plan-mode-current-week" type="radio" name="plan_generation_mode" value="current_week" checked onchange="updatePlanModeHints()" class="text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700">
                 <span class="font-semibold text-xs text-slate-200">Settimana Corrente</span>
               </div>
               <span class="text-xs text-slate-300">Settimana Corrente (7 giorni Lun-Dom)</span>
+            </label>
+            <label class="flex flex-col p-3 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-800 cursor-pointer transition has-[:checked]:border-sky-500 has-[:checked]:bg-sky-500/10">
+              <div class="flex items-center gap-2 mb-1">
+                <input id="plan-mode-from-next-week" type="radio" name="plan_generation_mode" value="from_next_week" onchange="updatePlanModeHints()" class="text-sky-500 focus:ring-sky-500 bg-slate-900 border-slate-700">
+                <span class="font-semibold text-xs text-slate-200">Da Sett. Prossima</span>
+              </div>
+              <span class="text-xs text-slate-300">Preserva storico e sett. corrente, rigenera da lunedì prossimo</span>
             </label>
             <label class="flex flex-col p-3 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-800 cursor-pointer transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10">
               <div class="flex items-center gap-2 mb-1">
