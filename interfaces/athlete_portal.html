@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="7a5d815bd8ac">
+  <meta name="build-sha" content="5d3d788632ac">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -6429,6 +6429,7 @@
         const elevDisplay = /^\d+(?:[.,]\d+)?$/.test(elevStr) ? elevStr + " m D+" : elevStr;
         const rawRaceUrl = String(race.url || "").trim();
         const safeRaceUrl = /^https?:\/\/[^\s]+$/i.test(rawRaceUrl) ? escapeHtml(rawRaceUrl) : "";
+        const isHyroxRaceCard = /hyrox/i.test(String(race.discipline || "") + " " + String(race.name || ""));
 
         const card = document.createElement("article");
         card.className = `race-card-surface ${leftBorder} rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4`;
@@ -6445,6 +6446,7 @@
           distDisplay ? `<span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-route text-[#2dd4bf]" aria-hidden="true"></i><span>${escapeHtml(distDisplay)}</span></span>` : '',
           elevDisplay ? `<span class="inline-flex items-center gap-1.5"><i class="fa-solid fa-mountain-sun text-[var(--ds-accent)]" aria-hidden="true"></i><span>${escapeHtml(elevDisplay)}</span></span>` : '',
           safeRaceUrl ? `<a href="${safeRaceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[#2dd4bf] hover:underline font-semibold"><i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i><span>Sito gara</span></a>` : '',
+          isHyroxRaceCard ? '<a href="https://roxlapper.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-brand-yellow hover:underline font-semibold"><i class="fa-solid fa-map-location-dot text-xs" aria-hidden="true"></i><span>Distanze giri (Roxlapper)</span></a>' : '',
           '</div>',
           safeNotes ? `<p class="text-xs text-slate-300 bg-[#10151c] border border-brand-border rounded-lg px-3 py-2 leading-relaxed">${safeNotes}</p>` : '',
           '</div>',
