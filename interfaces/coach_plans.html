@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="5d3d788632ac">
+  <meta name="build-sha" content="d9da62dc83b4">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -617,7 +617,8 @@
         if (res && res.status === "validation_error") {
           if (window.UIFeedback) UIFeedback.toast({ title: "Configurazione non valida", message: escapeHtml(res.message || ""), type: "warning" });
         } else if (res && res.status === "ok") {
-          if (window.UIFeedback) UIFeedback.toast({ title: `Piano futuro generato per ${escapeHtml(ath.name)}`, message: `${res.weeks_generated || 0} settimane future scritte da ${escapeHtml(res.start_date || "lunedì prossimo")} (storico e sett. corrente preservati).`, type: "success" });
+          const genIdTag = res.plan_generation_id ? ` [${res.plan_generation_id}]` : "";
+          if (window.UIFeedback) UIFeedback.toast({ title: `Piano futuro generato per ${escapeHtml(ath.name)}${escapeHtml(genIdTag)}`, message: `${res.weeks_generated || 0} settimane future scritte da ${escapeHtml(res.start_date || "lunedì prossimo")} (storico e sett. corrente preservati).`, type: "success" });
           await loadSingleAthletePlan(ath, true);
         } else if (window.UIFeedback) {
           UIFeedback.toast({ title: "Errore generazione", message: escapeHtml((res && res.message) || "Impossibile generare"), type: "error" });
@@ -645,7 +646,8 @@
         if (res && res.status === "validation_error") {
           if (window.UIFeedback) UIFeedback.toast({ title: "Configurazione non valida", message: escapeHtml(res.message || ""), type: "warning" });
         } else if (res && res.status === "ok") {
-          if (window.UIFeedback) UIFeedback.toast({ title: `Settimana generata per ${escapeHtml(ath.name)}`, message: `Sett. ${res.week_number || 1}/${res.total_weeks || 12} · ${escapeHtml(res.phase || "")}`, type: "success" });
+          const genIdTag = res.plan_generation_id ? ` [${res.plan_generation_id}]` : "";
+          if (window.UIFeedback) UIFeedback.toast({ title: `Settimana generata per ${escapeHtml(ath.name)}${escapeHtml(genIdTag)}`, message: `Sett. ${res.week_number || 1}/${res.total_weeks || 12} · ${escapeHtml(res.phase || "")}`, type: "success" });
           await loadSingleAthletePlan(ath, true);
         } else if (window.UIFeedback) {
           UIFeedback.toast({ title: "Errore generazione", message: escapeHtml((res && res.message) || "Impossibile generare"), type: "error" });
@@ -1429,7 +1431,10 @@
             <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'sheet')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'sheet' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">📋 Su Foglio (${(det.sheet_weeks || []).length} sett.)</button>
             <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'dossier')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'dossier' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🗂️ Dossier (${racesCount}G · ${vacsCount}F · ${actsCount}A)</button>
           </div>
-          <span class="muted-txt text-xs font-mono text-slate-400">Inizio ciclo: ${escapeHtml(det.cycle_start_date || "—")}</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            ${det.plan_generation_id ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-mono font-semibold" title="Codice progressivo univoco dell'ultima generazione piano sul foglio">🆔 Piano ${escapeHtml(det.plan_generation_id)}</span>` : ""}
+            <span class="muted-txt text-xs font-mono text-slate-400">Inizio ciclo: ${escapeHtml(det.cycle_start_date || "—")}</span>
+          </div>
         </div>`;
 
         if (viewMode === "dossier") {
