@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="8ccc0ebd61fd">
+  <meta name="build-sha" content="16bc7328b728">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -120,9 +120,9 @@
             🗂️ Dossier Atleta
           </button>
         </div>
-        <button type="button" id="btn-load-all-plans" onclick="loadAllAthletePlans(true)" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition inline-flex items-center gap-1.5">
+        <button type="button" id="btn-refresh-roster" onclick="refreshRosterOrFocused()" class="min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition inline-flex items-center gap-1.5" title="Ricarica la lista roster e aggiorna l'atleta selezionato">
           <i class="fa-solid fa-rotate" aria-hidden="true"></i>
-          <span>Carica / Aggiorna Tutti</span>
+          <span>Aggiorna Vista</span>
         </button>
         <button type="button" id="btn-toggle-expand-all" onclick="toggleAllEvolutionDetails()" class="chip-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
           📂 Espandi Cicli
@@ -425,7 +425,7 @@
       const loadEl = document.getElementById("plans-loading-status");
       const loadTextEl = document.getElementById("plans-loading-status-text");
       const progressEl = document.getElementById("plans-top-progress-bar");
-      const loadAllBtn = document.getElementById("btn-load-all-plans");
+      const refreshBtn = document.getElementById("btn-refresh-roster");
       const loadedCount = rosterAthletes.filter((a) => Boolean(athletePlanDetails[getAthleteKey(a)])).length;
       const blockedCount = Object.values(athletePlanDetails).filter((d) => d && d.plan_blocked).length;
       const anyCardLoading = rosterLoading || loadingAllPlans || Object.keys(athleteLoadingKeys).length > 0 || Object.keys(athleteGeneratingKeys).length > 0;
@@ -447,12 +447,12 @@
       if (progressEl) {
         progressEl.classList.toggle("hidden", !effectiveTxt);
       }
-      if (loadAllBtn) {
-        loadAllBtn.disabled = Boolean(loadingAllPlans || rosterLoading);
-        const icon = loadAllBtn.querySelector ? loadAllBtn.querySelector("i") : null;
-        if (icon && icon.classList) icon.classList.toggle("fa-spin", Boolean(loadingAllPlans || rosterLoading));
-        const lbl = loadAllBtn.querySelector ? loadAllBtn.querySelector("span") : null;
-        if (lbl) lbl.textContent = loadingAllPlans ? "Caricamento..." : "Carica / Aggiorna Tutti";
+      if (refreshBtn) {
+        refreshBtn.disabled = Boolean(rosterLoading);
+        const icon = refreshBtn.querySelector ? refreshBtn.querySelector("i") : null;
+        if (icon && icon.classList) icon.classList.toggle("fa-spin", Boolean(anyCardLoading));
+        const lbl = refreshBtn.querySelector ? refreshBtn.querySelector("span") : null;
+        if (lbl) lbl.textContent = anyCardLoading ? "Caricamento..." : "Aggiorna Vista";
       }
     }
 
@@ -538,8 +538,6 @@
             renderAthleteChips();
             await loadSingleAthletePlan(targetAth, true);
           }
-        } else if (rosterAthletes.length > 0 && rosterAthletes.length <= 6) {
-          await loadAllAthletePlans(false);
         } else if (rosterAthletes.length > 0) {
           await loadSingleAthletePlan(rosterAthletes[0], false);
         }
@@ -583,16 +581,49 @@
       return athletePlanDetails[key];
     }
 
-    async function loadAllAthletePlans(forceReload) {
-      const list = filteredAthletes();
-      loadingAllPlans = true;
-      try {
-        for (let i = 0; i < list.length; i++) {
-          updateStatusCounter(`Caricamento ${i + 1}/${list.length} (${list[i].name || "atleta"})...`);
-          await loadSingleAthletePlan(list[i], forceReload);
+    async function refreshRosterOrFocused() {
+      if (focusedAthleteParam) {
+        const ath = rosterAthletes.find((a) => getAthleteKey(a) === focusedAthleteParam);
+        if (ath) {
+          await loadSingleAthletePlan(ath, true);
+          return;
         }
+      }
+      await initCoachPlansRoster();
+    }
+
+    async function quickGenerateFromNextWeek(key) {
+      const ath = rosterAthletes.find((a) => getAthleteKey(a) === key);
+      if (!ath) return;
+      if (typeof confirm === "function") {
+        const okConfirm = confirm(
+          `Rigenerare il piano completo di ${ath.name || "questo atleta"} a partire da LUNEDÌ PROSSIMO?\n\n` +
+          `• Storico passato e settimana corrente sul foglio restano INTATTI.\n` +
+          `• Tutte le settimane future verranno aggiornate con il piano multi-gara del motore.`
+        );
+        if (!okConfirm) return;
+      }
+      const payload = { action: "generate_athlete_plan", coach_token: COACH_TOKEN, mode: "from_next_week" };
+      if (ath.chat_id) payload.chat_id = ath.chat_id;
+      if (ath.sheet_id) payload.sheet_id = ath.sheet_id;
+      athleteGeneratingKeys[key] = true;
+      renderAthletePlanCards();
+      try {
+        updateStatusCounter(`Generazione da sett. prossima (${ath.name})...`);
+        const res = await callCoachApi(payload);
+        if (res && res.status === "validation_error") {
+          if (window.UIFeedback) UIFeedback.toast({ title: "Configurazione non valida", message: escapeHtml(res.message || ""), type: "warning" });
+        } else if (res && res.status === "ok") {
+          if (window.UIFeedback) UIFeedback.toast({ title: `Piano futuro generato per ${escapeHtml(ath.name)}`, message: `${res.weeks_generated || 0} settimane future scritte da ${escapeHtml(res.start_date || "lunedì prossimo")} (storico e sett. corrente preservati).`, type: "success" });
+          await loadSingleAthletePlan(ath, true);
+        } else if (window.UIFeedback) {
+          UIFeedback.toast({ title: "Errore generazione", message: escapeHtml((res && res.message) || "Impossibile generare"), type: "error" });
+        }
+      } catch (err) {
+        if (window.UIFeedback) UIFeedback.toast({ title: "Errore rete", message: escapeHtml(err.message), type: "error" });
       } finally {
-        loadingAllPlans = false;
+        delete athleteGeneratingKeys[key];
+        renderAthletePlanCards();
         updateStatusCounter("");
       }
     }
@@ -673,18 +704,21 @@
       }).join("");
     }
 
-    function renderDaysTableHtml(weekObj, captionText, athleteKey) {
+    function renderDaysTableHtml(weekObj, captionText, athleteKey, weekRole) {
+      const role = weekRole || "current"; // "past" | "current" | "future"
       const days = Array.isArray(weekObj && weekObj.days) ? weekObj.days : [];
       const syncSum = (weekObj && weekObj.sheet_sync_summary) || {};
-      const hasSheetDiff = Number(syncSum.diff_days || 0) > 0;
+      const hasSheetDiff = role !== "past" && Number(syncSum.diff_days || 0) > 0;
       const syncNoticeHtml = hasSheetDiff
         ? `<div class="mt-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <strong>ℹ️ Differenza con il Foglio Reale (${syncSum.diff_days}/${syncSum.sheet_days} giorni):</strong> questa è la <em>Proiezione del Motore</em>; le sedute effettive attive oggi per l'atleta sono mostrate sotto in <span class="text-cyan-300 font-semibold">📄 Sul foglio</span>.
+              <strong>ℹ️ Differenza con il Foglio Reale (${syncSum.diff_days}/${syncSum.sheet_days} giorni):</strong> sopra vedi il <em>Nuovo Piano Motore</em>; sotto in <span class="text-cyan-300 font-semibold">📄 Sul foglio</span> ciò che è attualmente salvato su Google Sheets.
             </div>
-            ${athleteKey ? `<div class="flex items-center gap-1.5 shrink-0">
+            ${athleteKey ? `<div class="flex items-center gap-1.5 shrink-0 flex-wrap">
               <button type="button" onclick="setCardViewMode('${escapeHtml(athleteKey)}', 'sheet')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/35 text-xs font-semibold">📋 Vedi Su Foglio</button>
-              <button type="button" onclick="quickGenerateCurrentWeek('${escapeHtml(athleteKey)}')" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">⚡ Allinea Foglio</button>
+              ${role === "current"
+                ? `<button type="button" onclick="quickGenerateCurrentWeek('${escapeHtml(athleteKey)}')" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">⚡ Allinea Sett. Corrente</button>`
+                : `<button type="button" onclick="quickGenerateFromNextWeek('${escapeHtml(athleteKey)}')" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-semibold">📅 Genera da Sett. Prossima</button>`}
             </div>` : ""}
           </div>`
         : "";
@@ -693,6 +727,24 @@
         const fatStr = `L:${fat.lower != null ? fat.lower : "-"} U:${fat.upper != null ? fat.upper : "-"} C:${fat.cardio != null ? fat.cardio : "-"}`;
         const intens = String(d.intensity || "REST").toUpperCase();
         const ist = INTENSITY_STYLES[intens] || INTENSITY_STYLES.REST;
+        if (role === "past") {
+          const hasRealSheet = Boolean(d.sheet_workout);
+          const shownWorkout = hasRealSheet ? d.sheet_workout : (d.workout || "");
+          const metaBits = [];
+          if (hasRealSheet) metaBits.push("📜 Da Foglio");
+          if (d.sheet_readiness) metaBits.push(d.sheet_readiness);
+          if (d.sheet_score) metaBits.push(`Voto ${d.sheet_score}`);
+          const pastMetaHtml = metaBits.length
+            ? `<div class="mt-0.5 text-xs text-slate-400 font-mono">${escapeHtml(metaBits.join(" · "))}</div>`
+            : "";
+          return `<tr>
+            <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(d.day_name || "")} ${escapeHtml(d.dd_mm || "")}</td>
+            <td class="px-2 py-1 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-xs font-bold ${ist.cls}">${escapeHtml(ist.label)}</span></td>
+            <td class="px-2 py-1 font-mono text-slate-400 whitespace-nowrap">${escapeHtml(fatStr)}</td>
+            <td class="px-2 py-1 text-slate-100">${escapeHtml(shownWorkout)}${pastMetaHtml}</td>
+            <td class="px-2 py-1 text-slate-400">${escapeHtml(hasRealSheet ? (d.sheet_readiness || "Storico svolto") : (d.note || ""))}</td>
+          </tr>`;
+        }
         const hasDiffRow = Boolean(d.sheet_workout && d.matches_sheet === false);
         const sheetDiffLine = hasDiffRow
           ? `<div class="mt-1 px-2 py-1 rounded bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-200"><span class="font-semibold">📄 Sul foglio:</span> ${escapeHtml(d.sheet_workout)}${d.sheet_readiness ? ` · ${escapeHtml(d.sheet_readiness)}` : ""}${d.sheet_score ? ` · Voto ${escapeHtml(d.sheet_score)}` : ""}</div>`
@@ -705,10 +757,11 @@
           <td class="px-2 py-1 text-slate-400">${escapeHtml(d.note || "")}</td>
         </tr>`;
       }).join("");
+      const colHeader = role === "past" ? "Seduta Registrata su Foglio" : "Seduta (Nuovo Piano Motore)";
       return `${syncNoticeHtml}<div class="table-wrap overflow-x-auto rounded-xl border border-slate-800 mt-2">
         <table>
           <caption class="sr-only">${escapeHtml(captionText || "Dettaglio settimanale")}</caption>
-          <thead><tr><th>Giorno</th><th>Int</th><th>Fatica L/U/C</th><th>Seduta (Proiezione Motore)</th><th>Note</th></tr></thead>
+          <thead><tr><th>Giorno</th><th>Int</th><th>Fatica L/U/C</th><th>${colHeader}</th><th>Note</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
       </div>`;
@@ -1328,8 +1381,11 @@
           <button type="button" ${isLoading ? "disabled" : ""} onclick="loadSingleAthletePlan(rosterAthletes.find(x => String(x.chat_id || x.user_id || x.sheet_id || x.name || '') === '${escapeHtml(key)}'), true)" class="chip-btn min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isLoading ? "opacity-75 cursor-wait" : ""}">
             ${isLoading ? '<i class="fa-solid fa-circle-notch fa-spin text-cyan-400" aria-hidden="true"></i> Caricamento...' : (det ? "🔄 Aggiorna" : "📥 Carica Piano")}
           </button>
-          <button type="button" ${isGenerating ? "disabled" : ""} onclick="quickGenerateCurrentWeek('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGenerating ? "opacity-75 cursor-wait" : ""}">
+          <button type="button" ${isGenerating ? "disabled" : ""} onclick="quickGenerateCurrentWeek('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGenerating ? "opacity-75 cursor-wait" : ""}" title="Rigenera e scrive sul foglio solo la settimana corrente">
             ${isGenerating ? '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Genero...' : "⚡ Genera Sett."}
+          </button>
+          <button type="button" ${isGenerating ? "disabled" : ""} onclick="quickGenerateFromNextWeek('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGenerating ? "opacity-75 cursor-wait" : ""}" title="Preserva storico e settimana corrente sul foglio e genera il piano completo da lunedì prossimo">
+            ${isGenerating ? '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>' : "📅 Da Sett. Prossima"}
           </button>
           ${safeSheetUrl ? `<a href="${escapeHtml(safeSheetUrl)}" target="_blank" rel="noopener noreferrer" class="chip-btn min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 text-xs font-semibold inline-flex items-center gap-1 transition">📄 Foglio</a>` : ""}
         </div>
@@ -1379,18 +1435,25 @@
           bodyHtml = `${blocksHtml}${cardTabs}<div class="space-y-2">${renderSheetWeeksHtml(det)}</div>`;
         } else {
           const weeks = (plan && Array.isArray(plan.weeks)) ? plan.weeks : [];
-          const currWeek = weeks.find((w) => Number(w.week_number) === Number(plan.current_week_number)) || weeks[0] || null;
-          const otherWeeks = weeks.filter((w) => !currWeek || Number(w.week_number) !== Number(currWeek.week_number));
-          const currTable = currWeek
-            ? `<div><div class="text-xs font-mono text-emerald-300 font-semibold">▶ Settimana Corrente: W${currWeek.week_number} · ${escapeHtml(currWeek.span_label || "")} · ${escapeHtml(currWeek.phase || "")}${currWeek.is_deload ? " (Scarico 3:1)" : ""}</div>${renderDaysTableHtml(currWeek, `W${currWeek.week_number} ${ath.name}`, key)}</div>`
-            : "";
-          const otherHtml = otherWeeks.length > 0
-            ? `<details class="evo-details panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-2.5">
-                <summary class="text-xs font-mono text-amber-300 font-semibold">🔎 Dettaglio Settimane W1–Wn (${otherWeeks.length} settimane)</summary>
-                <div class="space-y-3 mt-2">${otherWeeks.map((wk) => `<div><div class="text-xs font-mono text-amber-300">W${wk.week_number} · ${escapeHtml(wk.span_label || "")} · ${escapeHtml(wk.phase || "")}${wk.is_deload ? " (Scarico)" : ""}${wk.cycle_target_race && wk.cycle_target_race.name ? ` · 🎯 ${escapeHtml(wk.cycle_target_race.name)}` : ""}</div>${renderDaysTableHtml(wk, `W${wk.week_number} ${ath.name}`, key)}</div>`).join("")}</div>
-              </details>`
-            : "";
-          bodyHtml = `${blocksHtml}${cardTabs}${renderCycleAnalyticsChartsHtml(plan, ctx, det)}${renderEvolutionTableHtml(plan, ath.name)}${currTable}${otherHtml}`;
+          const currWeekNum = Number(plan && plan.current_week_number) || (weeks[0] ? Number(weeks[0].week_number) : 1);
+          const chronologicalWeeksHtml = weeks.map((wk) => {
+            const wkNum = Number(wk.week_number);
+            const role = wkNum < currWeekNum ? "past" : (wkNum === currWeekNum ? "current" : "future");
+            const isCurr = role === "current";
+            const syncSum = wk.sheet_sync_summary || {};
+            const diffBadge = (role !== "past" && Number(syncSum.diff_days || 0) > 0)
+              ? ` · ⚠️ ${syncSum.diff_days} diff. foglio`
+              : (role === "past" && Number(syncSum.sheet_days || 0) > 0 ? " · 📜 Da Foglio" : "");
+            const raceTag = (wk.cycle_target_race && wk.cycle_target_race.name) ? ` · 🎯 ${wk.cycle_target_race.name}` : "";
+            const prefix = isCurr ? "▶ SETTIMANA CORRENTE · " : (role === "past" ? "📜 " : "📅 ");
+            const borderCls = isCurr ? "border-cyan-500/55 bg-cyan-950/15" : "border-slate-800 bg-slate-950/60";
+            const titleCls = isCurr ? "text-emerald-300" : (role === "past" ? "text-slate-400" : "text-amber-300");
+            return `<details class="evo-details panel-sub rounded-xl border ${borderCls} p-2.5"${(isCurr || allEvolutionExpanded) ? " open" : ""}>
+              <summary class="text-xs font-mono font-semibold ${titleCls}">${prefix}W${wk.week_number} · ${escapeHtml(wk.span_label || "")} · ${escapeHtml(wk.phase || "")}${wk.is_deload ? " (Scarico)" : ""}${escapeHtml(raceTag)}${escapeHtml(diffBadge)}</summary>
+              ${renderDaysTableHtml(wk, `W${wk.week_number} ${ath.name}`, key, role)}
+            </details>`;
+          }).join("");
+          bodyHtml = `${blocksHtml}${cardTabs}${renderCycleAnalyticsChartsHtml(plan, ctx, det)}${renderEvolutionTableHtml(plan, ath.name)}<div class="space-y-2">${chronologicalWeeksHtml}</div>`;
         }
       }
 

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="8ccc0ebd61fd">
+  <meta name="build-sha" content="16bc7328b728">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HYROX & UTMB Coach HQ | Coach</title>
@@ -4580,8 +4580,10 @@
       renderPlanModalSummary(ath, null);
 
       const currRadio = document.getElementById("plan-mode-current-week");
+      const nextRadio = document.getElementById("plan-mode-from-next-week");
       const fullRadio = document.getElementById("plan-mode-full");
       if (currRadio) currRadio.checked = true;
+      if (nextRadio) nextRadio.checked = false;
       if (fullRadio) fullRadio.checked = false;
 
       const confirmBtn = document.getElementById("confirm-generate-plan-btn");
@@ -4617,9 +4619,11 @@
 
     function getSelectedPlanMode() {
       const checked = document.querySelector('input[name="plan_generation_mode"]:checked');
-      if (checked && (checked.value === "full" || checked.value === "current_week")) {
+      if (checked && (checked.value === "full" || checked.value === "current_week" || checked.value === "from_next_week")) {
         return checked.value;
       }
+      const nextEl = document.getElementById("plan-mode-from-next-week");
+      if (nextEl && nextEl.checked) return "from_next_week";
       const fullEl = document.getElementById("plan-mode-full");
       if (fullEl && fullEl.checked) return "full";
       const currEl = document.getElementById("plan-mode-current-week");
@@ -6223,13 +6227,20 @@
 
         <div>
           <span class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Modalità di Generazione</span>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <label class="flex flex-col p-3 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-800 cursor-pointer transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10">
               <div class="flex items-center gap-2 mb-1">
                 <input id="plan-mode-current-week" type="radio" name="plan_generation_mode" value="current_week" checked onchange="updatePlanModeHints()" class="text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700">
                 <span class="font-semibold text-xs text-slate-200">Settimana Corrente</span>
               </div>
               <span class="text-xs text-slate-300">Settimana Corrente (7 giorni Lun-Dom)</span>
+            </label>
+            <label class="flex flex-col p-3 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-800 cursor-pointer transition has-[:checked]:border-sky-500 has-[:checked]:bg-sky-500/10">
+              <div class="flex items-center gap-2 mb-1">
+                <input id="plan-mode-from-next-week" type="radio" name="plan_generation_mode" value="from_next_week" onchange="updatePlanModeHints()" class="text-sky-500 focus:ring-sky-500 bg-slate-900 border-slate-700">
+                <span class="font-semibold text-xs text-slate-200">Da Sett. Prossima</span>
+              </div>
+              <span class="text-xs text-slate-300">Preserva storico e sett. corrente, rigenera da lunedì prossimo</span>
             </label>
             <label class="flex flex-col p-3 rounded-xl border border-slate-700 bg-slate-800/40 hover:bg-slate-800 cursor-pointer transition has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/10">
               <div class="flex items-center gap-2 mb-1">
