@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="855658ef0ec8">
+  <meta name="build-sha" content="e7225d2cb749">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -76,12 +76,15 @@
     @media (prefers-reduced-motion: reduce) {
       .plans-progress-bar { animation: none; width: 100%; opacity: 0.65; }
     }
+    @media (min-width: 1024px) {
+      .plans-top-header { position: sticky; top: 0.5rem; }
+    }
   </style>
 </head>
 <body class="antialiased">
 
   <!-- TOP HEADER BAR (Stile Persona Sandbox + Coach HQ) -->
-  <header class="card-surface rounded-2xl bg-slate-900/90 border border-slate-800 p-4 mb-5 sticky top-2 z-30 backdrop-blur-md">
+  <header class="plans-top-header card-surface rounded-2xl bg-slate-900/90 border border-slate-800 p-4 mb-5 z-30 backdrop-blur-md">
     <div id="plans-top-progress-bar" class="plans-progress-track hidden mb-3" role="progressbar" aria-label="Caricamento dati in corso">
       <div class="plans-progress-bar"></div>
     </div>
