@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="a9c93a36b061">
+  <meta name="build-sha" content="863aba7e797a">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -355,7 +355,8 @@
       if (main) main.classList.toggle("hidden", show);
       if (toolbar) toolbar.classList.toggle("hidden", show);
       const stQuick = document.getElementById("plans-staging-quick-login");
-      if (stQuick) stQuick.classList.toggle("hidden", String(APP_ENV || "").trim().toLowerCase() !== "test");
+      const isStEnv = ["test", "staging"].includes(String(APP_ENV || "").trim().toLowerCase()) || (typeof window !== "undefined" && window.location && String(window.location.pathname || "").includes("/staging/"));
+      if (stQuick) stQuick.classList.toggle("hidden", !isStEnv);
     }
 
     async function callCoachApi(payload) {
@@ -514,6 +515,11 @@
         if (!data || !data.ok) {
           rosterLoading = false;
           updateStatusCounter("");
+          if (data && data.code === "unauthorized") {
+            COACH_TOKEN = "";
+            showAuthGate(true);
+            return;
+          }
           renderAthletePlanCards();
           return;
         }
