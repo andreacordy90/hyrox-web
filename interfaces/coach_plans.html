@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="d9da62dc83b4">
+  <meta name="build-sha" content="71b907a865f6">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -709,6 +709,167 @@
       }).join("");
     }
 
+    function activityIconForDay(d) {
+      const intens = String((d && d.intensity) || "REST").toUpperCase();
+      const disc = String((d && d.discipline) || "").toLowerCase();
+      const wtxt = String((d && (d.workout || d.sheet_workout)) || "").toLowerCase();
+      if (intens === "RACE" || wtxt.includes("gara:")) return { icon: "🏆", title: "Gara" };
+      if (d && d.is_vacation) return { icon: "🏖️", title: "Ferie" };
+      if (wtxt.includes("festivit") || wtxt.includes("natale") || wtxt.includes("capodanno")) return { icon: "🎄", title: "Festività" };
+      if (intens === "REST" || disc === "riposo") return { icon: "😴", title: "Riposo / Mobilità" };
+      if (disc.includes("trail")) return { icon: "🏔️", title: "Trail" };
+      if (disc.includes("corsa") || disc.includes("run")) return { icon: "🏃", title: "Corsa" };
+      if (disc.includes("palestra") || disc.includes("forza") || disc.includes("gym")) return { icon: "🏋️", title: "Palestra / Forza" };
+      if (disc.includes("hyrox") || disc.includes("spartan") || disc.includes("ocr")) return { icon: "⚡", title: "HYROX / OCR" };
+      if (disc.includes("nuoto") || disc.includes("swim")) return { icon: "🏊", title: "Nuoto" };
+      if (disc.includes("cyclette") || disc.includes("bici") || disc.includes("cicl") || disc.includes("bike")) return { icon: "🚴", title: "Cyclette / Bici" };
+      if (wtxt.includes("trail")) return { icon: "🏔️", title: "Trail" };
+      if (wtxt.includes("nuoto")) return { icon: "🏊", title: "Nuoto" };
+      if (wtxt.includes("cyclette") || wtxt.includes("bici")) return { icon: "🚴", title: "Cyclette / Bici" };
+      if (wtxt.includes("forza") || wtxt.includes("palestra") || wtxt.includes("upper body")) return { icon: "🏋️", title: "Palestra / Forza" };
+      if (wtxt.includes("hyrox") || wtxt.includes("spartan")) return { icon: "⚡", title: "HYROX / OCR" };
+      return { icon: "🏃", title: disc || "Allenamento" };
+    }
+
+    function _estimateDayMinutesForCat(d) {
+      if (!d) return 0;
+      const direct = Number(d.est_min || d.estimated_minutes || d.duration_min || 0);
+      if (direct > 0) return Math.round(direct);
+      const wtxt = String(d.workout || "");
+      const mMin = wtxt.match(/\b(\d{1,3})\s*m\b/i);
+      if (mMin) return parseInt(mMin[1], 10) || 0;
+      const mKm = wtxt.match(/(\d+(?:[.,]\d+)?)\s*km/i);
+      if (mKm) {
+        const km = parseFloat(mKm[1].replace(",", "."));
+        const mDp = wtxt.match(/\+?(\d{2,5})\s*m\s*D\+/i);
+        const dp = mDp ? parseInt(mDp[1], 10) : 0;
+        if (!isNaN(km) && km > 0) return Math.round(km * 6.5 + (dp / 100) * 10);
+      }
+      return 0;
+    }
+
+    function computeWeekCategoryStats(wk) {
+      const days = Array.isArray(wk && wk.days) ? wk.days : [];
+      const cats = { run: 0, gym: 0, hyrox: 0, xt: 0 };
+      let lowMin = 0;
+      let highMin = 0;
+      days.forEach((d) => {
+        const intens = String((d && d.intensity) || "REST").toUpperCase();
+        if (intens === "REST" || (d && d.is_vacation)) return;
+        const mins = _estimateDayMinutesForCat(d);
+        if (mins <= 0) return;
+        const disc = String((d && d.discipline) || "").toLowerCase();
+        const wtxt = String((d && d.workout) || "").toLowerCase();
+        let bucket = "run";
+        if (disc.includes("palestra") || disc.includes("forza") || disc.includes("gym")) {
+          bucket = "gym";
+        } else if (disc.includes("hyrox") || disc.includes("spartan") || disc.includes("ocr")) {
+          bucket = "hyrox";
+        } else if (disc.includes("nuoto") || disc.includes("swim") || disc.includes("cyclette") || disc.includes("bici") || disc.includes("cicl") || disc.includes("bike")) {
+          bucket = "xt";
+        } else if (disc.includes("corsa") || disc.includes("trail") || disc.includes("run")) {
+          bucket = "run";
+        } else if (intens === "RACE") {
+          if (wtxt.includes("hyrox") || wtxt.includes("spartan") || wtxt.includes("ocr")) bucket = "hyrox";
+          else if (wtxt.includes("nuoto") || wtxt.includes("bici") || wtxt.includes("cicl")) bucket = "xt";
+          else bucket = "run";
+        }
+        cats[bucket] += mins;
+        if (intens === "HIGH" || intens === "MODERATE" || intens === "RACE") {
+          highMin += mins;
+        } else {
+          lowMin += mins;
+        }
+      });
+      const totZ = lowMin + highMin;
+      const lowPct = totZ > 0 ? Math.round((lowMin / totZ) * 100) : 100;
+      const highPct = totZ > 0 ? (100 - lowPct) : 0;
+      return { cats, lowPct, highPct };
+    }
+
+    function formatWeekCategoriesStr(cats) {
+      const parts = [];
+      if (cats.run > 0) parts.push(`🏃 ${cats.run}m`);
+      if (cats.gym > 0) parts.push(`🏋️ ${cats.gym}m`);
+      if (cats.hyrox > 0) parts.push(`⚡ ${cats.hyrox}m`);
+      if (cats.xt > 0) parts.push(`🚴🏊 ${cats.xt}m`);
+      return parts.length ? parts.join(" · ") : "—";
+    }
+
+    function formatCategoryWowStr(currCats, prevCats) {
+      if (!prevCats) return "—";
+      const defs = [
+        ["run", "🏃"],
+        ["gym", "🏋️"],
+        ["hyrox", "⚡"],
+        ["xt", "🚴🏊"]
+      ];
+      const parts = [];
+      defs.forEach(([k, ico]) => {
+        const c = Number(currCats[k] || 0);
+        const p = Number(prevCats[k] || 0);
+        if (c === 0 && p === 0) return;
+        if (p === 0) {
+          parts.push(`${ico} +${c}m`);
+        } else {
+          const pct = Math.round(((c - p) / p) * 100);
+          parts.push(`${ico} ${pct >= 0 ? "+" : ""}${pct}%`);
+        }
+      });
+      return parts.length ? parts.join(" · ") : "—";
+    }
+
+    function renderSeasonCalendarHtml(plan, athleteName) {
+      const weeks = Array.isArray(plan && plan.weeks) ? plan.weeks : [];
+      if (weeks.length === 0) return "";
+      const currW = Number(plan && plan.current_week_number);
+      const dayHeaders = ["Lun", "Mar", "Mer", "Gio", "Ven", "Sab", "Dom"];
+      const rowsHtml = weeks.map((wk) => {
+        const isCurr = Number(wk.week_number) === currW;
+        const isPast = Number(wk.week_number) < currW;
+        const ph = String(wk.phase || "");
+        const days = Array.isArray(wk.days) ? wk.days : [];
+        const cellsHtml = days.slice(0, 7).map((d) => {
+          const ic = activityIconForDay(d);
+          const intens = String((d && d.intensity) || "REST").toUpperCase();
+          const shownW = (isPast && d && d.sheet_workout) ? String(d.sheet_workout) : String((d && d.workout) || "");
+          const mins = _estimateDayMinutesForCat(d);
+          const kmMatch = shownW.match(/~?(\d+(?:[.,]\d+)?)\s*km/i);
+          const sub = intens === "RACE"
+            ? (kmMatch ? `${kmMatch[1]}k` : "GARA")
+            : ((d && d.is_vacation) ? "Ferie" : (intens === "REST" ? "—" : (kmMatch && String(d.discipline || "").toLowerCase().includes("trail") ? `${kmMatch[1]}k` : (mins > 0 ? `${mins}m` : ""))));
+          let cellCls = "bg-slate-900/70 text-slate-300 border-slate-800";
+          if (intens === "RACE") cellCls = "bg-fuchsia-500/20 text-fuchsia-200 border-fuchsia-500/45 font-bold";
+          else if (d && d.is_vacation) cellCls = "bg-sky-500/15 text-sky-200 border-sky-500/35";
+          else if (intens === "HIGH") cellCls = "bg-rose-500/15 text-rose-200 border-rose-500/35";
+          else if (intens === "ENDURANCE") cellCls = "bg-amber-500/15 text-amber-200 border-amber-500/35";
+          else if (intens === "MODERATE") cellCls = "bg-indigo-500/15 text-indigo-200 border-indigo-500/35";
+          else if (intens === "REST") cellCls = "bg-slate-950/50 text-slate-500 border-slate-800/70";
+          const tip = `${d.day_name || ""} ${d.dd_mm || ""} · ${ic.title}: ${shownW}`;
+          return `<td class="p-1 text-center align-middle">
+            <div class="rounded-md border px-1 py-0.5 text-[11px] leading-tight ${cellCls}" title="${escapeHtml(tip)}">
+              <div>${ic.icon}</div>
+              <div class="font-mono text-[10px] truncate">${escapeHtml(sub)}</div>
+            </div>
+          </td>`;
+        }).join("");
+        return `<tr class="${isCurr ? 'bg-cyan-500/10' : ''}">
+          <td class="px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-200">${isCurr ? "▶ " : ""}W${wk.week_number} <span class="text-slate-400 text-[10px]">${escapeHtml(ph)}${wk.is_deload ? "·DL" : ""}</span></td>
+          ${cellsHtml}
+        </tr>`;
+      }).join("");
+      return `<details class="evo-details panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-2.5"${allEvolutionExpanded ? " open" : ""}>
+        <summary class="text-xs font-mono text-amber-300 font-semibold">🗓️ Calendario Stagione (${weeks.length} sett. · Vista rapida 7 giorni)</summary>
+        <div class="table-wrap overflow-x-auto mt-2 rounded-lg border border-slate-800">
+          <table>
+            <caption class="sr-only">Calendario stagione ${escapeHtml(athleteName || "")}</caption>
+            <thead><tr><th>Sett</th>${dayHeaders.map((h) => `<th class="text-center">${h}</th>`).join("")}</tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </details>`;
+    }
+
     function renderDaysTableHtml(weekObj, captionText, athleteKey, weekRole) {
       const role = weekRole || "current"; // "past" | "current" | "future"
       const days = Array.isArray(weekObj && weekObj.days) ? weekObj.days : [];
@@ -732,6 +893,7 @@
         const fatStr = `L:${fat.lower != null ? fat.lower : "-"} U:${fat.upper != null ? fat.upper : "-"} C:${fat.cardio != null ? fat.cardio : "-"}`;
         const intens = String(d.intensity || "REST").toUpperCase();
         const ist = INTENSITY_STYLES[intens] || INTENSITY_STYLES.REST;
+        const ic = activityIconForDay(d);
         if (role === "past") {
           const hasRealSheet = Boolean(d.sheet_workout);
           const shownWorkout = hasRealSheet ? d.sheet_workout : (d.workout || "");
@@ -744,6 +906,7 @@
             : "";
           return `<tr>
             <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(d.day_name || "")} ${escapeHtml(d.dd_mm || "")}</td>
+            <td class="px-2 py-1 text-center text-base whitespace-nowrap" title="${escapeHtml(ic.title)}">${ic.icon}</td>
             <td class="px-2 py-1 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-xs font-bold ${ist.cls}">${escapeHtml(ist.label)}</span></td>
             <td class="px-2 py-1 font-mono text-slate-400 whitespace-nowrap">${escapeHtml(fatStr)}</td>
             <td class="px-2 py-1 text-slate-100">${escapeHtml(shownWorkout)}${pastMetaHtml}</td>
@@ -756,6 +919,7 @@
           : (d.sheet_workout && d.sheet_score ? `<div class="mt-0.5 text-xs text-emerald-300">✅ Allineato al foglio · Voto ${escapeHtml(d.sheet_score)}</div>` : "");
         return `<tr>
           <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(d.day_name || "")} ${escapeHtml(d.dd_mm || "")}</td>
+          <td class="px-2 py-1 text-center text-base whitespace-nowrap" title="${escapeHtml(ic.title)}">${ic.icon}</td>
           <td class="px-2 py-1 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-xs font-bold ${ist.cls}">${escapeHtml(ist.label)}</span></td>
           <td class="px-2 py-1 font-mono text-slate-400 whitespace-nowrap">${escapeHtml(fatStr)}</td>
           <td class="px-2 py-1 text-slate-100">${escapeHtml(d.workout || "")}${sheetDiffLine}</td>
@@ -766,7 +930,7 @@
       return `${syncNoticeHtml}<div class="table-wrap overflow-x-auto rounded-xl border border-slate-800 mt-2">
         <table>
           <caption class="sr-only">${escapeHtml(captionText || "Dettaglio settimanale")}</caption>
-          <thead><tr><th>Giorno</th><th>Int</th><th>Fatica L/U/C</th><th>${colHeader}</th><th>Note</th></tr></thead>
+          <thead><tr><th>Giorno</th><th class="text-center">Tipo</th><th>Int</th><th>Fatica L/U/C</th><th>${colHeader}</th><th>Note</th></tr></thead>
           <tbody>${rowsHtml}</tbody>
         </table>
       </div>`;
@@ -944,12 +1108,16 @@
         : "";
 
       let lastCycleShown = 0;
+      let prevCatStats = null;
       const rowsHtml = weeks.map((wk, idx) => {
         const sum = wk.summary || {};
         const ph = String(wk.phase || "");
         const deloadLbl = wk.is_deload ? " (Scarico)" : "";
-        const dPct = sum.delta_minutes_pct;
-        const deltaStr = (typeof dPct === "number") ? `${dPct > 0 ? "+" : ""}${dPct.toFixed(1)}%` : "—";
+        const catStats = computeWeekCategoryStats(wk);
+        const catStr = formatWeekCategoriesStr(catStats.cats);
+        const wowCatStr = formatCategoryWowStr(catStats.cats, prevCatStats ? prevCatStats.cats : null);
+        prevCatStats = catStats;
+        const zoneStr = `${catStats.lowPct}/${catStats.highPct}`;
         const tags = [];
         if (Number(sum.vacation_days || 0) > 0) tags.push(`🏖️ Ferie(${sum.vacation_days}gg)`);
         if (Array.isArray(sum.races) && sum.races.length > 0) tags.push("🏆 " + sum.races.map((x) => String(x).replace("🏆 GARA: ", "")).join(", "));
@@ -965,17 +1133,19 @@
           lastCycleShown = cycIdx;
           const rLbl = cycRace && cycRace.name ? `${cycRace.name}${cycRace.date ? ` (${cycRace.date})` : ""}` : `Blocco ${cycIdx}`;
           cycleSepRow = `<tr class="bg-fuchsia-950/30 border-t border-fuchsia-500/30">
-            <td colspan="8" class="px-2 py-1 text-xs font-mono font-bold text-fuchsia-300">🎯 CICLO ${cycIdx}/${seasonCycles.length} — Obiettivo: ${escapeHtml(rLbl)}</td>
+            <td colspan="10" class="px-2 py-1 text-xs font-mono font-bold text-fuchsia-300">🎯 CICLO ${cycIdx}/${seasonCycles.length} — Obiettivo: ${escapeHtml(rLbl)}</td>
           </tr>`;
         }
         return `${cycleSepRow}<tr class="${isCurr ? 'bg-cyan-500/10' : ''}">
           <td class="px-2 py-1 font-mono text-slate-200 whitespace-nowrap">${isCurr ? "▶ " : ""}W${wk.week_number} (${escapeHtml(wk.span_label || "")})</td>
           <td class="px-2 py-1 font-mono text-cyan-300">${escapeHtml(ph + deloadLbl)}</td>
           <td class="px-2 py-1 font-mono">${Number(sum.total_minutes || 0)}m</td>
-          <td class="px-2 py-1 font-mono">${Number(sum.estimated_km || 0)}km / +${Number(sum.total_d_plus || 0)}m</td>
-          <td class="px-2 py-1 font-mono">${escapeHtml(longLbl)}</td>
+          <td class="px-2 py-1 font-mono text-xs text-slate-200 whitespace-nowrap">${escapeHtml(catStr)}</td>
+          <td class="px-2 py-1 font-mono whitespace-nowrap">${Number(sum.estimated_km || 0)}km / +${Number(sum.total_d_plus || 0)}m</td>
+          <td class="px-2 py-1 font-mono whitespace-nowrap">${escapeHtml(longLbl)}</td>
           <td class="px-2 py-1 font-mono">${Number(sum.load_score || 0)}</td>
-          <td class="px-2 py-1 font-mono text-slate-400">${escapeHtml(deltaStr)}</td>
+          <td class="px-2 py-1 font-mono text-xs text-slate-300 whitespace-nowrap">${escapeHtml(wowCatStr)}</td>
+          <td class="px-2 py-1 font-mono text-xs text-slate-300 whitespace-nowrap" title="Bassa intensità (Z1-Z2 / EASY-ENDURANCE) vs Alta intensità (Z3-Z5 / MODERATE-HIGH)">${escapeHtml(zoneStr)}</td>
           <td class="px-2 py-1 text-slate-300">${tags.length ? escapeHtml(tags.join(" | ")) : "—"}</td>
         </tr>`;
       }).join("");
@@ -991,7 +1161,7 @@
         <div class="table-wrap overflow-x-auto mt-2 rounded-lg border border-slate-800">
           <table>
             <caption class="sr-only">Evoluzione settimanale ${escapeHtml(athleteName || "")}</caption>
-            <thead><tr><th>Sett</th><th>Fase</th><th>Min</th><th>Km/D+</th><th>Lungo</th><th>Carico</th><th>Δ%</th><th>Eventi</th></tr></thead>
+            <thead><tr><th>Sett</th><th>Fase</th><th>Min</th><th>Categorie</th><th>Km/D+</th><th>Lungo</th><th>Carico</th><th>Δ% WoW</th><th title="Bassa intensità (Z1-Z2) vs Alta intensità (Z3-Z5 / Forza)">Zone L/H</th><th>Eventi</th></tr></thead>
             <tbody>${rowsHtml}</tbody>
           </table>
         </div>
@@ -1461,7 +1631,7 @@
               ${renderDaysTableHtml(wk, `W${wk.week_number} ${ath.name}`, key, role)}
             </details>`;
           }).join("");
-          bodyHtml = `${blocksHtml}${cardTabs}${renderCycleAnalyticsChartsHtml(plan, ctx, det)}${renderEvolutionTableHtml(plan, ath.name)}<div class="space-y-2">${chronologicalWeeksHtml}</div>`;
+          bodyHtml = `${blocksHtml}${cardTabs}${renderCycleAnalyticsChartsHtml(plan, ctx, det)}${renderSeasonCalendarHtml(plan, ath.name)}${renderEvolutionTableHtml(plan, ath.name)}<div class="space-y-2">${chronologicalWeeksHtml}</div>`;
         }
       }
 
