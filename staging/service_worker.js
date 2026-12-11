@@ -2,7 +2,7 @@ const CACHE_NAME = 'coach-hq-v1';
 const ASSETS_TO_CACHE = [
   './coach_dashboard.html',
   './manifest.json',
-  'https://cdn.tailwindcss.com',
+  './assets/tailwind.min.css',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
 ];
 
