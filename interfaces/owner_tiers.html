@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+  <meta name="build-sha" content="53ffe51d28d5">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner — Gestione Livelli Standard &amp; Premium</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="assets/ui-feedback.js"></script>
+  <script src="assets/portal-common.js"></script>
+  <style>
+    body { background: #0b0e14; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
+    .card { background: #131922; border: 1px solid #263142; border-radius: 16px; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+  <main class="max-w-4xl mx-auto space-y-6">
+    <header class="card p-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <div class="text-xs font-mono uppercase tracking-wider text-amber-300">Owner Only Console</div>
+        <h1 class="text-xl font-bold text-white mt-0.5">Gestione Livelli Utente (Standard / Premium)</h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="coach_dashboard.html" class="px-3 py-2 rounded-lg bg-[#1e252f] border border-[#2f3c4f] text-xs font-semibold text-slate-200 hover:border-amber-400">
+          <i class="fa-solid fa-arrow-left mr-1.5" aria-hidden="true"></i>Dashboard Coach
+        </a>
+        <button type="button" onclick="loadOwnerTiers()" class="px-3 py-2 rounded-lg bg-amber-400/20 border border-amber-400/50 text-xs font-bold text-amber-200 hover:bg-amber-400/30">
+          <i class="fa-solid fa-rotate mr-1" aria-hidden="true"></i>Aggiorna
+        </button>
+      </div>
+    </header>
+
+    <section id="owner-auth-box" class="card p-5 hidden space-y-3">
+      <h2 class="text-sm font-bold text-white">Autenticazione Owner Richiesta</h2>
+      <p class="text-xs text-slate-300">Inserisci il token Coach/Owner o richiedi un OTP su Telegram dalla Dashboard Coach.</p>
+      <div class="flex flex-wrap gap-2">
+        <input type="password" id="owner-token-input" placeholder="Incolla coach_token..." class="flex-1 min-w-[220px] px-3 py-2 rounded-lg bg-[#0b0e14] border border-[#2f3c4f] text-xs text-white">
+        <button type="button" onclick="saveOwnerTokenAndLoad()" class="px-4 py-2 rounded-lg bg-amber-400 text-slate-950 text-xs font-bold">Accedi</button>
+      </div>
+    </section>
+
+    <section id="tier-matrix-box" class="card p-5 space-y-3 hidden">
+      <h2 class="text-sm font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-layer-group text-amber-300" aria-hidden="true"></i>Matrice Funzionalità per Livello
+      </h2>
+      <div id="tier-matrix-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+    </section>
+
+    <section id="athletes-tier-list-box" class="card p-5 space-y-3 hidden">
+      <h2 class="text-sm font-bold text-white flex items-center gap-2">
+        <i class="fa-solid fa-users text-teal-300" aria-hidden="true"></i>Atleti Attivi
+      </h2>
+      <div id="athletes-tier-list" class="space-y-2"></div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = (typeof localStorage !== "undefined" && localStorage.getItem("hyrox_api_url")) || "https://hyroxutmbcoach.duckdns.org";
+    const esc = (v) => (window.PortalCommon ? window.PortalCommon.escapeHtml(v) : String(v || ""));
+
+    function getCoachToken() {
+      const qs = new URLSearchParams(window.location.search);
+      const qTok = (qs.get("token") || qs.get("coach_token") || "").trim();
+      if (qTok) {
+        try { localStorage.setItem("hyrox_coach_token", qTok); } catch (_e) {}
+        return qTok;
+      }
+      try {
+        return (localStorage.getItem("hyrox_coach_token") || localStorage.getItem("coach_session_token") || "").trim();
+      } catch (_e) {
+        return "";
+      }
+    }
+
+    function saveOwnerTokenAndLoad() {
+      const val = (document.getElementById("owner-token-input").value || "").trim();
+      if (!val) return;
+      try { localStorage.setItem("hyrox_coach_token", val); } catch (_e) {}
+      loadOwnerTiers();
+    }
+
+    function renderMatrix(matrix) {
+      const grid = document.getElementById("tier-matrix-grid");
+      const box = document.getElementById("tier-matrix-box");
+      if (!grid || !box || !matrix) return;
+      grid.innerHTML = ["standard", "premium"].map((tier) => {
+        const caps = matrix[tier] || {};
+        const items = Object.entries(caps).map(([k, ok]) => {
+          const icon = ok ? "✅" : "🔒";
+          return `<div class="flex items-center justify-between py-0.5 border-b border-slate-800/70"><span class="font-mono text-slate-300">${esc(k)}</span><span>${icon}</span></div>`;
+        }).join("");
+        const badge = tier === "premium" ? "text-amber-300 border-amber-400/40" : "text-slate-300 border-slate-600";
+        return `<div class="p-3 rounded-xl bg-[#0b0e14] border ${badge}">
+          <div class="font-bold uppercase tracking-wider mb-2">${esc(tier)}</div>
+          ${items}
+        </div>`;
+      }).join("");
+      box.classList.remove("hidden");
+    }
+
+    function renderAthletes(athletes) {
+      const list = document.getElementById("athletes-tier-list");
+      const box = document.getElementById("athletes-tier-list-box");
+      if (!list || !box) return;
+      list.innerHTML = (athletes || []).map((a) => {
+        const isPrem = a.plan_tier === "premium";
+        const nextTier = isPrem ? "standard" : "premium";
+        const badgeCls = isPrem
+          ? "bg-amber-400/20 text-amber-200 border-amber-400/50"
+          : "bg-slate-800 text-slate-300 border-slate-700";
+        return `<div class="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#0b0e14] border border-[#263142]">
+          <div>
+            <div class="text-sm font-bold text-white">${esc(a.name || "Atleta")}</div>
+            <div class="text-xs font-mono text-slate-400">ID ${esc(a.id)} · chat ${esc(a.chat_id || "--")}</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-full border text-xs font-mono font-bold uppercase ${badgeCls}">${esc(a.plan_tier)}</span>
+            <button type="button" onclick="setAthleteTier(${Number(a.id)}, '${nextTier}')" class="px-3 py-1.5 rounded-lg bg-[#1e252f] border border-[#334155] text-xs font-semibold text-white hover:border-amber-400">
+              Passa a ${esc(nextTier.toUpperCase())}
+            </button>
+          </div>
+        </div>`;
+      }).join("");
+      box.classList.remove("hidden");
+    }
+
+    async function loadOwnerTiers() {
+      const tok = getCoachToken();
+      const authBox = document.getElementById("owner-auth-box");
+      if (!tok) {
+        if (authBox) authBox.classList.remove("hidden");
+        return;
+      }
+      if (authBox) authBox.classList.add("hidden");
+      const resp = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "owner_list_tiers", coach_token: tok }),
+      });
+      const data = await resp.json();
+      if (!data || data.status !== "ok") {
+        if (authBox) authBox.classList.remove("hidden");
+        return;
+      }
+      renderMatrix(data.tier_matrix);
+      renderAthletes(data.athletes);
+    }
+
+    async function setAthleteTier(athleteId, tier) {
+      const tok = getCoachToken();
+      if (!tok) return;
+      const resp = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "owner_set_athlete_tier", coach_token: tok, athlete_id: athleteId, plan_tier: tier }),
+      });
+      const data = await resp.json();
+      if (data && data.status === "ok") {
+        await loadOwnerTiers();
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadOwnerTiers);
+  </script>
+</body>
+</html>

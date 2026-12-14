@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="7e02816539c1">
+  <meta name="build-sha" content="53ffe51d28d5">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1546,6 +1546,36 @@
             </button>
           </div>
           <span class="text-xs text-slate-400">Auto-calibrato su algoritmo clinico</span>
+        </div>
+      </div>
+
+      <!-- NUTRIZIONE & TRAIL FUELING (SOLO PREMIUM) -->
+      <div id="athlete-nutrition-card" class="hidden glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-utensils text-amber-300" aria-hidden="true"></i>
+              <span>Dieta Personalizzata &amp; Trail Fueling</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-mono uppercase text-amber-200">Premium</span>
+            </h3>
+            <p id="nutrition-balance-hint" class="text-xs text-slate-300 mt-0.5">Calibrazione automatica su allenamento e diario vocale Telegram (/dieta).</p>
+          </div>
+          <span id="nutrition-kcal-pill" class="px-3 py-1 rounded-full bg-[#10151c] border border-brand-border text-xs font-mono font-bold text-amber-300">-- / -- kcal</span>
+        </div>
+        <div id="nutrition-macros-grid" class="grid grid-cols-3 gap-2 text-center text-xs"></div>
+        <div id="nutrition-trail-fueling-box" class="hidden p-3 rounded-xl bg-teal-500/10 border border-teal-400/30 text-xs text-teal-100 space-y-1"></div>
+        <div id="nutrition-food-logs" class="space-y-1.5 text-xs"></div>
+      </div>
+
+      <!-- MODALE ANTEPRIMA ANIMAZIONE WEBP ESERCIZIO (SOLO PREMIUM) -->
+      <div id="exercise-webp-modal" class="hidden fixed inset-0 z-50 bg-black/75 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="exercise-webp-modal-title" onclick="if(event.target===this)closeExerciseWebpModal()">
+        <div class="bg-[#131922] border border-brand-border rounded-2xl max-w-md w-full p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="exercise-webp-modal-title" class="text-sm font-bold text-white">Esecuzione Esercizio</h3>
+            <button type="button" onclick="closeExerciseWebpModal()" class="px-2.5 py-1 rounded-lg bg-[#1e252f] text-xs text-slate-300">Chiudi</button>
+          </div>
+          <img id="exercise-webp-modal-img" src="" alt="Animazione esercizio" class="w-full rounded-xl border border-brand-border bg-[#10151c]">
+          <p id="exercise-webp-modal-sub" class="text-xs text-slate-300 font-mono"></p>
         </div>
       </div>
 
@@ -4657,6 +4687,80 @@
     }
 
     let athleteGymChecklist = [];
+    let athletePlanTier = "standard";
+    let athleteCapabilities = {};
+
+    function openExerciseWebpModal(title, webpUrl, subText) {
+      const m = document.getElementById("exercise-webp-modal");
+      const img = document.getElementById("exercise-webp-modal-img");
+      const tEl = document.getElementById("exercise-webp-modal-title");
+      const sEl = document.getElementById("exercise-webp-modal-sub");
+      if (!m || !img) return;
+      if (tEl) tEl.textContent = title || "Esecuzione Esercizio";
+      img.src = webpUrl || "";
+      if (sEl) sEl.textContent = subText || "";
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeExerciseWebpModal() {
+      const m = document.getElementById("exercise-webp-modal");
+      if (!m) return;
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function renderAthleteNutrition(nut) {
+      const card = document.getElementById("athlete-nutrition-card");
+      if (!card) return;
+      if (!athleteCapabilities.personalized_diet || !nut || nut.status !== "ok") {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      const tgt = nut.target || {};
+      const bal = nut.balance || {};
+      const cons = bal.consumed || {};
+      const rem = bal.remaining || {};
+      const pill = document.getElementById("nutrition-kcal-pill");
+      if (pill) pill.textContent = `${Math.round(cons.kcal || 0)} / ${Math.round(tgt.target_kcal || 0)} kcal (restano ${Math.round(rem.kcal || 0)})`;
+      const hint = document.getElementById("nutrition-balance-hint");
+      if (hint && bal.suggestion) hint.textContent = bal.suggestion;
+      const grid = document.getElementById("nutrition-macros-grid");
+      if (grid) {
+        const cols = [
+          { lbl: "Proteine", c: cons.protein_g || 0, t: tgt.protein_g || 0, r: rem.protein_g || 0 },
+          { lbl: "Carboidrati", c: cons.carbs_g || 0, t: tgt.carbs_g || 0, r: rem.carbs_g || 0 },
+          { lbl: "Grassi", c: cons.fat_g || 0, t: tgt.fat_g || 0, r: rem.fat_g || 0 },
+        ];
+        grid.innerHTML = cols.map((m) => `<div class="p-2 rounded-xl bg-[#10151c] border border-brand-border">
+          <div class="text-slate-400 font-mono">${escapeHtml(m.lbl)}</div>
+          <div class="text-sm font-bold text-white">${Math.round(m.c)} / ${Math.round(m.t)}g</div>
+          <div class="text-[11px] font-mono text-amber-300">Mancano ${Math.round(m.r)}g</div>
+        </div>`).join("");
+      }
+      const trailBox = document.getElementById("nutrition-trail-fueling-box");
+      if (trailBox) {
+        const tf = nut.trail_fueling || {};
+        if (athleteCapabilities.trail_nutrition_fueling && tf.required) {
+          const sched = (tf.schedule || []).slice(0, 6).map((s) => `<li><span class="font-mono text-teal-300">${escapeHtml(s.minute)}</span> — ${escapeHtml(s.intake)}</li>`).join("");
+          trailBox.innerHTML = `<div class="font-bold">🏔️ ${escapeHtml(tf.summary || "Trail Fueling")}</div>${sched ? `<ul class="list-disc pl-4 space-y-0.5">${sched}</ul>` : ""}`;
+          trailBox.classList.remove("hidden");
+        } else {
+          trailBox.classList.add("hidden");
+        }
+      }
+      const logsEl = document.getElementById("nutrition-food-logs");
+      if (logsEl) {
+        const logs = Array.isArray(nut.logs) ? nut.logs : [];
+        logsEl.innerHTML = logs.length
+          ? logs.map((l) => `<div class="flex items-center justify-between p-2 rounded-lg bg-[#10151c]/70 border border-brand-border/60">
+              <span class="text-slate-200 truncate"><strong>${escapeHtml(l.meal_type || "Pasto")}:</strong> ${escapeHtml(l.raw_transcript || "Pasto registrato")}</span>
+              <span class="font-mono text-amber-300 shrink-0 ml-2">${Math.round(l.kcal || 0)} kcal</span>
+            </div>`).join("")
+          : `<div class="text-slate-400 italic">Nessun pasto registrato oggi. Usa /dieta su Telegram con il microfono per registrare cosa hai mangiato.</div>`;
+      }
+    }
 
     function renderAthleteGymChecklist(exercises) {
       athleteGymChecklist = Array.isArray(exercises) ? exercises : [];
@@ -4667,12 +4771,16 @@
         box.innerHTML = "";
         return;
       }
+      const allowWebp = Boolean(athleteCapabilities.gym_webp_animations);
       const rowsHtml = athleteGymChecklist.map((ex, i) => {
         const idx = Number(ex.idx || i + 1);
         const done = Boolean(ex.done);
         const needsW = ex.requires_weight !== false;
         const wVal = ex.weight_kg !== null && ex.weight_kg !== undefined && ex.weight_kg !== "" ? Number(ex.weight_kg) : null;
         const wLabel = wVal !== null && !Number.isNaN(wVal) ? `${wVal} kg` : "-- kg";
+        const thumbHtml = allowWebp && ex.webp_url
+          ? `<img src="${escapeHtml(ex.webp_url)}" alt="${escapeHtml(String(ex.name || ""))}" onclick="event.preventDefault();openExerciseWebpModal('${escapeHtml(String(ex.name || "").replace(/'/g, ""))}','${escapeHtml(ex.webp_url)}','${escapeHtml(String(ex.sets || 3))}x${escapeHtml(String(ex.reps || "8"))}')" class="w-14 h-10 object-cover rounded border border-brand-border cursor-pointer shrink-0 bg-[#0b0e14]" title="Vedi animazione esercizio">`
+          : "";
         const controls = needsW
           ? `<div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="updatePortalGymWeight(${idx}, -2.5)" class="px-2 py-1 rounded bg-[#1e252f] border border-brand-border text-xs font-mono text-slate-200 hover:border-brand-yellow">-2.5</button>
@@ -4681,6 +4789,7 @@
             </div>`
           : `<span class="text-[11px] font-mono text-slate-400 shrink-0">Corpo libero</span>`;
         return `<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#10151c]/80 border border-brand-border/70">
+          ${thumbHtml}
           <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
             <input type="checkbox" ${done ? "checked" : ""} onchange="togglePortalGymDone(${idx}, this.checked)" class="w-4 h-4 rounded accent-[var(--ds-accent)]">
             <span class="text-xs font-semibold ${done ? "line-through text-slate-400" : "text-white"} truncate">${escapeHtml(String(ex.name || ""))} <span class="text-slate-400 font-mono">(${escapeHtml(String(ex.sets || 3))}x${escapeHtml(String(ex.reps || "8"))})</span></span>
@@ -4733,8 +4842,18 @@
 
     function _applyBootstrapData(boot) {
       if (!boot || typeof boot !== "object") return false;
+      if (boot.plan_tier) athletePlanTier = String(boot.plan_tier);
+      if (boot.capabilities && typeof boot.capabilities === "object") {
+        athleteCapabilities = boot.capabilities;
+      } else if (boot.athlete_data && boot.athlete_data.capabilities) {
+        athleteCapabilities = boot.athlete_data.capabilities;
+      }
       if (boot.athlete_data && boot.athlete_data.status === "ok" && boot.athlete_data.data) {
         athleteLatestData = boot.athlete_data.data;
+        if (athleteLatestData.plan_tier) athletePlanTier = String(athleteLatestData.plan_tier);
+        if (athleteLatestData.capabilities && typeof athleteLatestData.capabilities === "object") {
+          athleteCapabilities = athleteLatestData.capabilities;
+        }
         if (athleteLatestData.hud_palette && window.UIFeedback && typeof window.UIFeedback.applyPalette === "function") {
           window.UIFeedback.applyPalette(athleteLatestData.hud_palette, true);
         }
@@ -4763,6 +4882,7 @@
         if (boot.gym_checklist && Array.isArray(boot.gym_checklist.exercises)) {
           renderAthleteGymChecklist(boot.gym_checklist.exercises);
         }
+        renderAthleteNutrition(boot.nutrition);
         renderAthleteDashboard(athleteLatestData);
         renderSecondaryPortalViews();
         if (typeof applyProgressiveTabDisclosure === "function") {
