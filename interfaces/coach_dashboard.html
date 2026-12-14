@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="98a95fc70662">
+  <meta name="build-sha" content="34e240714084">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HYROX & UTMB Coach HQ | Coach</title>
@@ -4707,19 +4707,13 @@
         const weeksGen = data.weeks_generated != null ? Number(data.weeks_generated) : (mode === "full" ? (Number(data.total_weeks) || 12) : 1);
         const phase = data.phase ? escapeHtml(data.phase) : "";
         const targetRaceName = data.target_race && data.target_race.name ? escapeHtml(data.target_race.name) : "";
-        const resolvedSheetId = data.sheet_id || currentPlanAthleteTarget.sheetId;
-        const sheetUrl = data.spreadsheet_url || (resolvedSheetId ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(resolvedSheetId)}/edit` : "");
-        const safeUrl = (sheetUrl && /^https?:\/\//i.test(sheetUrl)) ? escapeHtml(sheetUrl) : "";
-
         const details = [`<strong>${escapeHtml(String(weeksGen))}</strong> settiman${weeksGen === 1 ? "a" : "e"}`];
         if (mode === "current_week" && data.week_number && data.total_weeks) {
           details.push(`Ciclo: <strong>Sett. ${escapeHtml(String(data.week_number))}/${escapeHtml(String(data.total_weeks))}</strong>`);
         }
         if (phase) details.push(`Fase: <strong>${phase}</strong>`);
         if (targetRaceName) details.push(`Target: ${targetRaceName}`);
-        if (safeUrl) {
-          details.push(`<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="underline font-semibold text-emerald-300">Apri Master Plan</a>`);
-        }
+        if (data.plan_generation_id) details.push(`ID: <strong>${escapeHtml(String(data.plan_generation_id))}</strong>`);
 
         closePlanGeneratorModal();
         if (window.UIFeedback) {
