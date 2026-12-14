@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="53ffe51d28d5">
+  <meta name="build-sha" content="025791533b81">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1280,6 +1280,20 @@
             </span>
             <span class="hud-drawer-cmd-badge">/peso</span>
           </button>
+          <button type="button" id="drawer-nav-nutrition" data-drawer-tab="nutrition" onclick="navigateFromDrawer('nutrition')" class="hud-drawer-item hidden">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span aria-hidden="true">🥗</span>
+              <span class="truncate">Dieta &amp; Trail Fueling</span>
+            </span>
+            <span class="hud-drawer-cmd-badge">/dieta</span>
+          </button>
+          <button type="button" id="drawer-nav-exercises" data-drawer-tab="exercises" onclick="navigateFromDrawer('exercises')" class="hud-drawer-item hidden">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span aria-hidden="true">🏋️</span>
+              <span class="truncate">Libreria Esercizi</span>
+            </span>
+            <span class="hud-drawer-cmd-badge">WebP</span>
+          </button>
         </div>
 
         <div class="space-y-1.5">
@@ -1427,6 +1441,14 @@
       <button type="button" id="tab-btn-races" role="tab" aria-selected="false" aria-controls="athlete-races-section" data-portal-tab="races" onclick="switchPortalTab('races')" class="portal-tab-btn">
         <span aria-hidden="true">🏁</span>
         <span>Gare</span>
+      </button>
+      <button type="button" id="tab-btn-nutrition" role="tab" aria-selected="false" aria-controls="athlete-nutrition-section" data-portal-tab="nutrition" onclick="switchPortalTab('nutrition')" class="portal-tab-btn hidden">
+        <span aria-hidden="true">🥗</span>
+        <span>Dieta &amp; Trail</span>
+      </button>
+      <button type="button" id="tab-btn-exercises" role="tab" aria-selected="false" aria-controls="athlete-exercises-section" data-portal-tab="exercises" onclick="switchPortalTab('exercises')" class="portal-tab-btn hidden">
+        <span aria-hidden="true">🏋️</span>
+        <span>Esercizi</span>
       </button>
     </nav>
 
@@ -3215,6 +3237,97 @@
       </div>
     </section>
 
+    <!-- VISTA DRAWER: DIETA PERSONALIZZATA & TRAIL FUELING (/dieta) -->
+    <section id="athlete-nutrition-section" role="region" aria-label="Dieta Personalizzata e Trail Fueling" class="portal-tab-panel space-y-5 hidden">
+      <div class="hud-wizard-shell rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-amber-300">NUTRITION &amp; TRAIL FUELING // /dieta</div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2 mt-0.5">
+              <span>🥗 Dieta Personalizzata &amp; Nutrizione Trail</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-mono uppercase text-amber-200">Premium</span>
+            </h2>
+            <p id="nut-sec-hint" class="text-xs text-slate-300 mt-0.5">Calibrazione automatica su allenamento del giorno, peso e diario vocale su Telegram (`/dieta`).</p>
+          </div>
+          <span id="nut-sec-kcal-pill" class="px-3 py-1.5 rounded-full bg-[#10151c] border border-brand-border text-xs font-mono font-bold text-amber-300 self-start">-- / -- kcal</span>
+        </div>
+
+        <div id="nut-sec-macros" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-xs"></div>
+
+        <div id="nut-sec-trail-box" class="hidden p-4 rounded-xl bg-teal-500/10 border border-teal-400/35 text-xs text-teal-100 space-y-2"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <form onsubmit="submitNutritionTargetForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Obiettivo &amp; Carboidrati Trail</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <label class="space-y-1">
+                <span class="text-slate-400">Obiettivo</span>
+                <select id="nut-goal-select" class="auth-hud-input w-full py-1.5 px-2 text-xs">
+                  <option value="performance">Performance / Endurance</option>
+                  <option value="maintenance">Mantenimento</option>
+                  <option value="cut">Definizione (-250 kcal)</option>
+                  <option value="bulk">Massa (+200 kcal)</option>
+                </select>
+              </label>
+              <label class="space-y-1">
+                <span class="text-slate-400">Trail CHO (g/ora)</span>
+                <input type="number" id="nut-trail-cho-input" min="45" max="100" value="70" class="auth-hud-input w-full py-1.5 px-2 text-xs font-mono">
+              </label>
+            </div>
+            <button type="submit" class="btn-tactical btn-tactical--primary px-4 py-2 text-xs">Salva Impostazioni Dieta</button>
+          </form>
+
+          <form onsubmit="submitManualFoodForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-teal-300">Aggiungi Pasto Manuale (o usa 🎙️ /dieta su Telegram)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <select id="food-meal-type" class="auth-hud-input py-1.5 px-2 text-xs">
+                <option value="Colazione">Colazione</option>
+                <option value="Pranzo">Pranzo</option>
+                <option value="Cena">Cena</option>
+                <option value="Spuntino">Spuntino</option>
+              </select>
+              <input type="text" id="food-desc-input" placeholder="Es. Riso 100g + Pollo 150g" class="auth-hud-input py-1.5 px-2 text-xs sm:col-span-2" required>
+              <input type="number" id="food-kcal-input" placeholder="kcal" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono" required>
+              <input type="number" id="food-prot-input" placeholder="Prot (g)" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono">
+              <input type="number" id="food-carb-input" placeholder="Carb (g)" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono">
+              <input type="number" id="food-fat-input" placeholder="Grassi (g)" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono">
+            </div>
+            <button type="submit" class="btn-tactical btn-tactical--secondary px-4 py-2 text-xs">Registra Pasto</button>
+          </form>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Pasti Registrati Oggi</h3>
+          <div id="nut-sec-logs" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA DRAWER: LIBRERIA ESERCIZI PALESTRA WEBP -->
+    <section id="athlete-exercises-section" role="region" aria-label="Libreria Esercizi Palestra" class="portal-tab-panel space-y-5 hidden">
+      <div class="hud-wizard-shell rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-amber-300">EXERCISE BIOMECHANICS // WEBP</div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2 mt-0.5">
+              <span>🏋️ Libreria Animata Esercizi Palestra</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-mono uppercase text-amber-200">Premium</span>
+            </h2>
+            <p class="text-xs text-slate-300 mt-0.5">Animazioni WebP dedicate esercizio per esercizio con focus tecnico di esecuzione.</p>
+          </div>
+          <input type="search" id="exercise-lib-search" oninput="renderExerciseLibrary()" placeholder="Cerca esercizio..." class="auth-hud-input py-2 px-3 text-xs w-full sm:w-56">
+        </div>
+        <div id="exercise-lib-filters" class="flex flex-wrap gap-2">
+          <button type="button" onclick="setExerciseLibFilter('all')" data-ex-filter="all" class="btn-tactical btn-tactical--primary px-3 py-1.5 text-xs">Tutti</button>
+          <button type="button" onclick="setExerciseLibFilter('lower')" data-ex-filter="lower" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">Lower &amp; Trail</button>
+          <button type="button" onclick="setExerciseLibFilter('upper')" data-ex-filter="upper" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">Upper Body</button>
+          <button type="button" onclick="setExerciseLibFilter('hyrox')" data-ex-filter="hyrox" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">HYROX</button>
+          <button type="button" onclick="setExerciseLibFilter('core')" data-ex-filter="core" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">Core</button>
+        </div>
+        <div id="exercise-lib-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
     <!-- VISTA DRAWER: FERIE & PAUSE (/ferie) -->
     <section id="athlete-vacations-section" role="region" aria-label="Ferie e Pause" class="portal-tab-panel space-y-5 hidden">
       <div class="hud-wizard-shell rounded-2xl p-6 space-y-5">
@@ -4760,6 +4873,172 @@
             </div>`).join("")
           : `<div class="text-slate-400 italic">Nessun pasto registrato oggi. Usa /dieta su Telegram con il microfono per registrare cosa hai mangiato.</div>`;
       }
+      // Aggiorna anche la scheda dedicata #athlete-nutrition-section
+      const secPill = document.getElementById("nut-sec-kcal-pill");
+      if (secPill) secPill.textContent = `${Math.round(cons.kcal || 0)} / ${Math.round(tgt.target_kcal || 0)} kcal (restano ${Math.round(rem.kcal || 0)})`;
+      const secHint = document.getElementById("nut-sec-hint");
+      if (secHint && bal.suggestion) secHint.textContent = bal.suggestion;
+      const goalSel = document.getElementById("nut-goal-select");
+      if (goalSel && tgt.goal) goalSel.value = tgt.goal;
+      const choIn = document.getElementById("nut-trail-cho-input");
+      if (choIn && tgt.trail_carb_g_per_h) choIn.value = String(tgt.trail_carb_g_per_h);
+      const secMacros = document.getElementById("nut-sec-macros");
+      if (secMacros) {
+        const cols = [
+          { lbl: "Proteine", c: cons.protein_g || 0, t: tgt.protein_g || 0, r: rem.protein_g || 0 },
+          { lbl: "Carboidrati", c: cons.carbs_g || 0, t: tgt.carbs_g || 0, r: rem.carbs_g || 0 },
+          { lbl: "Grassi", c: cons.fat_g || 0, t: tgt.fat_g || 0, r: rem.fat_g || 0 },
+        ];
+        secMacros.innerHTML = cols.map((m) => `<div class="p-3 rounded-xl bg-[#10151c] border border-brand-border">
+          <div class="text-slate-400 font-mono">${escapeHtml(m.lbl)}</div>
+          <div class="text-base font-bold text-white mt-0.5">${Math.round(m.c)} / ${Math.round(m.t)}g</div>
+          <div class="text-xs font-mono text-amber-300 mt-0.5">Mancano ${Math.round(m.r)}g</div>
+        </div>`).join("");
+      }
+      const secTrail = document.getElementById("nut-sec-trail-box");
+      if (secTrail) {
+        const tf = nut.trail_fueling || {};
+        if (athleteCapabilities.trail_nutrition_fueling && tf.required) {
+          const sched = (tf.schedule || []).map((s) => `<li><span class="font-mono text-teal-300">${escapeHtml(s.minute)}</span> — ${escapeHtml(s.intake)}</li>`).join("");
+          secTrail.innerHTML = `<div class="font-bold">🏔️ ${escapeHtml(tf.summary || "Trail Fueling")}</div>${sched ? `<ul class="list-disc pl-4 space-y-1">${sched}</ul>` : ""}`;
+          secTrail.classList.remove("hidden");
+        } else {
+          secTrail.innerHTML = `<div class="text-slate-300">🏔️ <strong>Trail Fueling:</strong> sotto 75 min è sufficiente acqua (400-500 ml/h). Per lunghi/gare &gt; 75 min comparirà qui il piano orario ogni 30'.</div>`;
+          secTrail.classList.remove("hidden");
+        }
+      }
+      const secLogs = document.getElementById("nut-sec-logs");
+      if (secLogs) {
+        const logs = Array.isArray(nut.logs) ? nut.logs : [];
+        secLogs.innerHTML = logs.length
+          ? logs.map((l) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#10151c] border border-brand-border">
+              <div class="min-w-0">
+                <div class="text-slate-200 font-semibold">${escapeHtml(l.meal_type || "Pasto")}: <span class="font-normal">${escapeHtml(l.raw_transcript || "Pasto")}</span></div>
+                <div class="text-[11px] font-mono text-slate-400">P ${Math.round(l.protein_g || 0)}g · C ${Math.round(l.carbs_g || 0)}g · G ${Math.round(l.fat_g || 0)}g</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono font-bold text-amber-300">${Math.round(l.kcal || 0)} kcal</span>
+                <button type="button" onclick="deleteFoodLogEntry(${Number(l.id)})" class="px-2 py-1 rounded bg-red-500/15 border border-red-500/35 text-red-200 text-[11px]">Elimina</button>
+              </div>
+            </div>`).join("")
+          : `<div class="text-slate-400 italic">Nessun pasto registrato oggi. Usa 🎙️ /dieta su Telegram o il modulo qui sopra.</div>`;
+      }
+    }
+
+    async function submitNutritionTargetForm(event) {
+      if (event) event.preventDefault();
+      const token = getAthleteToken();
+      if (!token) return;
+      const goal = (document.getElementById("nut-goal-select")?.value || "performance").trim();
+      const cho = Number(document.getElementById("nut-trail-cho-input")?.value || 70);
+      const resp = await fetch(GAS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: "save_nutrition_target", athlete_token: token, target: { goal, trail_carb_g_per_h: cho } })
+      });
+      const res = await resp.json();
+      if (res && res.status === "ok") {
+        renderAthleteNutrition(res);
+        showToast("Impostazioni dieta aggiornate!", "success");
+      }
+    }
+
+    async function submitManualFoodForm(event) {
+      if (event) event.preventDefault();
+      const token = getAthleteToken();
+      if (!token) return;
+      const resp = await fetch(GAS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          action: "log_food_entry",
+          athlete_token: token,
+          meal_type: document.getElementById("food-meal-type")?.value || "Pasto",
+          raw_transcript: document.getElementById("food-desc-input")?.value || "",
+          kcal: Number(document.getElementById("food-kcal-input")?.value || 0),
+          protein_g: Number(document.getElementById("food-prot-input")?.value || 0),
+          carbs_g: Number(document.getElementById("food-carb-input")?.value || 0),
+          fat_g: Number(document.getElementById("food-fat-input")?.value || 0),
+        })
+      });
+      const res = await resp.json();
+      if (res && res.status === "ok") {
+        renderAthleteNutrition(res);
+        const dIn = document.getElementById("food-desc-input");
+        if (dIn) dIn.value = "";
+        showToast("Pasto registrato!", "success");
+      }
+    }
+
+    async function deleteFoodLogEntry(logId) {
+      const token = getAthleteToken();
+      if (!token) return;
+      const resp = await fetch(GAS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: "delete_food_entry", athlete_token: token, log_id: logId })
+      });
+      const res = await resp.json();
+      if (res && res.status === "ok") {
+        renderAthleteNutrition(res);
+        showToast("Pasto eliminato.", "success");
+      }
+    }
+
+    const EXERCISE_WEBP_LIBRARY = [
+      { slug: "bulgarian_split_squat", name: "Bulgarian Split Squat", cat: "lower", cue: "Piede post. su panca, spinta dal tallone anteriore." },
+      { slug: "box_step_up", name: "Box Step-Up", cat: "lower", cue: "Piede intero sul box, sali senza slancio." },
+      { slug: "stacco_rumeno", name: "Stacco Rumeno", cat: "lower", cue: "Ginocchia semi-flesse, bacino indietro, bilanciere vicino alle cosce." },
+      { slug: "squat", name: "Squat", cat: "lower", cue: "Petto aperto, ginocchia in linea, scendi sotto il parallelo." },
+      { slug: "affondi", name: "Affondi / Lunges", cat: "lower", cue: "Passo ampio, ginocchio posteriore a 90°, busto verticale." },
+      { slug: "calf_raise", name: "Calf Raise", cat: "lower", cue: "Estensione completa sulla punta, pausa 1s in alto." },
+      { slug: "panca_piana", name: "Panca Piana", cat: "upper", cue: "Scapole addotte, bilanciere al petto, spinta esplosiva." },
+      { slug: "panca_piana_manubri", name: "Panca Manubri", cat: "upper", cue: "Manubri a 45° rispetto al busto, discesa controllata." },
+      { slug: "lat_machine", name: "Lat Machine", cat: "upper", cue: "Petto in fuori, tira la sbarra al petto alto dai gomiti." },
+      { slug: "lat_machine_avanti", name: "Lat Machine Avanti", cat: "upper", cue: "Presa prona media, scapole depresse, controllo in risalita." },
+      { slug: "shoulder_press", name: "Shoulder Press", cat: "upper", cue: "Core contratto, spingi sopra la testa senza inarcare." },
+      { slug: "rematore", name: "Rematore", cat: "upper", cue: "Schiena neutra a 45°, tira verso l'ombelico." },
+      { slug: "bicipiti", name: "Curl Bicipiti", cat: "upper", cue: "Gomiti fermi ai fianchi, flessione completa." },
+      { slug: "tricipiti", name: "Tricipiti Pushdown", cat: "upper", cue: "Gomiti bloccati ai lati, estendi l'avambraccio." },
+      { slug: "farmer_carry", name: "Farmer Carry", cat: "hyrox", cue: "Spalle basse e compatte, passo rapido e stabile." },
+      { slug: "sled_push", name: "Sled Push", cat: "hyrox", cue: "Corpo a 45°, spinta continua di gambe." },
+      { slug: "sled_pull", name: "Sled Pull", cat: "hyrox", cue: "Baricentro basso, tirata alternata braccio-braccio." },
+      { slug: "wall_ball", name: "Wall Ball", cat: "hyrox", cue: "Squat profondo con palla al petto, lancia al bersaglio." },
+      { slug: "ski_erg", name: "SkiErg", cat: "hyrox", cue: "Parti alto, tira sfruttando flessione d'anca." },
+      { slug: "rowing", name: "RowErg", cat: "hyrox", cue: "Gambe -> schiena -> braccia; ritorno fluido." },
+      { slug: "mcgill_curl_up", name: "McGill Curl-Up", cat: "core", cue: "Una gamba piegata, solleva solo testa e spalle." },
+      { slug: "side_plank", name: "Side Plank", cat: "core", cue: "Gomito sotto la spalla, bacino allineato." },
+      { slug: "bird_dog", name: "Bird-Dog", cat: "core", cue: "Estendi braccio e gamba opposti senza ruotare il bacino." },
+      { slug: "plank", name: "Plank", cat: "core", cue: "Gomiti sotto le spalle, glutei e addome contratti." }
+    ];
+    let currentExerciseLibFilter = "all";
+
+    function setExerciseLibFilter(cat) {
+      currentExerciseLibFilter = cat || "all";
+      document.querySelectorAll("#exercise-lib-filters [data-ex-filter]").forEach((btn) => {
+        const active = btn.getAttribute("data-ex-filter") === currentExerciseLibFilter;
+        btn.className = active ? "btn-tactical btn-tactical--primary px-3 py-1.5 text-xs" : "btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs";
+      });
+      renderExerciseLibrary();
+    }
+
+    function renderExerciseLibrary() {
+      const grid = document.getElementById("exercise-lib-grid");
+      if (!grid) return;
+      const q = (document.getElementById("exercise-lib-search")?.value || "").trim().toLowerCase();
+      const filtered = EXERCISE_WEBP_LIBRARY.filter((e) => {
+        if (currentExerciseLibFilter !== "all" && e.cat !== currentExerciseLibFilter) return false;
+        if (q && !e.name.toLowerCase().includes(q) && !e.cue.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      grid.innerHTML = filtered.map((e) => {
+        const url = `assets/exercises/${e.slug}.webp`;
+        return `<div class="p-3 rounded-xl bg-[#10151c] border border-brand-border space-y-2">
+          <img src="${url}" alt="${escapeHtml(e.name)}" onclick="openExerciseWebpModal('${escapeHtml(e.name.replace(/'/g, ""))}','${url}','${escapeHtml(e.cue.replace(/'/g, ""))}')" class="w-full h-36 object-contain rounded-lg bg-[#0b0e14] border border-brand-border/60 cursor-pointer">
+          <div class="text-sm font-bold text-white">${escapeHtml(e.name)}</div>
+          <div class="text-xs text-slate-300 leading-relaxed">${escapeHtml(e.cue)}</div>
+        </div>`;
+      }).join("");
     }
 
     function renderAthleteGymChecklist(exercises) {
@@ -4882,6 +5161,17 @@
         if (boot.gym_checklist && Array.isArray(boot.gym_checklist.exercises)) {
           renderAthleteGymChecklist(boot.gym_checklist.exercises);
         }
+        const allowDiet = Boolean(athleteCapabilities.personalized_diet);
+        const allowEx = Boolean(athleteCapabilities.gym_webp_animations);
+        ["tab-btn-nutrition", "drawer-nav-nutrition"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("hidden", !allowDiet);
+        });
+        ["tab-btn-exercises", "drawer-nav-exercises"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("hidden", !allowEx);
+        });
+        if (allowEx) renderExerciseLibrary();
         renderAthleteNutrition(boot.nutrition);
         renderAthleteDashboard(athleteLatestData);
         renderSecondaryPortalViews();
@@ -7613,11 +7903,13 @@
       questionnaire: "athlete-questionnaire-section",
       weight: "athlete-weight-section",
       vacations: "athlete-vacations-section",
+      nutrition: "athlete-nutrition-section",
+      exercises: "athlete-exercises-section",
       stats: "athlete-stats-section",
       notifications: "athlete-notifications-section",
       support: "athlete-support-section"
     };
-    const QUICK_TAB_NAMES = ["dashboard", "week", "history", "questionnaire", "garmin", "vacations", "races"];
+    const QUICK_TAB_NAMES = ["dashboard", "week", "history", "questionnaire", "garmin", "vacations", "races", "nutrition", "exercises"];
     const HASH_ROUTE_ALIASES = {
       dashboard: "dashboard",
       today: "dashboard",
@@ -7627,6 +7919,10 @@
       settimana: "week",
       "settimana-entrante": "week",
       "weekly-plan": "week",
+      dieta: "nutrition",
+      nutrizione: "nutrition",
+      esercizi: "exercises",
+      webp: "exercises",
       "weekly_plan": "week",
       "athlete-week-section": "week",
       calendar: "calendar",
