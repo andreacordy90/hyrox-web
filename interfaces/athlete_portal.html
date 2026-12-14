@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="af6bef6b91ec">
+  <meta name="build-sha" content="8a9cbf42981d">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -686,6 +686,11 @@
         padding: 0.625rem 0.875rem;
         font-size: 13px;
       }
+    }
+
+    .portal-tab-btn.hidden,
+    .hud-drawer-item.hidden {
+      display: none !important;
     }
 
     .portal-tab-btn:hover {
@@ -5153,9 +5158,14 @@
           athleteGarminData = boot.garmin_status.garmin || boot.garmin_status.data || boot.garmin_status;
           renderAthleteGarminStatus();
         }
-        if (boot.questionnaire && boot.questionnaire.status === "ok" && boot.questionnaire.questionnaire) {
-          if (typeof applyQuestionnaireToForm === "function") {
-            applyQuestionnaireToForm(boot.questionnaire.questionnaire);
+        if (boot.questionnaire && boot.questionnaire.status === "ok") {
+          athleteQuestionnaire = boot.questionnaire.questionnaire && typeof boot.questionnaire.questionnaire === "object"
+            ? boot.questionnaire.questionnaire
+            : {};
+          questionnaireDraft = parseQuestionnaireFromBackend(athleteQuestionnaire);
+          questionnaireEditing = !isQuestionnaireCompiled(athleteQuestionnaire);
+          if (typeof renderQuestionnaireView === "function") {
+            renderQuestionnaireView();
           }
         }
         if (boot.gym_checklist && Array.isArray(boot.gym_checklist.exercises)) {
@@ -8268,6 +8278,12 @@
         }
       } else if (targetTab === "vacations") {
         renderAthleteVacations();
+      } else if (targetTab === "questionnaire") {
+        if (athleteQuestionnaire && typeof athleteQuestionnaire === "object" && Object.keys(athleteQuestionnaire).length > 0) {
+          if (typeof renderQuestionnaireView === "function") renderQuestionnaireView();
+        } else if (typeof fetchAthleteQuestionnaire === "function") {
+          fetchAthleteQuestionnaire();
+        }
       } else if (["calendar", "weight", "water", "stats", "notifications"].includes(targetTab)) {
         renderSecondaryPortalViews();
       if (athleteLatestData && typeof applyProgressiveTabDisclosure === "function") {
