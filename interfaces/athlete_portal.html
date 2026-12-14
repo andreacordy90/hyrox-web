@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="5f952f0ea3b1">
+  <meta name="build-sha" content="7e02816539c1">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1480,6 +1480,7 @@
             <span id="athlete-workout-subdetail" class="px-2 py-0.5 bg-[#1e252f] border border-brand-border rounded">Target: --</span>
             <span id="athlete-weather" class="px-2 py-0.5 bg-[#1e252f] border border-brand-border rounded text-[#2dd4bf]">Meteo: --</span>
           </div>
+          <div id="athlete-gym-checklist-box" class="hidden mt-3 pt-3 border-t border-brand-border/60 space-y-2"></div>
         </div>
 
         <!-- PRE-WORKOUT BANNER (55 MIN PRIMA) -->
@@ -4655,6 +4656,123 @@
       showToast("Sessione chiusa.", "info");
     }
 
+    let athleteGymChecklist = [];
+
+    function renderAthleteGymChecklist(exercises) {
+      athleteGymChecklist = Array.isArray(exercises) ? exercises : [];
+      const box = document.getElementById("athlete-gym-checklist-box");
+      if (!box) return;
+      if (!athleteGymChecklist.length) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const rowsHtml = athleteGymChecklist.map((ex, i) => {
+        const idx = Number(ex.idx || i + 1);
+        const done = Boolean(ex.done);
+        const needsW = ex.requires_weight !== false;
+        const wVal = ex.weight_kg !== null && ex.weight_kg !== undefined && ex.weight_kg !== "" ? Number(ex.weight_kg) : null;
+        const wLabel = wVal !== null && !Number.isNaN(wVal) ? `${wVal} kg` : "-- kg";
+        const controls = needsW
+          ? `<div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="updatePortalGymWeight(${idx}, -2.5)" class="px-2 py-1 rounded bg-[#1e252f] border border-brand-border text-xs font-mono text-slate-200 hover:border-brand-yellow">-2.5</button>
+              <span class="text-xs font-mono font-bold text-[#f3d87a] min-w-[52px] text-center">${escapeHtml(wLabel)}</span>
+              <button type="button" onclick="updatePortalGymWeight(${idx}, 2.5)" class="px-2 py-1 rounded bg-[#1e252f] border border-brand-border text-xs font-mono text-slate-200 hover:border-brand-yellow">+2.5</button>
+            </div>`
+          : `<span class="text-[11px] font-mono text-slate-400 shrink-0">Corpo libero</span>`;
+        return `<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#10151c]/80 border border-brand-border/70">
+          <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
+            <input type="checkbox" ${done ? "checked" : ""} onchange="togglePortalGymDone(${idx}, this.checked)" class="w-4 h-4 rounded accent-[var(--ds-accent)]">
+            <span class="text-xs font-semibold ${done ? "line-through text-slate-400" : "text-white"} truncate">${escapeHtml(String(ex.name || ""))} <span class="text-slate-400 font-mono">(${escapeHtml(String(ex.sets || 3))}x${escapeHtml(String(ex.reps || "8"))})</span></span>
+          </label>
+          ${controls}
+        </div>`;
+      }).join("");
+      box.innerHTML = `<div class="flex items-center justify-between text-xs font-mono text-[#f3d87a] mb-1"><span><i class="fa-solid fa-dumbbell mr-1.5" aria-hidden="true"></i>Scheda Pesi &amp; Carichi</span><span class="text-slate-400">${athleteGymChecklist.filter((e) => e.done).length}/${athleteGymChecklist.length}</span></div>${rowsHtml}`;
+      box.classList.remove("hidden");
+    }
+
+    async function togglePortalGymDone(idx, done) {
+      const token = getAthleteToken();
+      if (!token) return;
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "save_gym_checklist_item", athlete_token: token, idx, done: Boolean(done) })
+        });
+        const res = await response.json();
+        if (res && res.status === "ok" && Array.isArray(res.exercises)) {
+          renderAthleteGymChecklist(res.exercises);
+        }
+      } catch (_err) {
+        showToast("Errore aggiornamento esercizio.", "warning");
+      }
+    }
+
+    async function updatePortalGymWeight(idx, delta) {
+      const token = getAthleteToken();
+      if (!token) return;
+      const cur = athleteGymChecklist.find((e) => Number(e.idx) === Number(idx));
+      const curW = cur && cur.weight_kg !== null && cur.weight_kg !== undefined && cur.weight_kg !== "" ? Number(cur.weight_kg) : 0;
+      const nextW = Math.max(0, Math.round((curW + Number(delta || 0)) * 2) / 2);
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "save_gym_checklist_item", athlete_token: token, idx, weight_kg: nextW })
+        });
+        const res = await response.json();
+        if (res && res.status === "ok" && Array.isArray(res.exercises)) {
+          renderAthleteGymChecklist(res.exercises);
+        }
+      } catch (_err) {
+        showToast("Errore salvataggio carico.", "warning");
+      }
+    }
+
+    function _applyBootstrapData(boot) {
+      if (!boot || typeof boot !== "object") return false;
+      if (boot.athlete_data && boot.athlete_data.status === "ok" && boot.athlete_data.data) {
+        athleteLatestData = boot.athlete_data.data;
+        if (athleteLatestData.hud_palette && window.UIFeedback && typeof window.UIFeedback.applyPalette === "function") {
+          window.UIFeedback.applyPalette(athleteLatestData.hud_palette, true);
+        }
+        syncNotificationStateFromData(athleteLatestData);
+        if (Array.isArray(boot.races)) {
+          athleteRaces = boot.races;
+          renderAthleteRaces();
+        }
+        if (Array.isArray(boot.vacations)) {
+          athleteVacations = boot.vacations;
+          if (boot.vacations_confirmed !== undefined) {
+            athleteVacationsConfirmed = Boolean(boot.vacations_confirmed);
+            updateVacationsConfirmedBadge();
+          }
+          renderAthleteVacations();
+        }
+        if (boot.garmin_status && boot.garmin_status.status === "ok") {
+          athleteGarminData = boot.garmin_status.garmin || boot.garmin_status.data || boot.garmin_status;
+          renderAthleteGarminStatus();
+        }
+        if (boot.questionnaire && boot.questionnaire.status === "ok" && boot.questionnaire.questionnaire) {
+          if (typeof applyQuestionnaireToForm === "function") {
+            applyQuestionnaireToForm(boot.questionnaire.questionnaire);
+          }
+        }
+        if (boot.gym_checklist && Array.isArray(boot.gym_checklist.exercises)) {
+          renderAthleteGymChecklist(boot.gym_checklist.exercises);
+        }
+        renderAthleteDashboard(athleteLatestData);
+        renderSecondaryPortalViews();
+        if (typeof applyProgressiveTabDisclosure === "function") {
+          applyProgressiveTabDisclosure(athleteLatestData);
+        }
+        return true;
+      }
+      return false;
+    }
+
     async function fetchAthleteData(options = {}) {
       const token = getAthleteToken();
       if (!token) {
@@ -4664,7 +4782,18 @@
         return false;
       }
 
-      const useOverlayLoader = options.showLoader !== false && !introActive;
+      let renderedFromCache = false;
+      try {
+        const rawCache = sessionStorage.getItem("hyrox_portal_bootstrap_v1");
+        if (rawCache) {
+          const parsedCache = JSON.parse(rawCache);
+          if (parsedCache && parsedCache.token === token && (Date.now() - Number(parsedCache.ts || 0)) < 120000) {
+            renderedFromCache = _applyBootstrapData(parsedCache.payload);
+          }
+        }
+      } catch (_e) {}
+
+      const useOverlayLoader = options.showLoader !== false && !introActive && !renderedFromCache;
       let loaderOwned = false;
       isDataLoading = true;
       if (useOverlayLoader && typeof showHudLoader === "function") {
@@ -4672,17 +4801,42 @@
         loaderOwned = true;
       }
 
-      const secondaryPromise = Promise.allSettled([
-        fetchAthleteRaces(false),
-        fetchAthleteVacations(false),
-        fetchAthleteQuestionnaire(),
-        fetchAthleteGarminStatus(true)
-      ]);
-
       let didSucceed = false;
       let isUnauthorized = false;
 
       try {
+        const bootResp = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "athlete_portal_bootstrap", athlete_token: token })
+        });
+        const bootRes = await bootResp.json();
+        if (bootRes && bootRes.status === "ok" && _applyBootstrapData(bootRes)) {
+          try {
+            sessionStorage.setItem("hyrox_portal_bootstrap_v1", JSON.stringify({ token, ts: Date.now(), payload: bootRes }));
+          } catch (_e) {}
+          if (window.__initialWeeklyPlanningModal) {
+            window.__initialWeeklyPlanningModal = false;
+            if (typeof openWeeklyPlanningModal === "function") {
+              openWeeklyPlanningModal();
+            }
+          }
+          didSucceed = true;
+          return true;
+        }
+        if (bootRes && bootRes.status === "unauthorized") {
+          isUnauthorized = true;
+          logoutAthlete();
+          showAuthError("Sessione scaduta o non valida. Richiedi un nuovo accesso.");
+          return false;
+        }
+
+        const secondaryPromise = Promise.allSettled([
+          fetchAthleteRaces(false),
+          fetchAthleteVacations(false),
+          fetchAthleteQuestionnaire(),
+          fetchAthleteGarminStatus(true)
+        ]);
         const response = await fetch(GAS_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain" },
