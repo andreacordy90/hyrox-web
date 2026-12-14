@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="3ec47d25d9ab">
+  <meta name="build-sha" content="e26c1b72074a">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HYROX & UTMB Coach HQ | Coach</title>
@@ -740,7 +740,7 @@
               </span>
             </div>
             <p id="weekly-adaptation-subtitle" class="text-xs text-slate-300 mt-1">
-              Analisi disaccoppiata a 3 pilastri (Corsa / Trail, Forza / Palestra, Readiness / ACWR) con aggiornamento 1-Tap su Google Sheets.
+              Analisi disaccoppiata a 3 pilastri (Corsa / Trail, Forza / Palestra, Readiness / ACWR) con aggiornamento 1-Tap del piano settimanale.
             </p>
           </div>
           <div id="weekly-adaptation-selector-wrap" class="hidden flex items-center gap-2 shrink-0">
@@ -810,10 +810,10 @@
         <!-- AZIONE TATTICA 1-TAP -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
           <p id="adaptation-summary-note" class="text-xs text-slate-300">
-            Conferma per applicare l'adattamento nella Colonna A del foglio atleta.
+            Conferma per applicare l'adattamento direttamente al piano salvato dell'atleta.
           </p>
           <button type="button" id="btn-approve-adaptation" onclick="approveWeeklyAdaptation()" class="btn-tactical btn-tactical--primary min-h-[44px] w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition shrink-0">
-            <span>✅ Approva e Aggiorna Foglio</span>
+            <span>✅ Approva e Aggiorna Piano</span>
           </button>
         </div>
       </section>
@@ -948,7 +948,7 @@
             <h3 class="text-lg font-bold text-white flex items-center gap-2">
               <i class="fa-solid fa-user-clock text-amber-400" aria-hidden="true"></i> Richieste di Iscrizione in Attesa di Tua Validazione
             </h3>
-            <p class="text-xs text-slate-300">Verifica i dati inseriti dall'atleta prima di attivarlo nel sistema e clonare il suo foglio Google Drive.</p>
+            <p class="text-xs text-slate-300">Verifica i dati inseriti dall'atleta prima di attivarlo nel sistema e abilitare il suo profilo.</p>
           </div>
           <span id="queue-count" class="self-start sm:self-auto shrink-0 px-3 py-1 bg-amber-500/10 border border-amber-500/20 text-amber-300 rounded-lg text-xs font-semibold">
             0 Richieste Pendenti
@@ -1998,7 +1998,7 @@
         }
         if (approveBtn) {
           approveBtn.disabled = false;
-          approveBtn.innerHTML = '<span>✅ Approva e Aggiorna Foglio</span>';
+          approveBtn.innerHTML = '<span>✅ Approva e Aggiorna Piano</span>';
         }
         return;
       }
@@ -2090,10 +2090,10 @@
       if (approveBtn) {
         if (proposal.approved) {
           approveBtn.disabled = true;
-          approveBtn.innerHTML = '<span>✅ Foglio Aggiornato</span>';
+          approveBtn.innerHTML = '<span>✅ Piano Aggiornato</span>';
         } else {
           approveBtn.disabled = false;
-          approveBtn.innerHTML = '<span>✅ Approva e Aggiorna Foglio</span>';
+          approveBtn.innerHTML = '<span>✅ Approva e Aggiorna Piano</span>';
         }
       }
     }
@@ -2109,7 +2109,7 @@
         if (window.UIFeedback) {
           UIFeedback.toast({
             title: "Nessuna proposta attiva",
-            message: "Seleziona un atleta con variazioni settimanali proposte prima di aggiornare il foglio.",
+            message: "Seleziona un atleta con variazioni settimanali proposte prima di aggiornare il piano.",
             type: "warning"
           });
         }
@@ -2130,7 +2130,7 @@
       const originalHtml = btn ? btn.innerHTML : "";
       if (btn) {
         btn.disabled = true;
-        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>Aggiornamento Foglio...</span>';
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> <span>Aggiornamento Piano...</span>';
       }
 
       try {
@@ -2165,7 +2165,7 @@
             const count = res.updated_count != null ? res.updated_count : updates.length;
             UIFeedback.toast({
               title: "Adattamento Applicato",
-              message: `${escapeHtml(proposal.athlete_name)}: aggiornate ${escapeHtml(String(count))} celle su Google Sheets.`,
+              message: `${escapeHtml(proposal.athlete_name)}: aggiornate ${escapeHtml(String(count))} sedute nel piano salvato.`,
               type: "success",
               duration: 6000
             });
@@ -3705,7 +3705,7 @@
       const telegramNote = cleanChatId
         ? "• Verrà attivato il bot Telegram per l'atleta\n• Riceverà il link di benvenuto"
         : "• Verrà generato un link d'invito Telegram personale da inoltrare all'atleta";
-      const confirmApproval = confirm(`Vuoi convalidare l'atleta ${name}?\n\n• Verrà clonato il Master Plan in Google Drive\n${telegramNote}`);
+      const confirmApproval = confirm(`Vuoi convalidare e attivare l'atleta ${name}?\n\n• Il profilo verrà attivato nel database del sistema\n${telegramNote}`);
       if (!confirmApproval) return;
 
       const btn = btnEl || document.querySelector(`#applicant-card-${reqId} button[data-action="approve"]`);
@@ -3715,7 +3715,7 @@
         btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Approvazione...';
       }
       if (typeof showHudLoader === "function") {
-        showHudLoader("APPROVAZIONE ATLETA...", "CLONAZIONE MASTER PLAN E ATTIVAZIONE PROFILO");
+        showHudLoader("APPROVAZIONE ATLETA...", "ATTIVAZIONE PROFILO E ABILITAZIONE ACCESSI");
       }
 
       const approvePayload = {
@@ -3792,8 +3792,8 @@
         UIFeedback.toast({
           title: `Atleta ${escapeHtml(name)} convalidato!`,
           message: inviteLink
-            ? `Foglio Google Drive creato. Copia il link d'invito Telegram mostrato qui sopra e inoltralo a ${escapeHtml(name)}.`
-            : `Foglio Google Drive creato. Token invito: ${escapeHtml(inviteToken)}.`,
+            ? `Profilo atleta attivato. Copia il link d'invito Telegram mostrato qui sopra e inoltralo a ${escapeHtml(name)}.`
+            : `Profilo atleta attivato. Token invito: ${escapeHtml(inviteToken)}.`,
           type: "success",
           duration: 7000
         });
@@ -3801,7 +3801,7 @@
         hideInviteLinkPanel();
         UIFeedback.toast({
           title: `Atleta ${escapeHtml(name)} convalidato!`,
-          message: `Foglio Google Drive clonato in 'Coaching Atleti / ${escapeHtml(name)}' e messaggio inviato su Telegram (Chat ID: ${escapeHtml(cleanChatId)}).`,
+          message: `Profilo di '${escapeHtml(name)}' attivato nel sistema e abilitato su Telegram (Chat ID: ${escapeHtml(cleanChatId)}).`,
           type: "success",
           duration: 6000
         });
@@ -3825,7 +3825,7 @@
       const entry = normalizedApplicantsById[String(reqId)] || {};
       const athleteName = String(entry.name || "questo atleta").trim();
       const athleteChat = String(entry.chatId || "").trim();
-      if (!confirm(`Vuoi davvero rifiutare la richiesta di iscrizione di ${athleteName}? Lo stato verrà impostato come RIFIUTATO nel foglio.`)) {
+      if (!confirm(`Vuoi davvero rifiutare la richiesta di iscrizione di ${athleteName}? Lo stato verrà impostato come RIFIUTATO.`)) {
         return;
       }
       if (!isAuthenticated || !CURRENT_TOKEN) {
@@ -3847,7 +3847,7 @@
       }
       let rejectedOk = false;
       if (typeof showHudLoader === "function") {
-        showHudLoader("RIFIUTO CANDIDATURA...", "AGGIORNAMENTO STATO SU GOOGLE SHEETS");
+        showHudLoader("RIFIUTO CANDIDATURA...", "AGGIORNAMENTO STATO CANDIDATURA");
       }
 
       try {
@@ -3878,7 +3878,7 @@
           if (window.UIFeedback) {
             UIFeedback.toast({
               title: "Errore rifiuto candidatura",
-              message: escapeHtml((data && data.message) || "Impossibile aggiornare lo stato nel foglio."),
+              message: escapeHtml((data && data.message) || "Impossibile aggiornare lo stato della candidatura."),
               type: "error"
             });
           }
@@ -3894,7 +3894,7 @@
         if (window.UIFeedback) {
           UIFeedback.toast({
             title: "Richiesta rifiutata",
-            message: `Candidatura di ${escapeHtml(athleteName)} rifiutata (Stato: RIFIUTATO nel foglio).`,
+            message: `Candidatura di ${escapeHtml(athleteName)} rifiutata (Stato: RIFIUTATO).`,
             type: "info"
           });
         }
@@ -4451,7 +4451,7 @@
       if (mode === "full") {
         varWarnEl.className = "mt-2 text-xs text-rose-200 bg-rose-500/15 border border-rose-500/40 rounded-lg px-3 py-2";
         varWarnEl.classList.remove("hidden");
-        varWarnEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-rose-400 mr-1.5" aria-hidden="true"></i><strong>Sconsigliato con Orari Variabili ON:</strong> la modalità <em>Piano Completo</em> sovrascrive l\'intero foglio e fissa gli orari attuali su 12 settimane future. Usa <strong>Settimana Corrente</strong>.';
+        varWarnEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation text-rose-400 mr-1.5" aria-hidden="true"></i><strong>Sconsigliato con Orari Variabili ON:</strong> la modalità <em>Piano Completo</em> sovrascrive l\'intero piano e fissa gli orari attuali su 12 settimane future. Usa <strong>Settimana Corrente</strong>.';
       } else {
         varWarnEl.className = "mt-2 text-xs text-sky-200 bg-sky-500/10 border border-sky-500/30 rounded-lg px-3 py-2";
         varWarnEl.classList.remove("hidden");
@@ -4633,7 +4633,7 @@
         if (window.UIFeedback) {
           UIFeedback.toast({
             title: "Target atleta mancante",
-            message: "Impossibile identificare Chat ID o Foglio Google dell'atleta.",
+            message: "Impossibile identificare il profilo o il Chat ID dell'atleta.",
             type: "warning"
           });
         }
@@ -5614,8 +5614,8 @@
             UIFeedback.toast({
               title: `Offboarding completato (${escapeHtml(data.name || athleteName)})`,
               message: trashSheets
-                ? "Accessi revocati e fogli Google spostati nel cestino Drive."
-                : "Token portale, Telegram e Garmin revocati. Fogli Google archiviati su Drive.",
+                ? "Accessi revocati e dati archiviati/rimossi."
+                : "Token portale, Telegram e Garmin revocati. Storico conservato nel database.",
               type: "success",
               duration: 6000
             });
@@ -6478,7 +6478,7 @@
           <div class="space-y-1">
             <span class="block text-xs font-bold text-white">Sola revoca accessi (Consigliato / Default)</span>
             <span class="block text-xs text-slate-300 leading-relaxed">
-              Revoca token portale, disattiva Telegram e rimuove credenziali Garmin; i fogli Google Sheets restano archiviati su Google Drive.
+              Revoca token portale, disattiva Telegram e rimuove credenziali Garmin; lo storico allenamenti resta archiviato nel database.
             </span>
           </div>
         </label>
@@ -6488,7 +6488,7 @@
           <div class="space-y-1">
             <span class="block text-xs font-bold text-rose-200">Eliminazione completa</span>
             <span class="block text-xs text-rose-200/90 leading-relaxed">
-              Oltre alla revoca accessi, sposta nel cestino di Google Drive la cartella/fogli dell'atleta.
+              Oltre alla revoca accessi, rimuove i dati operativi dell'atleta dall'archivio attivo.
             </span>
           </div>
         </label>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="3ec47d25d9ab">
+  <meta name="build-sha" content="e26c1b72074a">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -99,7 +99,7 @@
             🏋️ Visualizzatore Piani &amp; Macrocicli Atleti
           </h1>
           <p class="muted-txt text-xs text-slate-400 m-0">
-            Coach: <strong class="text-slate-200 heading-txt">Coach</strong> · Vista stile Sandbox (Ciclo completo <code>Base → Build → Peak → Taper → Race</code> + Piano Reale su Foglio)
+            Coach: <strong class="text-slate-200 heading-txt">Coach</strong> · Vista stile Sandbox (Ciclo completo <code>Base → Build → Peak → Taper → Race</code> + Piano Salvato)
           </p>
         </div>
       </div>
@@ -494,7 +494,7 @@
             </div>
             <div>
               <div class="heading-txt text-sm font-bold text-white">Caricamento Piani &amp; Dossier Atleti...</div>
-              <div class="muted-txt text-xs text-slate-400">Lettura roster, gare, ferie e dati aggiornati da Google Sheets</div>
+              <div class="muted-txt text-xs text-slate-400">Lettura roster, gare, ferie e dati aggiornati dal database</div>
             </div>
           </div>
           <div class="plans-progress-track"><div class="plans-progress-bar"></div></div>
@@ -610,7 +610,7 @@
       if (typeof confirm === "function") {
         const okConfirm = confirm(
           `Rigenerare il piano completo di ${ath.name || "questo atleta"} a partire da LUNEDÌ PROSSIMO?\n\n` +
-          `• Storico passato e settimana corrente sul foglio restano INTATTI.\n` +
+          `• Storico passato e settimana corrente salvati restano INTATTI.\n` +
           `• Tutte le settimane future verranno aggiornate con il piano multi-gara del motore.`
         );
         if (!okConfirm) return;
@@ -956,7 +956,7 @@
         }
         const hasDiffRow = Boolean(d.sheet_workout && d.matches_sheet === false);
         const sheetDiffLine = hasDiffRow
-          ? `<div class="mt-1 px-2 py-1 rounded bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-200"><span class="font-semibold">📄 Sul foglio:</span> ${escapeHtml(d.sheet_workout)}${d.sheet_readiness ? ` · ${escapeHtml(d.sheet_readiness)}` : ""}${d.sheet_score ? ` · Voto ${escapeHtml(d.sheet_score)}` : ""}</div>`
+          ? `<div class="mt-1 px-2 py-1 rounded bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-200"><span class="font-semibold">💾 Salvato:</span> ${escapeHtml(d.sheet_workout)}${d.sheet_readiness ? ` · ${escapeHtml(d.sheet_readiness)}` : ""}${d.sheet_score ? ` · Voto ${escapeHtml(d.sheet_score)}` : ""}</div>`
           : (d.sheet_workout && d.sheet_score ? `<div class="mt-0.5 text-xs text-emerald-300">✅ Allineato al foglio · Voto ${escapeHtml(d.sheet_score)}</div>` : "");
         return `<tr>
           <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(d.day_name || "")} ${escapeHtml(d.dd_mm || "")}</td>
@@ -967,7 +967,7 @@
           <td class="px-2 py-1 text-slate-400">${escapeHtml(d.note || "")}</td>
         </tr>`;
       }).join("");
-      const colHeader = role === "past" ? "Seduta Registrata su Foglio" : "Seduta (Nuovo Piano Motore)";
+      const colHeader = role === "past" ? "Seduta Registrata" : "Seduta (Nuovo Piano Motore)";
       return `${syncNoticeHtml}<div class="table-wrap overflow-x-auto rounded-xl border border-slate-800 mt-2">
         <table>
           <caption class="sr-only">${escapeHtml(captionText || "Dettaglio settimanale")}</caption>
@@ -1213,7 +1213,7 @@
       const sections = Array.isArray(det && det.sheet_weeks) ? det.sheet_weeks : [];
       if (sections.length === 0) {
         return `<div class="panel-sub rounded-xl bg-slate-950/60 border border-slate-800 p-3 text-xs text-slate-400">
-          Nessun allenamento trovato su <code>Allenamento generale</code>. Usa <strong>Genera Sett. Corrente</strong> per scrivere la settimana sul foglio.
+          Nessun allenamento salvato trovato. Usa <strong>Genera Sett.</strong> per scrivere la settimana nel piano.
         </div>`;
       }
       const todayIso = String((det && det.today_iso) || "").slice(0, 10);
@@ -1247,7 +1247,7 @@
           <summary class="text-xs font-mono font-semibold ${isCurr ? 'text-cyan-300' : 'text-amber-300'}">${isCurr ? "▶ SETTIMANA CORRENTE · " : ""}${escapeHtml(sec.header || "Settimana")} (${(sec.rows || []).length} righe)</summary>
           <div class="table-wrap overflow-x-auto mt-2 rounded-lg border border-slate-800">
             <table>
-              <thead><tr><th>Giorno</th><th>Seduta sul Foglio</th><th>Semaforo</th><th>Note / Adattamenti</th><th>Voto</th></tr></thead>
+              <thead><tr><th>Giorno</th><th>Seduta Salvata</th><th>Semaforo</th><th>Note / Adattamenti</th><th>Voto</th></tr></thead>
               <tbody>${rowsHtml}</tbody>
             </table>
           </div>
@@ -1616,7 +1616,7 @@
         bodyHtml = `<div role="status" aria-live="polite" class="panel-sub rounded-xl bg-slate-950/60 border border-cyan-500/30 p-4 space-y-3">
           <div class="flex items-center gap-2.5 text-xs text-cyan-300 font-semibold">
             <i class="fa-solid fa-circle-notch fa-spin text-cyan-400 text-sm" aria-hidden="true"></i>
-            <span>Caricamento piano, gare, ferie e attività Garmin da Google Sheets...</span>
+            <span>Caricamento piano, gare, ferie e attività Garmin dal database...</span>
           </div>
           <div class="plans-progress-track"><div class="plans-progress-bar"></div></div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 animate-pulse">
@@ -1643,7 +1643,7 @@
         const cardTabs = `<div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden flex-wrap">
             <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'cycle')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'cycle' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🔭 Proiezione Ciclo (${(plan && plan.total_weeks) || 0}w)</button>
-            <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'sheet')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'sheet' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">📋 Su Foglio (${(det.sheet_weeks || []).length} sett.)</button>
+            <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'sheet')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'sheet' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">📋 Piano Salvato (${(det.sheet_weeks || []).length} sett.)</button>
             <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'dossier')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'dossier' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🗂️ Dossier (${racesCount}G · ${vacsCount}F · ${actsCount}A)</button>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
