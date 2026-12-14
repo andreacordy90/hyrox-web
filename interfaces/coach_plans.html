@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="e7225d2cb749">
+  <meta name="build-sha" content="3ec47d25d9ab">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -641,6 +641,38 @@
       }
     }
 
+    async function quickSyncGarminAthlete(key) {
+      const ath = rosterAthletes.find(x => String(x.chat_id || x.user_id || x.sheet_id || x.name || "") === key);
+      if (!ath) return;
+      const payload = { action: "coach_request_garmin_sync", coach_token: COACH_TOKEN };
+      if (ath.chat_id) payload.chat_id = String(ath.chat_id);
+      if (ath.sheet_id) payload.sheet_id = String(ath.sheet_id);
+      if (ath.name) payload.name = String(ath.name);
+      try {
+        const res = await callCoachApi(payload);
+        if (res && (res.ok || res.status === "ok")) {
+          if (window.UIFeedback) {
+            UIFeedback.toast({
+              title: `Sync Garmin accodato per ${escapeHtml(ath.name || "atleta")}`,
+              message: "Il bot sta inviando il piano aggiornato su Garmin Connect.",
+              type: "success",
+            });
+          }
+          await loadSingleAthletePlan(ath, true);
+        } else if (window.UIFeedback) {
+          UIFeedback.toast({
+            title: "Errore sync Garmin",
+            message: escapeHtml((res && res.message) || "Impossibile avviare la sincronizzazione Garmin"),
+            type: "error",
+          });
+        }
+      } catch (err) {
+        if (window.UIFeedback) {
+          UIFeedback.toast({ title: "Errore sync Garmin", message: escapeHtml(err.message || "Errore di rete"), type: "error" });
+        }
+      }
+    }
+
     async function quickGenerateCurrentWeek(key) {
       const ath = rosterAthletes.find((a) => getAthleteKey(a) === key);
       if (!ath) return;
@@ -887,10 +919,10 @@
       const syncNoticeHtml = hasSheetDiff
         ? `<div class="mt-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <strong>ℹ️ Differenza con il Foglio Reale (${syncSum.diff_days}/${syncSum.sheet_days} giorni):</strong> sopra vedi il <em>Nuovo Piano Motore</em>; sotto in <span class="text-cyan-300 font-semibold">📄 Sul foglio</span> ciò che è attualmente salvato su Google Sheets.
+              <strong>ℹ️ Differenza con il Piano Salvato (${syncSum.diff_days}/${syncSum.sheet_days} giorni):</strong> sopra vedi l'anteprima <em>Nuovo Piano Motore</em>; sotto in <span class="text-cyan-300 font-semibold">💾 Salvato</span> ciò che è attualmente salvato nel sistema.
             </div>
             ${athleteKey ? `<div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-              <button type="button" onclick="setCardViewMode('${escapeHtml(athleteKey)}', 'sheet')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/35 text-xs font-semibold">📋 Vedi Su Foglio</button>
+              <button type="button" onclick="setCardViewMode('${escapeHtml(athleteKey)}', 'sheet')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/35 text-xs font-semibold">📋 Vedi Piano Salvato</button>
               ${role === "current"
                 ? `<button type="button" onclick="quickGenerateCurrentWeek('${escapeHtml(athleteKey)}')" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">⚡ Allinea Sett. Corrente</button>`
                 : `<button type="button" onclick="quickGenerateFromNextWeek('${escapeHtml(athleteKey)}')" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-semibold">📅 Genera da Sett. Prossima</button>`}
@@ -1558,6 +1590,8 @@
 
       const safeSheetUrl = (det && det.spreadsheet_url) || (ath.sheet_id ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(ath.sheet_id)}/edit` : "");
       const phaseCls = plan && PHASE_STYLES[plan.current_phase] ? PHASE_STYLES[plan.current_phase] : "bg-slate-800 text-slate-300 border-slate-700";
+      const garminDriftCount = Number((det && det.garmin_drift_count != null ? det.garmin_drift_count : ath.garmin_drift_count) || 0);
+      const isGarminOutOfSync = garminDriftCount > 0 || Boolean(det && det.plan_generation_id && det.garmin_aligned === false);
 
       const headerRight = `
         <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -1565,13 +1599,15 @@
           <button type="button" ${isLoading ? "disabled" : ""} onclick="loadSingleAthletePlan(rosterAthletes.find(x => String(x.chat_id || x.user_id || x.sheet_id || x.name || '') === '${escapeHtml(key)}'), true)" class="chip-btn min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isLoading ? "opacity-75 cursor-wait" : ""}">
             ${isLoading ? '<i class="fa-solid fa-circle-notch fa-spin text-cyan-400" aria-hidden="true"></i> Caricamento...' : (det ? "🔄 Aggiorna" : "📥 Carica Piano")}
           </button>
-          <button type="button" ${isGenerating ? "disabled" : ""} onclick="quickGenerateCurrentWeek('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGenerating ? "opacity-75 cursor-wait" : ""}" title="Rigenera e scrive sul foglio solo la settimana corrente">
+          <button type="button" ${isGenerating ? "disabled" : ""} onclick="quickGenerateCurrentWeek('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGenerating ? "opacity-75 cursor-wait" : ""}" title="Rigenera e salva nel sistema solo la settimana corrente">
             ${isGenerating ? '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Genero...' : "⚡ Genera Sett."}
           </button>
-          <button type="button" ${isGenerating ? "disabled" : ""} onclick="quickGenerateFromNextWeek('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGenerating ? "opacity-75 cursor-wait" : ""}" title="Preserva storico e settimana corrente sul foglio e genera il piano completo da lunedì prossimo">
+          <button type="button" ${isGenerating ? "disabled" : ""} onclick="quickGenerateFromNextWeek('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGenerating ? "opacity-75 cursor-wait" : ""}" title="Preserva storico e settimana corrente e genera il piano completo da lunedì prossimo">
             ${isGenerating ? '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>' : "📅 Da Sett. Prossima"}
           </button>
-          ${safeSheetUrl ? `<a href="${escapeHtml(safeSheetUrl)}" target="_blank" rel="noopener noreferrer" class="chip-btn min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 text-xs font-semibold inline-flex items-center gap-1 transition">📄 Foglio</a>` : ""}
+          <button type="button" onclick="quickSyncGarminAthlete('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGarminOutOfSync ? "bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/50 shadow-sm animate-pulse" : "bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35"}" title="${isGarminOutOfSync ? "Garmin NON allineato al piano attuale: clicca per inviare gli allenamenti ora" : "Garmin allineato — clicca per forzare la sincronizzazione"}">
+            ${isGarminOutOfSync ? "⚠️ Allinea Garmin" : "⌚ Sync Garmin"}
+          </button>
         </div>
       `;
 
@@ -1611,7 +1647,10 @@
             <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'dossier')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'dossier' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🗂️ Dossier (${racesCount}G · ${vacsCount}F · ${actsCount}A)</button>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
-            ${det.plan_generation_id ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-mono font-semibold" title="Codice progressivo univoco dell'ultima generazione piano sul foglio">🆔 Piano ${escapeHtml(det.plan_generation_id)}</span>` : ""}
+            ${det.plan_generation_id ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-mono font-semibold" title="Codice progressivo univoco dell'ultima generazione piano">🆔 Piano ${escapeHtml(det.plan_generation_id)}</span>` : ""}
+            ${isGarminOutOfSync
+              ? `<span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs font-semibold" title="Il piano salvato è più recente dell'ultima sincronizzazione Garmin">⚠️ Garmin non allineato</span>`
+              : (det.plan_generation_id ? `<span class="px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 text-xs font-semibold">✅ Garmin allineato</span>` : "")}
             <span class="muted-txt text-xs font-mono text-slate-400">Inizio ciclo: ${escapeHtml(det.cycle_start_date || "—")}</span>
           </div>
         </div>`;
