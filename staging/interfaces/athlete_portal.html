@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="424dc8bf0f17">
+  <meta name="build-sha" content="10e3a3f06e65">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -42,6 +42,7 @@
   <link rel="icon" type="image/jpeg" href="assets/logo/00.jpeg">
   <link rel="apple-touch-icon" href="assets/logo/00.jpeg">
   <script src="assets/ui-feedback.js"></script>
+  <script src="assets/portal-common.js"></script>
   <style>
     body { font-family: var(--ds-font-sans); background-color: var(--ds-bg); color: var(--ds-text); }
     .font-teko { font-family: var(--ds-font-display); }
@@ -1279,6 +1280,20 @@
             </span>
             <span class="hud-drawer-cmd-badge">/peso</span>
           </button>
+          <button type="button" id="drawer-nav-nutrition" data-drawer-tab="nutrition" onclick="navigateFromDrawer('nutrition')" class="hud-drawer-item hidden">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span aria-hidden="true">🥗</span>
+              <span class="truncate">Dieta &amp; Trail Fueling</span>
+            </span>
+            <span class="hud-drawer-cmd-badge">/dieta</span>
+          </button>
+          <button type="button" id="drawer-nav-exercises" data-drawer-tab="exercises" onclick="navigateFromDrawer('exercises')" class="hud-drawer-item hidden">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span aria-hidden="true">🏋️</span>
+              <span class="truncate">Libreria Esercizi</span>
+            </span>
+            <span class="hud-drawer-cmd-badge">WebP</span>
+          </button>
         </div>
 
         <div class="space-y-1.5">
@@ -1427,6 +1442,14 @@
         <span aria-hidden="true">🏁</span>
         <span>Gare</span>
       </button>
+      <button type="button" id="tab-btn-nutrition" role="tab" aria-selected="false" aria-controls="athlete-nutrition-section" data-portal-tab="nutrition" onclick="switchPortalTab('nutrition')" class="portal-tab-btn hidden">
+        <span aria-hidden="true">🥗</span>
+        <span>Dieta &amp; Trail</span>
+      </button>
+      <button type="button" id="tab-btn-exercises" role="tab" aria-selected="false" aria-controls="athlete-exercises-section" data-portal-tab="exercises" onclick="switchPortalTab('exercises')" class="portal-tab-btn hidden">
+        <span aria-hidden="true">🏋️</span>
+        <span>Esercizi</span>
+      </button>
     </nav>
 
     <!-- BANNER SESSIONE GARMIN SCADUTA (ISSUE #370) -->
@@ -1479,6 +1502,7 @@
             <span id="athlete-workout-subdetail" class="px-2 py-0.5 bg-[#1e252f] border border-brand-border rounded">Target: --</span>
             <span id="athlete-weather" class="px-2 py-0.5 bg-[#1e252f] border border-brand-border rounded text-[#2dd4bf]">Meteo: --</span>
           </div>
+          <div id="athlete-gym-checklist-box" class="hidden mt-3 pt-3 border-t border-brand-border/60 space-y-2"></div>
         </div>
 
         <!-- PRE-WORKOUT BANNER (55 MIN PRIMA) -->
@@ -1544,6 +1568,36 @@
             </button>
           </div>
           <span class="text-xs text-slate-400">Auto-calibrato su algoritmo clinico</span>
+        </div>
+      </div>
+
+      <!-- NUTRIZIONE & TRAIL FUELING (SOLO PREMIUM) -->
+      <div id="athlete-nutrition-card" class="hidden glass-card rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-utensils text-amber-300" aria-hidden="true"></i>
+              <span>Dieta Personalizzata &amp; Trail Fueling</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-mono uppercase text-amber-200">Premium</span>
+            </h3>
+            <p id="nutrition-balance-hint" class="text-xs text-slate-300 mt-0.5">Calibrazione automatica su allenamento e diario vocale Telegram (/dieta).</p>
+          </div>
+          <span id="nutrition-kcal-pill" class="px-3 py-1 rounded-full bg-[#10151c] border border-brand-border text-xs font-mono font-bold text-amber-300">-- / -- kcal</span>
+        </div>
+        <div id="nutrition-macros-grid" class="grid grid-cols-3 gap-2 text-center text-xs"></div>
+        <div id="nutrition-trail-fueling-box" class="hidden p-3 rounded-xl bg-teal-500/10 border border-teal-400/30 text-xs text-teal-100 space-y-1"></div>
+        <div id="nutrition-food-logs" class="space-y-1.5 text-xs"></div>
+      </div>
+
+      <!-- MODALE ANTEPRIMA ANIMAZIONE WEBP ESERCIZIO (SOLO PREMIUM) -->
+      <div id="exercise-webp-modal" class="hidden fixed inset-0 z-50 bg-black/75 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="exercise-webp-modal-title" onclick="if(event.target===this)closeExerciseWebpModal()">
+        <div class="bg-[#131922] border border-brand-border rounded-2xl max-w-md w-full p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="exercise-webp-modal-title" class="text-sm font-bold text-white">Esecuzione Esercizio</h3>
+            <button type="button" onclick="closeExerciseWebpModal()" class="px-2.5 py-1 rounded-lg bg-[#1e252f] text-xs text-slate-300">Chiudi</button>
+          </div>
+          <img id="exercise-webp-modal-img" src="" alt="Animazione esercizio" class="w-full rounded-xl border border-brand-border bg-[#10151c]">
+          <p id="exercise-webp-modal-sub" class="text-xs text-slate-300 font-mono"></p>
         </div>
       </div>
 
@@ -2327,6 +2381,18 @@
               <span class="text-xs font-mono text-slate-400">Orario inizio e durata massima per ciascun giorno</span>
             </div>
             <div class="space-y-2" id="q-weekly-schedule-grid">
+              <datalist id="external-activity-presets">
+                <option value="Pilates"></option>
+                <option value="Spinning"></option>
+                <option value="Padel"></option>
+                <option value="Tennis"></option>
+                <option value="Calcetto"></option>
+                <option value="Nuoto libero"></option>
+                <option value="CrossFit / Funzionale"></option>
+                <option value="Yoga / Mobilità"></option>
+                <option value="Arrampicata"></option>
+                <option value="Camminata / Trekking"></option>
+              </datalist>
               <!-- Lunedì -->
               <div class="grid grid-cols-1 sm:grid-cols-4 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="monday">
                 <div class="flex items-center gap-2">
@@ -3171,6 +3237,114 @@
       </div>
     </section>
 
+    <!-- VISTA DRAWER: DIETA PERSONALIZZATA & TRAIL FUELING (/dieta) -->
+    <section id="athlete-nutrition-section" role="region" aria-label="Dieta Personalizzata e Trail Fueling" class="portal-tab-panel space-y-5 hidden">
+      <div class="hud-wizard-shell rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-amber-300">NUTRITION &amp; TRAIL FUELING // /dieta</div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2 mt-0.5">
+              <span>🥗 Dieta Personalizzata &amp; Nutrizione Trail</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-mono uppercase text-amber-200">Premium</span>
+            </h2>
+            <p id="nut-sec-hint" class="text-xs text-slate-300 mt-0.5">Calibrazione automatica su allenamento del giorno, peso e diario vocale su Telegram (`/dieta`).</p>
+          </div>
+          <span id="nut-sec-kcal-pill" class="px-3 py-1.5 rounded-full bg-[#10151c] border border-brand-border text-xs font-mono font-bold text-amber-300 self-start">-- / -- kcal</span>
+        </div>
+
+        <div id="nut-sec-macros" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-xs"></div>
+
+        <div id="nut-sec-trail-box" class="hidden p-4 rounded-xl bg-teal-500/10 border border-teal-400/35 text-xs text-teal-100 space-y-2"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <form onsubmit="submitNutritionTargetForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Obiettivo, Intolleranze &amp; Carboidrati Trail</h3>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <label class="space-y-1">
+                <span class="text-slate-400">Obiettivo</span>
+                <select id="nut-goal-select" class="auth-hud-input w-full py-1.5 px-2 text-xs">
+                  <option value="performance">Performance / Endurance</option>
+                  <option value="maintenance">Mantenimento</option>
+                  <option value="cut">Definizione (-250 kcal)</option>
+                  <option value="bulk">Massa (+200 kcal)</option>
+                </select>
+              </label>
+              <label class="space-y-1">
+                <span class="text-slate-400">Trail CHO (g/ora)</span>
+                <input type="number" id="nut-trail-cho-input" min="45" max="100" value="70" class="auth-hud-input w-full py-1.5 px-2 text-xs font-mono">
+              </label>
+              <label class="space-y-1 col-span-2">
+                <span class="text-slate-400">Intolleranze / Allergie (separate da virgola)</span>
+                <input type="text" id="nut-intolerances-input" placeholder="Es. lattosio, glutine, uova, pesce, frutta a guscio" class="auth-hud-input w-full py-1.5 px-2 text-xs">
+              </label>
+              <label class="space-y-1 col-span-2">
+                <span class="text-slate-400">Cibi non graditi (separati da virgola)</span>
+                <input type="text" id="nut-disliked-input" placeholder="Es. salmone, mandorle, avena" class="auth-hud-input w-full py-1.5 px-2 text-xs">
+              </label>
+            </div>
+            <button type="submit" class="btn-tactical btn-tactical--primary px-4 py-2 text-xs">Salva Impostazioni Dieta</button>
+          </form>
+
+          <form onsubmit="submitManualFoodForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-teal-300">Aggiungi Pasto Manuale (o usa 🎙️ /dieta su Telegram)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+              <select id="food-meal-type" class="auth-hud-input py-1.5 px-2 text-xs">
+                <option value="Colazione">Colazione</option>
+                <option value="Pranzo">Pranzo</option>
+                <option value="Cena">Cena</option>
+                <option value="Spuntino">Spuntino</option>
+              </select>
+              <input type="text" id="food-desc-input" placeholder="Es. Riso 100g + Pollo 150g" class="auth-hud-input py-1.5 px-2 text-xs sm:col-span-2" required>
+              <input type="number" id="food-kcal-input" placeholder="kcal" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono" required>
+              <input type="number" id="food-prot-input" placeholder="Prot (g)" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono">
+              <input type="number" id="food-carb-input" placeholder="Carb (g)" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono">
+              <input type="number" id="food-fat-input" placeholder="Grassi (g)" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono">
+            </div>
+            <button type="submit" class="btn-tactical btn-tactical--secondary px-4 py-2 text-xs">Registra Pasto</button>
+          </form>
+        </div>
+
+        <div class="space-y-3 p-4 rounded-xl bg-[#10151c] border border-brand-border">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">📅 Piano Pasti Giorno per Giorno (Quantità in Grammi)</h3>
+            <span id="nut-weekly-day-meta" class="text-xs font-mono text-slate-300"></span>
+          </div>
+          <div id="nut-weekly-plan-tabs" class="flex flex-wrap gap-1.5"></div>
+          <div id="nut-weekly-plan-meals" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+        </div>
+
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Pasti Registrati Oggi</h3>
+          <div id="nut-sec-logs" class="space-y-2 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA DRAWER: LIBRERIA ESERCIZI PALESTRA WEBP -->
+    <section id="athlete-exercises-section" role="region" aria-label="Libreria Esercizi Palestra" class="portal-tab-panel space-y-5 hidden">
+      <div class="hud-wizard-shell rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
+          <div>
+            <div class="text-xs font-mono uppercase tracking-wider text-amber-300">EXERCISE BIOMECHANICS // WEBP</div>
+            <h2 class="text-lg font-bold text-white flex items-center gap-2 mt-0.5">
+              <span>🏋️ Libreria Animata Esercizi Palestra</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-mono uppercase text-amber-200">Premium</span>
+            </h2>
+            <p class="text-xs text-slate-300 mt-0.5">Animazioni WebP dedicate esercizio per esercizio con focus tecnico di esecuzione.</p>
+          </div>
+          <input type="search" id="exercise-lib-search" oninput="renderExerciseLibrary()" placeholder="Cerca esercizio..." class="auth-hud-input py-2 px-3 text-xs w-full sm:w-56">
+        </div>
+        <div id="exercise-lib-filters" class="flex flex-wrap gap-2">
+          <button type="button" onclick="setExerciseLibFilter('all')" data-ex-filter="all" class="btn-tactical btn-tactical--primary px-3 py-1.5 text-xs">Tutti</button>
+          <button type="button" onclick="setExerciseLibFilter('lower')" data-ex-filter="lower" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">Lower &amp; Trail</button>
+          <button type="button" onclick="setExerciseLibFilter('upper')" data-ex-filter="upper" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">Upper Body</button>
+          <button type="button" onclick="setExerciseLibFilter('hyrox')" data-ex-filter="hyrox" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">HYROX</button>
+          <button type="button" onclick="setExerciseLibFilter('core')" data-ex-filter="core" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">Core</button>
+        </div>
+        <div id="exercise-lib-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
     <!-- VISTA DRAWER: FERIE & PAUSE (/ferie) -->
     <section id="athlete-vacations-section" role="region" aria-label="Ferie e Pause" class="portal-tab-panel space-y-5 hidden">
       <div class="hud-wizard-shell rounded-2xl p-6 space-y-5">
@@ -3222,7 +3396,7 @@
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-brand-border">
           <div class="hud-summary-tile space-y-2">
             <div class="text-xs font-bold uppercase tracking-wider text-[#2dd4bf]">Sincronizzazione Automatica Foglio &amp; Bot</div>
-            <p class="text-xs text-slate-300 leading-relaxed">Ogni periodo aggiunto o modificato in questa pagina aggiorna subito la scheda <strong>Ferie</strong> del tuo Foglio Google: durante le pause i check-in mattutini e gli alert pre-workout vengono sospesi o adattati senza penalizzare la tua aderenza.</p>
+            <p class="text-xs text-slate-300 leading-relaxed">Ogni periodo aggiunto o modificato in questa pagina aggiorna subito il tuo calendario <strong>Ferie</strong>: durante le pause i check-in mattutini e gli alert pre-workout vengono sospesi o adattati senza penalizzare la tua aderenza.</p>
           </div>
           <div class="hud-summary-tile space-y-2 flex flex-col justify-between">
             <div>
@@ -3872,7 +4046,7 @@
         </li>
         <li class="flex items-start gap-2">
           <i class="fa-solid fa-table text-emerald-400 mt-0.5 shrink-0" aria-hidden="true"></i>
-          <span><strong>Regola Google Sheets:</strong> i tuoi fogli di allenamento non vengono cestinati ma rimangono salvati per il Coach.</span>
+          <span><strong>Conservazione dati:</strong> lo storico dei tuoi allenamenti non viene eliminato ma rimane archiviato per il Coach.</span>
         </li>
       </ul>
 
@@ -4163,7 +4337,7 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0" aria-live="polite" role="status" aria-atomic="true"></div>
 
   <script>
-    const GAS_API_URL = "https://hyroxutmbcoach.duckdns.org/staging";
+    const GAS_API_URL = "https://script.google.com/macros/s/AKfycbyrgO6qYP-7tck-9XNHyhHFkX9jFhJ-fJxQvCLOSUE9CVxeE8czDvlrnYF6kK1y19Y9zQ/exec";
     const APP_ENV = "staging";
     const ATHLETE_STORAGE_KEY = "athlete_token";
     const ATHLETE_ID_KEY = "athlete_identifier";
@@ -4642,6 +4816,443 @@
       showToast("Sessione chiusa.", "info");
     }
 
+    let athleteGymChecklist = [];
+    let athletePlanTier = "standard";
+    let athleteCapabilities = {};
+
+    function openExerciseWebpModal(title, webpUrl, subText) {
+      const m = document.getElementById("exercise-webp-modal");
+      const img = document.getElementById("exercise-webp-modal-img");
+      const tEl = document.getElementById("exercise-webp-modal-title");
+      const sEl = document.getElementById("exercise-webp-modal-sub");
+      if (!m || !img) return;
+      if (tEl) tEl.textContent = title || "Esecuzione Esercizio";
+      img.src = webpUrl || "";
+      if (sEl) sEl.textContent = subText || "";
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function closeExerciseWebpModal() {
+      const m = document.getElementById("exercise-webp-modal");
+      if (!m) return;
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    function renderAthleteNutrition(nut) {
+      const card = document.getElementById("athlete-nutrition-card");
+      if (!card) return;
+      if (!athleteCapabilities.personalized_diet || !nut || nut.status !== "ok") {
+        card.classList.add("hidden");
+        return;
+      }
+      card.classList.remove("hidden");
+      const tgt = nut.target || {};
+      const bal = nut.balance || {};
+      const cons = bal.consumed || {};
+      const rem = bal.remaining || {};
+      const pill = document.getElementById("nutrition-kcal-pill");
+      if (pill) pill.textContent = `${Math.round(cons.kcal || 0)} / ${Math.round(tgt.target_kcal || 0)} kcal (restano ${Math.round(rem.kcal || 0)})`;
+      const hint = document.getElementById("nutrition-balance-hint");
+      if (hint && bal.suggestion) hint.textContent = bal.suggestion;
+      const grid = document.getElementById("nutrition-macros-grid");
+      if (grid) {
+        const cols = [
+          { lbl: "Proteine", c: cons.protein_g || 0, t: tgt.protein_g || 0, r: rem.protein_g || 0 },
+          { lbl: "Carboidrati", c: cons.carbs_g || 0, t: tgt.carbs_g || 0, r: rem.carbs_g || 0 },
+          { lbl: "Grassi", c: cons.fat_g || 0, t: tgt.fat_g || 0, r: rem.fat_g || 0 },
+        ];
+        grid.innerHTML = cols.map((m) => `<div class="p-2 rounded-xl bg-[#10151c] border border-brand-border">
+          <div class="text-slate-400 font-mono">${escapeHtml(m.lbl)}</div>
+          <div class="text-sm font-bold text-white">${Math.round(m.c)} / ${Math.round(m.t)}g</div>
+          <div class="text-[11px] font-mono text-amber-300">Mancano ${Math.round(m.r)}g</div>
+        </div>`).join("");
+      }
+      const trailBox = document.getElementById("nutrition-trail-fueling-box");
+      if (trailBox) {
+        const tf = nut.trail_fueling || {};
+        if (athleteCapabilities.trail_nutrition_fueling && tf.required) {
+          const sched = (tf.schedule || []).slice(0, 6).map((s) => `<li><span class="font-mono text-teal-300">${escapeHtml(s.minute)}</span> — ${escapeHtml(s.intake)}</li>`).join("");
+          trailBox.innerHTML = `<div class="font-bold">🏔️ ${escapeHtml(tf.summary || "Trail Fueling")}</div>${sched ? `<ul class="list-disc pl-4 space-y-0.5">${sched}</ul>` : ""}`;
+          trailBox.classList.remove("hidden");
+        } else {
+          trailBox.classList.add("hidden");
+        }
+      }
+      const logsEl = document.getElementById("nutrition-food-logs");
+      if (logsEl) {
+        const logs = Array.isArray(nut.logs) ? nut.logs : [];
+        logsEl.innerHTML = logs.length
+          ? logs.map((l) => `<div class="flex items-center justify-between p-2 rounded-lg bg-[#10151c]/70 border border-brand-border/60">
+              <span class="text-slate-200 truncate"><strong>${escapeHtml(l.meal_type || "Pasto")}:</strong> ${escapeHtml(l.raw_transcript || "Pasto registrato")}</span>
+              <span class="font-mono text-amber-300 shrink-0 ml-2">${Math.round(l.kcal || 0)} kcal</span>
+            </div>`).join("")
+          : `<div class="text-slate-400 italic">Nessun pasto registrato oggi. Usa /dieta su Telegram con il microfono per registrare cosa hai mangiato.</div>`;
+      }
+      // Aggiorna anche la scheda dedicata #athlete-nutrition-section
+      const secPill = document.getElementById("nut-sec-kcal-pill");
+      if (secPill) secPill.textContent = `${Math.round(cons.kcal || 0)} / ${Math.round(tgt.target_kcal || 0)} kcal (restano ${Math.round(rem.kcal || 0)})`;
+      const secHint = document.getElementById("nut-sec-hint");
+      if (secHint && bal.suggestion) secHint.textContent = bal.suggestion;
+      const goalSel = document.getElementById("nut-goal-select");
+      if (goalSel && tgt.goal) goalSel.value = tgt.goal;
+      const choIn = document.getElementById("nut-trail-cho-input");
+      if (choIn && tgt.trail_carb_g_per_h) choIn.value = String(tgt.trail_carb_g_per_h);
+      const intolIn = document.getElementById("nut-intolerances-input");
+      if (intolIn && tgt.intolerances !== undefined) intolIn.value = String(tgt.intolerances || "");
+      const disIn = document.getElementById("nut-disliked-input");
+      if (disIn && tgt.disliked_foods !== undefined) disIn.value = String(tgt.disliked_foods || "");
+      if (Array.isArray(nut.weekly_plan)) {
+        athleteWeeklyMealPlan = nut.weekly_plan;
+        renderWeeklyMealPlan();
+      }
+      const secMacros = document.getElementById("nut-sec-macros");
+      if (secMacros) {
+        const cols = [
+          { lbl: "Proteine", c: cons.protein_g || 0, t: tgt.protein_g || 0, r: rem.protein_g || 0 },
+          { lbl: "Carboidrati", c: cons.carbs_g || 0, t: tgt.carbs_g || 0, r: rem.carbs_g || 0 },
+          { lbl: "Grassi", c: cons.fat_g || 0, t: tgt.fat_g || 0, r: rem.fat_g || 0 },
+        ];
+        secMacros.innerHTML = cols.map((m) => `<div class="p-3 rounded-xl bg-[#10151c] border border-brand-border">
+          <div class="text-slate-400 font-mono">${escapeHtml(m.lbl)}</div>
+          <div class="text-base font-bold text-white mt-0.5">${Math.round(m.c)} / ${Math.round(m.t)}g</div>
+          <div class="text-xs font-mono text-amber-300 mt-0.5">Mancano ${Math.round(m.r)}g</div>
+        </div>`).join("");
+      }
+      const secTrail = document.getElementById("nut-sec-trail-box");
+      if (secTrail) {
+        const tf = nut.trail_fueling || {};
+        if (athleteCapabilities.trail_nutrition_fueling && tf.required) {
+          const sched = (tf.schedule || []).map((s) => `<li><span class="font-mono text-teal-300">${escapeHtml(s.minute)}</span> — ${escapeHtml(s.intake)}</li>`).join("");
+          secTrail.innerHTML = `<div class="font-bold">🏔️ ${escapeHtml(tf.summary || "Trail Fueling")}</div>${sched ? `<ul class="list-disc pl-4 space-y-1">${sched}</ul>` : ""}`;
+          secTrail.classList.remove("hidden");
+        } else {
+          secTrail.innerHTML = `<div class="text-slate-300">🏔️ <strong>Trail Fueling:</strong> sotto 75 min è sufficiente acqua (400-500 ml/h). Per lunghi/gare &gt; 75 min comparirà qui il piano orario ogni 30'.</div>`;
+          secTrail.classList.remove("hidden");
+        }
+      }
+      const secLogs = document.getElementById("nut-sec-logs");
+      if (secLogs) {
+        const logs = Array.isArray(nut.logs) ? nut.logs : [];
+        secLogs.innerHTML = logs.length
+          ? logs.map((l) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#10151c] border border-brand-border">
+              <div class="min-w-0">
+                <div class="text-slate-200 font-semibold">${escapeHtml(l.meal_type || "Pasto")}: <span class="font-normal">${escapeHtml(l.raw_transcript || "Pasto")}</span></div>
+                <div class="text-[11px] font-mono text-slate-400">P ${Math.round(l.protein_g || 0)}g · C ${Math.round(l.carbs_g || 0)}g · G ${Math.round(l.fat_g || 0)}g</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-mono font-bold text-amber-300">${Math.round(l.kcal || 0)} kcal</span>
+                <button type="button" onclick="deleteFoodLogEntry(${Number(l.id)})" class="px-2 py-1 rounded bg-red-500/15 border border-red-500/35 text-red-200 text-[11px]">Elimina</button>
+              </div>
+            </div>`).join("")
+          : `<div class="text-slate-400 italic">Nessun pasto registrato oggi. Usa 🎙️ /dieta su Telegram o il modulo qui sopra.</div>`;
+      }
+    }
+
+    let athleteWeeklyMealPlan = [];
+    let selectedMealPlanDayIdx = (new Date().getDay() + 6) % 7;
+
+    function selectMealPlanDay(idx) {
+      selectedMealPlanDayIdx = Math.max(0, Math.min(6, Number(idx || 0)));
+      renderWeeklyMealPlan();
+    }
+
+    function renderWeeklyMealPlan() {
+      const tabsEl = document.getElementById("nut-weekly-plan-tabs");
+      const mealsEl = document.getElementById("nut-weekly-plan-meals");
+      const metaEl = document.getElementById("nut-weekly-day-meta");
+      if (!tabsEl || !mealsEl || !athleteWeeklyMealPlan.length) return;
+      if (selectedMealPlanDayIdx >= athleteWeeklyMealPlan.length) selectedMealPlanDayIdx = 0;
+
+      tabsEl.innerHTML = athleteWeeklyMealPlan.map((d, idx) => {
+        const active = idx === selectedMealPlanDayIdx;
+        const cls = active ? "btn-tactical btn-tactical--primary px-3 py-1.5 text-xs" : "btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs";
+        const shortName = String(d.day_name || "").slice(0, 3);
+        return `<button type="button" onclick="selectMealPlanDay(${idx})" class="${cls}">${escapeHtml(shortName)} · ${Math.round((d.totals && d.totals.kcal) || 0)} kcal</button>`;
+      }).join("");
+
+      const cur = athleteWeeklyMealPlan[selectedMealPlanDayIdx];
+      if (metaEl) {
+        const tot = cur.totals || {};
+        metaEl.textContent = `${cur.day_name} (${cur.discipline || "Riposo"}) · ${Math.round(tot.kcal || 0)} kcal (P ${Math.round(tot.protein_g || 0)}g · C ${Math.round(tot.carbs_g || 0)}g · G ${Math.round(tot.fat_g || 0)}g)`;
+      }
+      mealsEl.innerHTML = (cur.meals || []).map((m) => {
+        const itemsHtml = (m.items || []).map((it) => `<li class="flex items-center justify-between gap-2 py-0.5 border-b border-slate-800/60 last:border-0">
+          <span class="text-slate-200">${escapeHtml(it.name)}</span>
+          <span class="font-mono font-bold text-amber-300 shrink-0">${Number(it.grams || 0)}g</span>
+        </li>`).join("");
+        return `<div class="p-3 rounded-xl bg-[#0b0e14] border border-brand-border space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-teal-300">${escapeHtml(m.meal_type)}</span>
+            <span class="font-mono text-[11px] text-slate-400">${Math.round(m.kcal || 0)} kcal · P ${Math.round(m.protein_g || 0)}g · C ${Math.round(m.carbs_g || 0)}g · G ${Math.round(m.fat_g || 0)}g</span>
+          </div>
+          <ul class="space-y-0.5">${itemsHtml}</ul>
+        </div>`;
+      }).join("");
+    }
+
+    async function submitNutritionTargetForm(event) {
+      if (event) event.preventDefault();
+      const token = getAthleteToken();
+      if (!token) return;
+      const goal = (document.getElementById("nut-goal-select")?.value || "performance").trim();
+      const cho = Number(document.getElementById("nut-trail-cho-input")?.value || 70);
+      const intolerances = (document.getElementById("nut-intolerances-input")?.value || "").trim();
+      const disliked_foods = (document.getElementById("nut-disliked-input")?.value || "").trim();
+      const resp = await fetch(GAS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: "save_nutrition_target", athlete_token: token, target: { goal, trail_carb_g_per_h: cho, intolerances, disliked_foods } })
+      });
+      const res = await resp.json();
+      if (res && res.status === "ok") {
+        try { sessionStorage.removeItem("hyrox_portal_bootstrap_v1"); } catch (_e) {}
+        renderAthleteNutrition(res);
+        showToast("Impostazioni dieta aggiornate!", "success");
+      }
+    }
+
+    async function submitManualFoodForm(event) {
+      if (event) event.preventDefault();
+      const token = getAthleteToken();
+      if (!token) return;
+      const resp = await fetch(GAS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          action: "log_food_entry",
+          athlete_token: token,
+          meal_type: document.getElementById("food-meal-type")?.value || "Pasto",
+          raw_transcript: document.getElementById("food-desc-input")?.value || "",
+          kcal: Number(document.getElementById("food-kcal-input")?.value || 0),
+          protein_g: Number(document.getElementById("food-prot-input")?.value || 0),
+          carbs_g: Number(document.getElementById("food-carb-input")?.value || 0),
+          fat_g: Number(document.getElementById("food-fat-input")?.value || 0),
+        })
+      });
+      const res = await resp.json();
+      if (res && res.status === "ok") {
+        renderAthleteNutrition(res);
+        const dIn = document.getElementById("food-desc-input");
+        if (dIn) dIn.value = "";
+        showToast("Pasto registrato!", "success");
+      }
+    }
+
+    async function deleteFoodLogEntry(logId) {
+      const token = getAthleteToken();
+      if (!token) return;
+      const resp = await fetch(GAS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: "delete_food_entry", athlete_token: token, log_id: logId })
+      });
+      const res = await resp.json();
+      if (res && res.status === "ok") {
+        renderAthleteNutrition(res);
+        showToast("Pasto eliminato.", "success");
+      }
+    }
+
+    const EXERCISE_WEBP_LIBRARY = [
+      { slug: "bulgarian_split_squat", name: "Bulgarian Split Squat", cat: "lower", cue: "Piede post. su panca, spinta dal tallone anteriore." },
+      { slug: "box_step_up", name: "Box Step-Up", cat: "lower", cue: "Piede intero sul box, sali senza slancio." },
+      { slug: "stacco_rumeno", name: "Stacco Rumeno", cat: "lower", cue: "Ginocchia semi-flesse, bacino indietro, bilanciere vicino alle cosce." },
+      { slug: "squat", name: "Squat", cat: "lower", cue: "Petto aperto, ginocchia in linea, scendi sotto il parallelo." },
+      { slug: "affondi", name: "Affondi / Lunges", cat: "lower", cue: "Passo ampio, ginocchio posteriore a 90°, busto verticale." },
+      { slug: "calf_raise", name: "Calf Raise", cat: "lower", cue: "Estensione completa sulla punta, pausa 1s in alto." },
+      { slug: "panca_piana", name: "Panca Piana", cat: "upper", cue: "Scapole addotte, bilanciere al petto, spinta esplosiva." },
+      { slug: "panca_piana_manubri", name: "Panca Manubri", cat: "upper", cue: "Manubri a 45° rispetto al busto, discesa controllata." },
+      { slug: "lat_machine", name: "Lat Machine", cat: "upper", cue: "Petto in fuori, tira la sbarra al petto alto dai gomiti." },
+      { slug: "lat_machine_avanti", name: "Lat Machine Avanti", cat: "upper", cue: "Presa prona media, scapole depresse, controllo in risalita." },
+      { slug: "shoulder_press", name: "Shoulder Press", cat: "upper", cue: "Core contratto, spingi sopra la testa senza inarcare." },
+      { slug: "rematore", name: "Rematore", cat: "upper", cue: "Schiena neutra a 45°, tira verso l'ombelico." },
+      { slug: "bicipiti", name: "Curl Bicipiti", cat: "upper", cue: "Gomiti fermi ai fianchi, flessione completa." },
+      { slug: "tricipiti", name: "Tricipiti Pushdown", cat: "upper", cue: "Gomiti bloccati ai lati, estendi l'avambraccio." },
+      { slug: "farmer_carry", name: "Farmer Carry", cat: "hyrox", cue: "Spalle basse e compatte, passo rapido e stabile." },
+      { slug: "sled_push", name: "Sled Push", cat: "hyrox", cue: "Corpo a 45°, spinta continua di gambe." },
+      { slug: "sled_pull", name: "Sled Pull", cat: "hyrox", cue: "Baricentro basso, tirata alternata braccio-braccio." },
+      { slug: "wall_ball", name: "Wall Ball", cat: "hyrox", cue: "Squat profondo con palla al petto, lancia al bersaglio." },
+      { slug: "ski_erg", name: "SkiErg", cat: "hyrox", cue: "Parti alto, tira sfruttando flessione d'anca." },
+      { slug: "rowing", name: "RowErg", cat: "hyrox", cue: "Gambe -> schiena -> braccia; ritorno fluido." },
+      { slug: "mcgill_curl_up", name: "McGill Curl-Up", cat: "core", cue: "Una gamba piegata, solleva solo testa e spalle." },
+      { slug: "side_plank", name: "Side Plank", cat: "core", cue: "Gomito sotto la spalla, bacino allineato." },
+      { slug: "bird_dog", name: "Bird-Dog", cat: "core", cue: "Estendi braccio e gamba opposti senza ruotare il bacino." },
+      { slug: "plank", name: "Plank", cat: "core", cue: "Gomiti sotto le spalle, glutei e addome contratti." }
+    ];
+    let currentExerciseLibFilter = "all";
+
+    function setExerciseLibFilter(cat) {
+      currentExerciseLibFilter = cat || "all";
+      document.querySelectorAll("#exercise-lib-filters [data-ex-filter]").forEach((btn) => {
+        const active = btn.getAttribute("data-ex-filter") === currentExerciseLibFilter;
+        btn.className = active ? "btn-tactical btn-tactical--primary px-3 py-1.5 text-xs" : "btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs";
+      });
+      renderExerciseLibrary();
+    }
+
+    function renderExerciseLibrary() {
+      const grid = document.getElementById("exercise-lib-grid");
+      if (!grid) return;
+      const q = (document.getElementById("exercise-lib-search")?.value || "").trim().toLowerCase();
+      const filtered = EXERCISE_WEBP_LIBRARY.filter((e) => {
+        if (currentExerciseLibFilter !== "all" && e.cat !== currentExerciseLibFilter) return false;
+        if (q && !e.name.toLowerCase().includes(q) && !e.cue.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      grid.innerHTML = filtered.map((e) => {
+        const url = `assets/exercises/${e.slug}.webp`;
+        return `<div class="p-3 rounded-xl bg-[#10151c] border border-brand-border space-y-2">
+          <img src="${url}" alt="${escapeHtml(e.name)}" onclick="openExerciseWebpModal('${escapeHtml(e.name.replace(/'/g, ""))}','${url}','${escapeHtml(e.cue.replace(/'/g, ""))}')" class="w-full h-36 object-contain rounded-lg bg-[#0b0e14] border border-brand-border/60 cursor-pointer">
+          <div class="text-sm font-bold text-white">${escapeHtml(e.name)}</div>
+          <div class="text-xs text-slate-300 leading-relaxed">${escapeHtml(e.cue)}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderAthleteGymChecklist(exercises) {
+      athleteGymChecklist = Array.isArray(exercises) ? exercises : [];
+      const box = document.getElementById("athlete-gym-checklist-box");
+      if (!box) return;
+      if (!athleteGymChecklist.length) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const allowWebp = Boolean(athleteCapabilities.gym_webp_animations);
+      const rowsHtml = athleteGymChecklist.map((ex, i) => {
+        const idx = Number(ex.idx || i + 1);
+        const done = Boolean(ex.done);
+        const needsW = ex.requires_weight !== false;
+        const wVal = ex.weight_kg !== null && ex.weight_kg !== undefined && ex.weight_kg !== "" ? Number(ex.weight_kg) : null;
+        const wLabel = wVal !== null && !Number.isNaN(wVal) ? `${wVal} kg` : "-- kg";
+        const thumbHtml = allowWebp && ex.webp_url
+          ? `<img src="${escapeHtml(ex.webp_url)}" alt="${escapeHtml(String(ex.name || ""))}" onclick="event.preventDefault();openExerciseWebpModal('${escapeHtml(String(ex.name || "").replace(/'/g, ""))}','${escapeHtml(ex.webp_url)}','${escapeHtml(String(ex.sets || 3))}x${escapeHtml(String(ex.reps || "8"))}')" class="w-14 h-10 object-cover rounded border border-brand-border cursor-pointer shrink-0 bg-[#0b0e14]" title="Vedi animazione esercizio">`
+          : "";
+        const controls = needsW
+          ? `<div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="updatePortalGymWeight(${idx}, -2.5)" class="px-2 py-1 rounded bg-[#1e252f] border border-brand-border text-xs font-mono text-slate-200 hover:border-brand-yellow">-2.5</button>
+              <span class="text-xs font-mono font-bold text-[#f3d87a] min-w-[52px] text-center">${escapeHtml(wLabel)}</span>
+              <button type="button" onclick="updatePortalGymWeight(${idx}, 2.5)" class="px-2 py-1 rounded bg-[#1e252f] border border-brand-border text-xs font-mono text-slate-200 hover:border-brand-yellow">+2.5</button>
+            </div>`
+          : `<span class="text-[11px] font-mono text-slate-400 shrink-0">Corpo libero</span>`;
+        return `<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#10151c]/80 border border-brand-border/70">
+          ${thumbHtml}
+          <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
+            <input type="checkbox" ${done ? "checked" : ""} onchange="togglePortalGymDone(${idx}, this.checked)" class="w-4 h-4 rounded accent-[var(--ds-accent)]">
+            <span class="text-xs font-semibold ${done ? "line-through text-slate-400" : "text-white"} truncate">${escapeHtml(String(ex.name || ""))} <span class="text-slate-400 font-mono">(${escapeHtml(String(ex.sets || 3))}x${escapeHtml(String(ex.reps || "8"))})</span></span>
+          </label>
+          ${controls}
+        </div>`;
+      }).join("");
+      box.innerHTML = `<div class="flex items-center justify-between text-xs font-mono text-[#f3d87a] mb-1"><span><i class="fa-solid fa-dumbbell mr-1.5" aria-hidden="true"></i>Scheda Pesi &amp; Carichi</span><span class="text-slate-400">${athleteGymChecklist.filter((e) => e.done).length}/${athleteGymChecklist.length}</span></div>${rowsHtml}`;
+      box.classList.remove("hidden");
+    }
+
+    async function togglePortalGymDone(idx, done) {
+      const token = getAthleteToken();
+      if (!token) return;
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "save_gym_checklist_item", athlete_token: token, idx, done: Boolean(done) })
+        });
+        const res = await response.json();
+        if (res && res.status === "ok" && Array.isArray(res.exercises)) {
+          renderAthleteGymChecklist(res.exercises);
+        }
+      } catch (_err) {
+        showToast("Errore aggiornamento esercizio.", "warning");
+      }
+    }
+
+    async function updatePortalGymWeight(idx, delta) {
+      const token = getAthleteToken();
+      if (!token) return;
+      const cur = athleteGymChecklist.find((e) => Number(e.idx) === Number(idx));
+      const curW = cur && cur.weight_kg !== null && cur.weight_kg !== undefined && cur.weight_kg !== "" ? Number(cur.weight_kg) : 0;
+      const nextW = Math.max(0, Math.round((curW + Number(delta || 0)) * 2) / 2);
+      try {
+        const response = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "save_gym_checklist_item", athlete_token: token, idx, weight_kg: nextW })
+        });
+        const res = await response.json();
+        if (res && res.status === "ok" && Array.isArray(res.exercises)) {
+          renderAthleteGymChecklist(res.exercises);
+        }
+      } catch (_err) {
+        showToast("Errore salvataggio carico.", "warning");
+      }
+    }
+
+    function _applyBootstrapData(boot) {
+      if (!boot || typeof boot !== "object") return false;
+      if (boot.plan_tier) athletePlanTier = String(boot.plan_tier);
+      if (boot.capabilities && typeof boot.capabilities === "object") {
+        athleteCapabilities = boot.capabilities;
+      } else if (boot.athlete_data && boot.athlete_data.capabilities) {
+        athleteCapabilities = boot.athlete_data.capabilities;
+      }
+      if (boot.athlete_data && boot.athlete_data.status === "ok" && boot.athlete_data.data) {
+        athleteLatestData = boot.athlete_data.data;
+        if (athleteLatestData.plan_tier) athletePlanTier = String(athleteLatestData.plan_tier);
+        if (athleteLatestData.capabilities && typeof athleteLatestData.capabilities === "object") {
+          athleteCapabilities = athleteLatestData.capabilities;
+        }
+        if (athleteLatestData.hud_palette && window.UIFeedback && typeof window.UIFeedback.applyPalette === "function") {
+          window.UIFeedback.applyPalette(athleteLatestData.hud_palette, true);
+        }
+        syncNotificationStateFromData(athleteLatestData);
+        if (Array.isArray(boot.races)) {
+          athleteRaces = boot.races;
+          renderAthleteRaces();
+        }
+        if (Array.isArray(boot.vacations)) {
+          athleteVacations = boot.vacations;
+          if (boot.vacations_confirmed !== undefined) {
+            athleteVacationsConfirmed = Boolean(boot.vacations_confirmed);
+            updateVacationsConfirmedBadge();
+          }
+          renderAthleteVacations();
+        }
+        if (boot.garmin_status && boot.garmin_status.status === "ok") {
+          athleteGarminData = boot.garmin_status.garmin || boot.garmin_status.data || boot.garmin_status;
+          renderAthleteGarminStatus();
+        }
+        if (boot.questionnaire && boot.questionnaire.status === "ok" && boot.questionnaire.questionnaire) {
+          if (typeof applyQuestionnaireToForm === "function") {
+            applyQuestionnaireToForm(boot.questionnaire.questionnaire);
+          }
+        }
+        if (boot.gym_checklist && Array.isArray(boot.gym_checklist.exercises)) {
+          renderAthleteGymChecklist(boot.gym_checklist.exercises);
+        }
+        const allowDiet = Boolean(athleteCapabilities.personalized_diet);
+        const allowEx = Boolean(athleteCapabilities.gym_webp_animations);
+        ["tab-btn-nutrition", "drawer-nav-nutrition"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("hidden", !allowDiet);
+        });
+        ["tab-btn-exercises", "drawer-nav-exercises"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("hidden", !allowEx);
+        });
+        if (allowEx) renderExerciseLibrary();
+        renderAthleteNutrition(boot.nutrition);
+        renderAthleteDashboard(athleteLatestData);
+        renderSecondaryPortalViews();
+        if (typeof applyProgressiveTabDisclosure === "function") {
+          applyProgressiveTabDisclosure(athleteLatestData);
+        }
+        return true;
+      }
+      return false;
+    }
+
     async function fetchAthleteData(options = {}) {
       const token = getAthleteToken();
       if (!token) {
@@ -4651,7 +5262,18 @@
         return false;
       }
 
-      const useOverlayLoader = options.showLoader !== false && !introActive;
+      let renderedFromCache = false;
+      try {
+        const rawCache = sessionStorage.getItem("hyrox_portal_bootstrap_v1");
+        if (rawCache) {
+          const parsedCache = JSON.parse(rawCache);
+          if (parsedCache && parsedCache.token === token && (Date.now() - Number(parsedCache.ts || 0)) < 120000) {
+            renderedFromCache = _applyBootstrapData(parsedCache.payload);
+          }
+        }
+      } catch (_e) {}
+
+      const useOverlayLoader = options.showLoader !== false && !introActive && !renderedFromCache;
       let loaderOwned = false;
       isDataLoading = true;
       if (useOverlayLoader && typeof showHudLoader === "function") {
@@ -4659,17 +5281,42 @@
         loaderOwned = true;
       }
 
-      const secondaryPromise = Promise.allSettled([
-        fetchAthleteRaces(false),
-        fetchAthleteVacations(false),
-        fetchAthleteQuestionnaire(),
-        fetchAthleteGarminStatus(true)
-      ]);
-
       let didSucceed = false;
       let isUnauthorized = false;
 
       try {
+        const bootResp = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "athlete_portal_bootstrap", athlete_token: token })
+        });
+        const bootRes = await bootResp.json();
+        if (bootRes && bootRes.status === "ok" && _applyBootstrapData(bootRes)) {
+          try {
+            sessionStorage.setItem("hyrox_portal_bootstrap_v1", JSON.stringify({ token, ts: Date.now(), payload: bootRes }));
+          } catch (_e) {}
+          if (window.__initialWeeklyPlanningModal) {
+            window.__initialWeeklyPlanningModal = false;
+            if (typeof openWeeklyPlanningModal === "function") {
+              openWeeklyPlanningModal();
+            }
+          }
+          didSucceed = true;
+          return true;
+        }
+        if (bootRes && bootRes.status === "unauthorized") {
+          isUnauthorized = true;
+          logoutAthlete();
+          showAuthError("Sessione scaduta o non valida. Richiedi un nuovo accesso.");
+          return false;
+        }
+
+        const secondaryPromise = Promise.allSettled([
+          fetchAthleteRaces(false),
+          fetchAthleteVacations(false),
+          fetchAthleteQuestionnaire(),
+          fetchAthleteGarminStatus(true)
+        ]);
         const response = await fetch(GAS_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain" },
@@ -5367,6 +6014,7 @@
         const res = await response.json();
         if (res.status === "ok") {
           didSave = true;
+          try { sessionStorage.removeItem("hyrox_portal_bootstrap_v1"); } catch (_e) {}
           if (res.hydration_settings) {
             syncHydrationSettingsFromData({ settings: res.hydration_settings });
           }
@@ -7326,11 +7974,13 @@
       questionnaire: "athlete-questionnaire-section",
       weight: "athlete-weight-section",
       vacations: "athlete-vacations-section",
+      nutrition: "athlete-nutrition-section",
+      exercises: "athlete-exercises-section",
       stats: "athlete-stats-section",
       notifications: "athlete-notifications-section",
       support: "athlete-support-section"
     };
-    const QUICK_TAB_NAMES = ["dashboard", "week", "history", "questionnaire", "garmin", "vacations", "races"];
+    const QUICK_TAB_NAMES = ["dashboard", "week", "history", "questionnaire", "garmin", "vacations", "races", "nutrition", "exercises"];
     const HASH_ROUTE_ALIASES = {
       dashboard: "dashboard",
       today: "dashboard",
@@ -7340,6 +7990,10 @@
       settimana: "week",
       "settimana-entrante": "week",
       "weekly-plan": "week",
+      dieta: "nutrition",
+      nutrizione: "nutrition",
+      esercizi: "exercises",
+      webp: "exercises",
       "weekly_plan": "week",
       "athlete-week-section": "week",
       calendar: "calendar",
@@ -10274,7 +10928,10 @@
       };
       if (isLocked) {
         dayEntry.external_locked = true;
-        if (lockLblEl && lockLblEl.value.trim()) dayEntry.external_label = lockLblEl.value.trim();
+        if (lockLblEl && lockLblEl.value.trim()) {
+          dayEntry.external_label = lockLblEl.value.trim();
+          dayEntry.fixed_label = lockLblEl.value.trim();
+        }
       }
       questionnaireDraft.weeklySchedule[day] = dayEntry;
 
@@ -11791,6 +12448,10 @@
             optionsHtml,
             `</select>`,
             `</div>`,
+            `<div class="md:col-span-12 flex items-center gap-2 pt-1 border-t border-brand-border/40">`,
+            `<label for="wp-day-fixed-${day.dayKey}" class="text-xs text-amber-300/90 font-mono shrink-0">📌 Attività esterna:</label>`,
+            `<input type="text" id="wp-day-fixed-${day.dayKey}" list="external-activity-presets" maxlength="40" value="${escapeHtml(String((day && (day.fixed_label || day.external_label)) || ""))}" placeholder="Opzionale (es. Pilates, Spinning, Padel)" aria-label="Attività esterna ${escapeHtml(day.displayDate)}" class="auth-hud-input py-1 px-2 text-xs w-full sm:max-w-xs">`,
+            `</div>`,
             `</div>`
           ].join("");
         }).join("");
@@ -11837,17 +12498,20 @@
         const enEl = document.getElementById(`wp-day-enabled-${day.dayKey}`);
         const timeEl = document.getElementById(`wp-day-time-${day.dayKey}`);
         const durEl = document.getElementById(`wp-day-duration-${day.dayKey}`);
+        const fixedEl = document.getElementById(`wp-day-fixed-${day.dayKey}`);
         const fallback = (weeklyPlanningDraft.schedule && weeklyPlanningDraft.schedule[day.dayKey]) || {};
         const enabled = enEl ? Boolean(enEl.checked) : Boolean(fallback.enabled);
         const startTime = timeEl ? String(timeEl.value || "18:00") : String(fallback.start_time || "18:00");
         const maxDur = durEl ? (parseInt(durEl.value, 10) || 60) : (parseInt(fallback.max_duration_min, 10) || 60);
+        const fixedLabel = fixedEl ? String(fixedEl.value || "").trim() : String(fallback.fixed_label || fallback.external_label || "").trim();
 
         if (enabled) enabledCount++;
         weeklySchedulePayload[day.dayKey] = {
           enabled,
           start_time: startTime,
           max_duration_min: maxDur,
-          iso_date: day.isoDate
+          iso_date: day.isoDate,
+          fixed_label: fixedLabel
         };
         daysArrayPayload.push({
           day_key: day.dayKey,
@@ -11857,7 +12521,8 @@
           iso_date: day.isoDate,
           enabled,
           start_time: startTime,
-          max_duration_min: maxDur
+          max_duration_min: maxDur,
+          fixed_label: fixedLabel
         });
       });
 
