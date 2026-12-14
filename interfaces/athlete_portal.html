@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="025791533b81">
+  <meta name="build-sha" content="af6bef6b91ec">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -5944,6 +5944,7 @@
         const res = await response.json();
         if (res.status === "ok") {
           didSave = true;
+          try { sessionStorage.removeItem("hyrox_portal_bootstrap_v1"); } catch (_e) {}
           if (res.hydration_settings) {
             syncHydrationSettingsFromData({ settings: res.hydration_settings });
           }
