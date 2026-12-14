@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="34e240714084">
+  <meta name="build-sha" content="5f952f0ea3b1">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -42,6 +42,7 @@
   <link rel="icon" type="image/jpeg" href="assets/logo/00.jpeg">
   <link rel="apple-touch-icon" href="assets/logo/00.jpeg">
   <script src="assets/ui-feedback.js"></script>
+  <script src="assets/portal-common.js"></script>
   <style>
     body { font-family: var(--ds-font-sans); background-color: var(--ds-bg); color: var(--ds-text); }
     .font-teko { font-family: var(--ds-font-display); }
@@ -11808,7 +11809,7 @@
             `</div>`,
             `<div class="md:col-span-12 flex items-center gap-2 pt-1 border-t border-brand-border/40">`,
             `<label for="wp-day-fixed-${day.dayKey}" class="text-xs text-amber-300/90 font-mono shrink-0">📌 Attività esterna:</label>`,
-            `<input type="text" id="wp-day-fixed-${day.dayKey}" list="external-activity-presets" maxlength="40" value="${escapeHtml(String((cfg && (cfg.fixed_label || cfg.external_label)) || ""))}" placeholder="Opzionale (es. Pilates, Spinning, Padel)" aria-label="Attività esterna ${escapeHtml(day.displayDate)}" class="auth-hud-input py-1 px-2 text-xs w-full sm:max-w-xs">`,
+            `<input type="text" id="wp-day-fixed-${day.dayKey}" list="external-activity-presets" maxlength="40" value="${escapeHtml(String((day && (day.fixed_label || day.external_label)) || ""))}" placeholder="Opzionale (es. Pilates, Spinning, Padel)" aria-label="Attività esterna ${escapeHtml(day.displayDate)}" class="auth-hud-input py-1 px-2 text-xs w-full sm:max-w-xs">`,
             `</div>`,
             `</div>`
           ].join("");
