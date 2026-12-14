@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="e26c1b72074a">
+  <meta name="build-sha" content="98a95fc70662">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -2327,6 +2327,18 @@
               <span class="text-xs font-mono text-slate-400">Orario inizio e durata massima per ciascun giorno</span>
             </div>
             <div class="space-y-2" id="q-weekly-schedule-grid">
+              <datalist id="external-activity-presets">
+                <option value="Pilates"></option>
+                <option value="Spinning"></option>
+                <option value="Padel"></option>
+                <option value="Tennis"></option>
+                <option value="Calcetto"></option>
+                <option value="Nuoto libero"></option>
+                <option value="CrossFit / Funzionale"></option>
+                <option value="Yoga / Mobilità"></option>
+                <option value="Arrampicata"></option>
+                <option value="Camminata / Trekking"></option>
+              </datalist>
               <!-- Lunedì -->
               <div class="grid grid-cols-1 sm:grid-cols-4 items-center gap-2 p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border" data-q-schedule-day="monday">
                 <div class="flex items-center gap-2">
@@ -10274,7 +10286,10 @@
       };
       if (isLocked) {
         dayEntry.external_locked = true;
-        if (lockLblEl && lockLblEl.value.trim()) dayEntry.external_label = lockLblEl.value.trim();
+        if (lockLblEl && lockLblEl.value.trim()) {
+          dayEntry.external_label = lockLblEl.value.trim();
+          dayEntry.fixed_label = lockLblEl.value.trim();
+        }
       }
       questionnaireDraft.weeklySchedule[day] = dayEntry;
 
@@ -11791,6 +11806,10 @@
             optionsHtml,
             `</select>`,
             `</div>`,
+            `<div class="md:col-span-12 flex items-center gap-2 pt-1 border-t border-brand-border/40">`,
+            `<label for="wp-day-fixed-${day.dayKey}" class="text-xs text-amber-300/90 font-mono shrink-0">📌 Attività esterna:</label>`,
+            `<input type="text" id="wp-day-fixed-${day.dayKey}" list="external-activity-presets" maxlength="40" value="${escapeHtml(String((cfg && (cfg.fixed_label || cfg.external_label)) || ""))}" placeholder="Opzionale (es. Pilates, Spinning, Padel)" aria-label="Attività esterna ${escapeHtml(day.displayDate)}" class="auth-hud-input py-1 px-2 text-xs w-full sm:max-w-xs">`,
+            `</div>`,
             `</div>`
           ].join("");
         }).join("");
@@ -11837,17 +11856,20 @@
         const enEl = document.getElementById(`wp-day-enabled-${day.dayKey}`);
         const timeEl = document.getElementById(`wp-day-time-${day.dayKey}`);
         const durEl = document.getElementById(`wp-day-duration-${day.dayKey}`);
+        const fixedEl = document.getElementById(`wp-day-fixed-${day.dayKey}`);
         const fallback = (weeklyPlanningDraft.schedule && weeklyPlanningDraft.schedule[day.dayKey]) || {};
         const enabled = enEl ? Boolean(enEl.checked) : Boolean(fallback.enabled);
         const startTime = timeEl ? String(timeEl.value || "18:00") : String(fallback.start_time || "18:00");
         const maxDur = durEl ? (parseInt(durEl.value, 10) || 60) : (parseInt(fallback.max_duration_min, 10) || 60);
+        const fixedLabel = fixedEl ? String(fixedEl.value || "").trim() : String(fallback.fixed_label || fallback.external_label || "").trim();
 
         if (enabled) enabledCount++;
         weeklySchedulePayload[day.dayKey] = {
           enabled,
           start_time: startTime,
           max_duration_min: maxDur,
-          iso_date: day.isoDate
+          iso_date: day.isoDate,
+          fixed_label: fixedLabel
         };
         daysArrayPayload.push({
           day_key: day.dayKey,
@@ -11857,7 +11879,8 @@
           iso_date: day.isoDate,
           enabled,
           start_time: startTime,
-          max_duration_min: maxDur
+          max_duration_min: maxDur,
+          fixed_label: fixedLabel
         });
       });
 
