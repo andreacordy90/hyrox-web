@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="53e75036de5f">
+  <meta name="build-sha" content="a23d6f41ec75">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1583,7 +1583,7 @@
             <h3 class="text-sm font-bold text-white flex items-center gap-2">
               <i class="fa-solid fa-utensils text-amber-300" aria-hidden="true"></i>
               <span>Dieta Personalizzata &amp; Trail Fueling</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-mono uppercase text-amber-200">Premium</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-xs font-mono uppercase text-amber-200">Premium</span>
             </h3>
             <p id="nutrition-balance-hint" class="text-xs text-slate-300 mt-0.5">Calibrazione automatica su allenamento e diario vocale Telegram (/dieta).</p>
           </div>
@@ -3250,7 +3250,7 @@
             <div class="text-xs font-mono uppercase tracking-wider text-amber-300">NUTRITION &amp; TRAIL FUELING // /dieta</div>
             <h2 class="text-lg font-bold text-white flex items-center gap-2 mt-0.5">
               <span>🥗 Dieta Personalizzata &amp; Nutrizione Trail</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-mono uppercase text-amber-200">Premium</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-xs font-mono uppercase text-amber-200">Premium</span>
             </h2>
             <p id="nut-sec-hint" class="text-xs text-slate-300 mt-0.5">Calibrazione automatica su allenamento del giorno, peso e diario vocale su Telegram (`/dieta`).</p>
           </div>
@@ -3277,7 +3277,7 @@
               <label class="space-y-1">
                 <span class="text-slate-400">Carboidrati in gara/lungo Trail (g/ora)</span>
                 <input type="number" id="nut-trail-cho-input" min="45" max="100" value="70" class="auth-hud-input w-full py-1.5 px-2 text-xs font-mono">
-                <span class="block text-[10px] text-slate-500">Gel/barrette per lunghi oltre 75 min (consigliato 60–80 g/ora)</span>
+                <span class="block text-xs text-slate-500">Gel/barrette per lunghi oltre 75 min (consigliato 60–80 g/ora)</span>
               </label>
               <label class="space-y-1 col-span-2">
                 <span class="text-slate-400">Intolleranze / Allergie (separate da virgola)</span>
@@ -3288,25 +3288,25 @@
                 <input type="text" id="nut-disliked-input" placeholder="Es. salmone, mandorle, avena" class="auth-hud-input w-full py-1.5 px-2 text-xs">
               </label>
             </div>
-            <button type="submit" class="btn-tactical btn-tactical--primary px-4 py-2 text-xs">Salva Impostazioni Dieta</button>
+            <button type="submit" class="btn-tactical btn-tactical--primary px-4 py-2 text-xs min-h-[44px]">Salva Impostazioni Dieta</button>
           </form>
 
           <form onsubmit="submitManualFoodForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
             <h3 class="text-xs font-bold uppercase tracking-wider text-teal-300">Aggiungi Pasto Manuale (o usa 🎙️ /dieta su Telegram)</h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-              <select id="food-meal-type" class="auth-hud-input py-1.5 px-2 text-xs">
+              <select id="food-meal-type" aria-label="Tipo di pasto" class="auth-hud-input py-1.5 px-2 text-xs">
                 <option value="Colazione">Colazione</option>
                 <option value="Pranzo">Pranzo</option>
                 <option value="Cena">Cena</option>
                 <option value="Spuntino">Spuntino</option>
               </select>
-              <input type="text" id="food-desc-input" placeholder="Es. Riso 100g + Pollo 150g" class="auth-hud-input py-1.5 px-2 text-xs sm:col-span-2" required>
-              <input type="number" id="food-kcal-input" placeholder="kcal" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono" required>
-              <input type="number" id="food-prot-input" placeholder="Prot (g)" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono">
-              <input type="number" id="food-carb-input" placeholder="Carb (g)" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono">
-              <input type="number" id="food-fat-input" placeholder="Grassi (g)" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono">
+              <input type="text" id="food-desc-input" aria-label="Descrizione pasto" placeholder="Es. Riso 100g + Pollo 150g" class="auth-hud-input py-1.5 px-2 text-xs sm:col-span-2" required>
+              <input type="number" id="food-kcal-input" aria-label="Calorie (kcal)" placeholder="kcal" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono" required>
+              <input type="number" id="food-prot-input" aria-label="Proteine (g)" placeholder="Prot (g)" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono">
+              <input type="number" id="food-carb-input" aria-label="Carboidrati (g)" placeholder="Carb (g)" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono">
+              <input type="number" id="food-fat-input" aria-label="Grassi (g)" placeholder="Grassi (g)" min="0" class="auth-hud-input py-1.5 px-2 text-xs font-mono">
             </div>
-            <button type="submit" class="btn-tactical btn-tactical--secondary px-4 py-2 text-xs">Registra Pasto</button>
+            <button type="submit" class="btn-tactical btn-tactical--secondary px-4 py-2 text-xs min-h-[44px]">Registra Pasto</button>
           </form>
         </div>
 
@@ -3324,9 +3324,9 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-xs font-bold uppercase tracking-wider text-teal-300">🛒 Lista della Spesa Settimanale</h3>
-              <p class="text-[11px] text-slate-400">Calcolata automaticamente sulle opzioni confermate per tutta la settimana.</p>
+              <p class="text-xs text-slate-400">Calcolata automaticamente sulle opzioni confermate per tutta la settimana.</p>
             </div>
-            <button type="button" onclick="sendShoppingListToTelegram()" class="btn-tactical btn-tactical--primary px-3 py-2 text-xs">
+            <button type="button" onclick="sendShoppingListToTelegram()" class="btn-tactical btn-tactical--primary px-3 py-2 text-xs min-h-[44px]">
               <i class="fa-brands fa-telegram mr-1" aria-hidden="true"></i>Invia Checklist Spesa su Telegram
             </button>
           </div>
@@ -3348,18 +3348,18 @@
             <div class="text-xs font-mono uppercase tracking-wider text-amber-300">EXERCISE BIOMECHANICS // WEBP</div>
             <h2 class="text-lg font-bold text-white flex items-center gap-2 mt-0.5">
               <span>🏋️ Libreria Animata Esercizi Palestra</span>
-              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-mono uppercase text-amber-200">Premium</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-xs font-mono uppercase text-amber-200">Premium</span>
             </h2>
             <p class="text-xs text-slate-300 mt-0.5">Animazioni WebP dedicate esercizio per esercizio con focus tecnico di esecuzione.</p>
           </div>
-          <input type="search" id="exercise-lib-search" oninput="renderExerciseLibrary()" placeholder="Cerca esercizio..." class="auth-hud-input py-2 px-3 text-xs w-full sm:w-56">
+          <input type="search" id="exercise-lib-search" aria-label="Cerca esercizio" oninput="renderExerciseLibrary()" placeholder="Cerca esercizio..." class="auth-hud-input py-2 px-3 text-xs w-full sm:w-56">
         </div>
         <div id="exercise-lib-filters" class="flex flex-wrap gap-2">
-          <button type="button" onclick="setExerciseLibFilter('all')" data-ex-filter="all" class="btn-tactical btn-tactical--primary px-3 py-1.5 text-xs">Tutti</button>
-          <button type="button" onclick="setExerciseLibFilter('lower')" data-ex-filter="lower" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">Lower &amp; Trail</button>
-          <button type="button" onclick="setExerciseLibFilter('upper')" data-ex-filter="upper" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">Upper Body</button>
-          <button type="button" onclick="setExerciseLibFilter('hyrox')" data-ex-filter="hyrox" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">HYROX</button>
-          <button type="button" onclick="setExerciseLibFilter('core')" data-ex-filter="core" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">Core</button>
+          <button type="button" onclick="setExerciseLibFilter('all')" data-ex-filter="all" class="btn-tactical btn-tactical--primary px-3 py-1.5 text-xs min-h-[44px]">Tutti</button>
+          <button type="button" onclick="setExerciseLibFilter('lower')" data-ex-filter="lower" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs min-h-[44px]">Lower &amp; Trail</button>
+          <button type="button" onclick="setExerciseLibFilter('upper')" data-ex-filter="upper" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs min-h-[44px]">Upper Body</button>
+          <button type="button" onclick="setExerciseLibFilter('hyrox')" data-ex-filter="hyrox" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs min-h-[44px]">HYROX</button>
+          <button type="button" onclick="setExerciseLibFilter('core')" data-ex-filter="core" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs min-h-[44px]">Core</button>
         </div>
         <div id="exercise-lib-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
@@ -4886,7 +4886,7 @@
         grid.innerHTML = cols.map((m) => `<div class="p-2 rounded-xl bg-[#10151c] border border-brand-border">
           <div class="text-slate-400 font-mono">${escapeHtml(m.lbl)}</div>
           <div class="text-sm font-bold text-white">${Math.round(m.c)} / ${Math.round(m.t)}g</div>
-          <div class="text-[11px] font-mono text-amber-300">Mancano ${Math.round(m.r)}g</div>
+          <div class="text-xs font-mono text-amber-300">Mancano ${Math.round(m.r)}g</div>
         </div>`).join("");
       }
       const trailBox = document.getElementById("nutrition-trail-fueling-box");
@@ -4962,11 +4962,11 @@
           ? logs.map((l) => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-[#10151c] border border-brand-border">
               <div class="min-w-0">
                 <div class="text-slate-200 font-semibold">${escapeHtml(l.meal_type || "Pasto")}: <span class="font-normal">${escapeHtml(l.raw_transcript || "Pasto")}</span></div>
-                <div class="text-[11px] font-mono text-slate-400">P ${Math.round(l.protein_g || 0)}g · C ${Math.round(l.carbs_g || 0)}g · G ${Math.round(l.fat_g || 0)}g</div>
+                <div class="text-xs font-mono text-slate-400">P ${Math.round(l.protein_g || 0)}g · C ${Math.round(l.carbs_g || 0)}g · G ${Math.round(l.fat_g || 0)}g</div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="font-mono font-bold text-amber-300">${Math.round(l.kcal || 0)} kcal</span>
-                <button type="button" onclick="deleteFoodLogEntry(${Number(l.id)})" class="px-2 py-1 rounded bg-red-500/15 border border-red-500/35 text-red-200 text-[11px]">Elimina</button>
+                <button type="button" onclick="deleteFoodLogEntry(${Number(l.id)})" class="px-2 py-1 rounded bg-red-500/15 border border-red-500/35 text-red-200 text-xs">Elimina</button>
               </div>
             </div>`).join("")
           : `<div class="text-slate-400 italic">Nessun pasto registrato oggi. Usa 🎙️ /dieta su Telegram o il modulo qui sopra.</div>`;
@@ -4999,11 +4999,11 @@
       const optTabsEl = document.getElementById("nut-weekly-option-tabs");
       if (optTabsEl && Array.isArray(cur.options)) {
         const selIdx = Number(cur.selected_option || 0);
-        optTabsEl.innerHTML = `<span class="text-[11px] text-slate-400 mr-1">Imposta tutto il giorno:</span>` + cur.options.map((opt, oIdx) => {
+        optTabsEl.innerHTML = `<span class="text-xs text-slate-400 mr-1">Imposta tutto il giorno:</span>` + cur.options.map((opt, oIdx) => {
           const isSel = oIdx === selIdx;
-          const cls = isSel ? "btn-tactical btn-tactical--primary px-2.5 py-1 text-[11px]" : "btn-tactical btn-tactical--secondary px-2.5 py-1 text-[11px]";
+          const cls = isSel ? "btn-tactical btn-tactical--primary px-2.5 py-1 text-xs" : "btn-tactical btn-tactical--secondary px-2.5 py-1 text-xs";
           return `<button type="button" onclick="confirmMealPlanOption('${escapeHtml(cur.date_iso)}', ${oIdx})" class="${cls}">${escapeHtml(opt.label || `Opzione ${oIdx + 1}`)}</button>`;
-        }).join("") + `<span class="text-[11px] font-mono ${cur.confirmed ? "text-emerald-300" : "text-slate-400"}">${cur.confirmed ? "✓ Scelta salvata (puoi cambiare anche singolo pasto)" : "Confronta A/B/C qui sotto e scegli per ogni pasto"}</span>`;
+        }).join("") + `<span class="text-xs font-mono ${cur.confirmed ? "text-emerald-300" : "text-slate-400"}">${cur.confirmed ? "✓ Scelta salvata (puoi cambiare anche singolo pasto)" : "Confronta A/B/C qui sotto e scegli per ogni pasto"}</span>`;
       }
       if (metaEl) {
         const tot = cur.totals || {};
@@ -5021,8 +5021,8 @@
             ? "border-emerald-500/80 bg-emerald-950/25 ring-1 ring-emerald-500/40"
             : "border-brand-border/80 bg-[#10151c] hover:border-amber-400/60";
           const badgeHtml = isChosen
-            ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">✅ Scelta</span>`
-            : `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">Scegli</span>`;
+            ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-xs">✅ Scelta</span>`
+            : `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs">Scegli</span>`;
           const itemsHtml = (alt.items || []).map((it) => `<li class="flex items-center justify-between gap-2 py-0.5 border-b border-slate-800/50 last:border-0">
             <span class="text-slate-200">${escapeHtml(it.name)}</span>
             <span class="font-mono font-bold text-amber-300 shrink-0">${Number(it.grams || 0)}g</span>
@@ -5030,10 +5030,10 @@
           return `<button type="button" onclick="confirmMealPlanOption('${escapeHtml(cur.date_iso)}', ${optIdx}, '${escapeHtml(m.meal_type)}')" class="text-left p-2.5 rounded-lg border transition-colors flex flex-col justify-between gap-2 ${cardCls}">
             <div class="space-y-1.5 w-full">
               <div class="flex items-center justify-between gap-1">
-                <span class="font-bold text-amber-200 text-[11px]">${escapeHtml(alt.label || `Opzione ${optIdx + 1}`)}</span>
+                <span class="font-bold text-amber-200 text-xs">${escapeHtml(alt.label || `Opzione ${optIdx + 1}`)}</span>
                 ${badgeHtml}
               </div>
-              <div class="font-mono text-[10px] text-slate-400">${Math.round(alt.kcal || 0)} kcal · P ${Math.round(alt.protein_g || 0)}g · C ${Math.round(alt.carbs_g || 0)}g · G ${Math.round(alt.fat_g || 0)}g</div>
+              <div class="font-mono text-xs text-slate-400">${Math.round(alt.kcal || 0)} kcal · P ${Math.round(alt.protein_g || 0)}g · C ${Math.round(alt.carbs_g || 0)}g · G ${Math.round(alt.fat_g || 0)}g</div>
               <ul class="space-y-0.5 pt-1 border-t border-slate-800/60">${itemsHtml}</ul>
             </div>
           </button>`;
@@ -5041,7 +5041,7 @@
         return `<div class="p-3 rounded-xl bg-[#0b0e14] border border-brand-border space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="font-bold text-teal-300 text-sm">${escapeHtml(m.meal_type)}</span>
-            <span class="font-mono text-[11px] text-slate-300">Attivo: ${Math.round(m.kcal || 0)} kcal · P ${Math.round(m.protein_g || 0)}g · C ${Math.round(m.carbs_g || 0)}g · G ${Math.round(m.fat_g || 0)}g</span>
+            <span class="font-mono text-xs text-slate-300">Attivo: ${Math.round(m.kcal || 0)} kcal · P ${Math.round(m.protein_g || 0)}g · C ${Math.round(m.carbs_g || 0)}g · G ${Math.round(m.fat_g || 0)}g</span>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2">${colsHtml}</div>
         </div>`;
@@ -5256,7 +5256,7 @@
               <span class="text-xs font-mono font-bold text-[#f3d87a] min-w-[52px] text-center">${escapeHtml(wLabel)}</span>
               <button type="button" onclick="updatePortalGymWeight(${idx}, 2.5)" class="px-2 py-1 rounded bg-[#1e252f] border border-brand-border text-xs font-mono text-slate-200 hover:border-brand-yellow">+2.5</button>
             </div>`
-          : `<span class="text-[11px] font-mono text-slate-400 shrink-0">Corpo libero</span>`;
+          : `<span class="text-xs font-mono text-slate-400 shrink-0">Corpo libero</span>`;
         return `<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#10151c]/80 border border-brand-border/70">
           ${thumbHtml}
           <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
