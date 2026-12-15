@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="8a9cbf42981d">
+  <meta name="build-sha" content="f40b77e3c123">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -3263,7 +3263,7 @@
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <form onsubmit="submitNutritionTargetForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Obiettivo &amp; Carboidrati Trail</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Obiettivo, Intolleranze &amp; Carboidrati Trail</h3>
             <div class="grid grid-cols-2 gap-2 text-xs">
               <label class="space-y-1">
                 <span class="text-slate-400">Obiettivo</span>
@@ -3275,8 +3275,17 @@
                 </select>
               </label>
               <label class="space-y-1">
-                <span class="text-slate-400">Trail CHO (g/ora)</span>
+                <span class="text-slate-400">Carboidrati in gara/lungo Trail (g/ora)</span>
                 <input type="number" id="nut-trail-cho-input" min="45" max="100" value="70" class="auth-hud-input w-full py-1.5 px-2 text-xs font-mono">
+                <span class="block text-[10px] text-slate-500">Gel/barrette per lunghi oltre 75 min (consigliato 60–80 g/ora)</span>
+              </label>
+              <label class="space-y-1 col-span-2">
+                <span class="text-slate-400">Intolleranze / Allergie (separate da virgola)</span>
+                <input type="text" id="nut-intolerances-input" placeholder="Es. lattosio, glutine, uova, pesce, frutta a guscio" class="auth-hud-input w-full py-1.5 px-2 text-xs">
+              </label>
+              <label class="space-y-1 col-span-2">
+                <span class="text-slate-400">Cibi non graditi (separati da virgola)</span>
+                <input type="text" id="nut-disliked-input" placeholder="Es. salmone, mandorle, avena" class="auth-hud-input w-full py-1.5 px-2 text-xs">
               </label>
             </div>
             <button type="submit" class="btn-tactical btn-tactical--primary px-4 py-2 text-xs">Salva Impostazioni Dieta</button>
@@ -3299,6 +3308,29 @@
             </div>
             <button type="submit" class="btn-tactical btn-tactical--secondary px-4 py-2 text-xs">Registra Pasto</button>
           </form>
+        </div>
+
+        <div class="space-y-3 p-4 rounded-xl bg-[#10151c] border border-brand-border">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">📅 Piano Pasti Giorno per Giorno (Scegli Opzione A / B / C per ogni pasto)</h3>
+            <span id="nut-weekly-day-meta" class="text-xs font-mono text-slate-300"></span>
+          </div>
+          <div id="nut-weekly-plan-tabs" class="flex flex-wrap gap-1.5"></div>
+          <div id="nut-weekly-option-tabs" class="flex flex-wrap items-center gap-2 pt-1"></div>
+          <div id="nut-weekly-plan-meals" class="space-y-3 text-xs"></div>
+        </div>
+
+        <div class="space-y-3 p-4 rounded-xl bg-[#10151c] border border-brand-border">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-teal-300">🛒 Lista della Spesa Settimanale</h3>
+              <p class="text-[11px] text-slate-400">Calcolata automaticamente sulle opzioni confermate per tutta la settimana.</p>
+            </div>
+            <button type="button" onclick="sendShoppingListToTelegram()" class="btn-tactical btn-tactical--primary px-3 py-2 text-xs">
+              <i class="fa-brands fa-telegram mr-1" aria-hidden="true"></i>Invia Checklist Spesa su Telegram
+            </button>
+          </div>
+          <div id="nut-shopping-list-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
         </div>
 
         <div class="space-y-2">
@@ -4887,6 +4919,17 @@
       if (goalSel && tgt.goal) goalSel.value = tgt.goal;
       const choIn = document.getElementById("nut-trail-cho-input");
       if (choIn && tgt.trail_carb_g_per_h) choIn.value = String(tgt.trail_carb_g_per_h);
+      const intolIn = document.getElementById("nut-intolerances-input");
+      if (intolIn && tgt.intolerances !== undefined) intolIn.value = String(tgt.intolerances || "");
+      const disIn = document.getElementById("nut-disliked-input");
+      if (disIn && tgt.disliked_foods !== undefined) disIn.value = String(tgt.disliked_foods || "");
+      if (Array.isArray(nut.weekly_plan)) {
+        athleteWeeklyMealPlan = nut.weekly_plan;
+        renderWeeklyMealPlan();
+      }
+      if (Array.isArray(nut.shopping_list)) {
+        renderShoppingList(nut.shopping_list);
+      }
       const secMacros = document.getElementById("nut-sec-macros");
       if (secMacros) {
         const cols = [
@@ -4930,19 +4973,161 @@
       }
     }
 
+    let athleteWeeklyMealPlan = [];
+    let selectedMealPlanDayIdx = (new Date().getDay() + 6) % 7;
+
+    function selectMealPlanDay(idx) {
+      selectedMealPlanDayIdx = Math.max(0, Math.min(6, Number(idx || 0)));
+      renderWeeklyMealPlan();
+    }
+
+    function renderWeeklyMealPlan() {
+      const tabsEl = document.getElementById("nut-weekly-plan-tabs");
+      const mealsEl = document.getElementById("nut-weekly-plan-meals");
+      const metaEl = document.getElementById("nut-weekly-day-meta");
+      if (!tabsEl || !mealsEl || !athleteWeeklyMealPlan.length) return;
+      if (selectedMealPlanDayIdx >= athleteWeeklyMealPlan.length) selectedMealPlanDayIdx = 0;
+
+      tabsEl.innerHTML = athleteWeeklyMealPlan.map((d, idx) => {
+        const active = idx === selectedMealPlanDayIdx;
+        const cls = active ? "btn-tactical btn-tactical--primary px-3 py-1.5 text-xs" : "btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs";
+        const shortName = String(d.day_name || "").slice(0, 3);
+        return `<button type="button" onclick="selectMealPlanDay(${idx})" class="${cls}">${escapeHtml(shortName)} · ${Math.round((d.totals && d.totals.kcal) || 0)} kcal</button>`;
+      }).join("");
+
+      const cur = athleteWeeklyMealPlan[selectedMealPlanDayIdx];
+      const optTabsEl = document.getElementById("nut-weekly-option-tabs");
+      if (optTabsEl && Array.isArray(cur.options)) {
+        const selIdx = Number(cur.selected_option || 0);
+        optTabsEl.innerHTML = `<span class="text-[11px] text-slate-400 mr-1">Imposta tutto il giorno:</span>` + cur.options.map((opt, oIdx) => {
+          const isSel = oIdx === selIdx;
+          const cls = isSel ? "btn-tactical btn-tactical--primary px-2.5 py-1 text-[11px]" : "btn-tactical btn-tactical--secondary px-2.5 py-1 text-[11px]";
+          return `<button type="button" onclick="confirmMealPlanOption('${escapeHtml(cur.date_iso)}', ${oIdx})" class="${cls}">${escapeHtml(opt.label || `Opzione ${oIdx + 1}`)}</button>`;
+        }).join("") + `<span class="text-[11px] font-mono ${cur.confirmed ? "text-emerald-300" : "text-slate-400"}">${cur.confirmed ? "✓ Scelta salvata (puoi cambiare anche singolo pasto)" : "Confronta A/B/C qui sotto e scegli per ogni pasto"}</span>`;
+      }
+      if (metaEl) {
+        const tot = cur.totals || {};
+        metaEl.textContent = `${cur.day_name} (${cur.discipline || "Riposo"}) · ${Math.round(tot.kcal || 0)} kcal (P ${Math.round(tot.protein_g || 0)}g · C ${Math.round(tot.carbs_g || 0)}g · G ${Math.round(tot.fat_g || 0)}g)`;
+      }
+      mealsEl.innerHTML = (cur.meals || []).map((m) => {
+        const activeOpt = Number(m.selected_option || 0);
+        const alts = Array.isArray(m.alternatives) && m.alternatives.length
+          ? m.alternatives
+          : [{ option_idx: activeOpt, label: `Opzione ${String.fromCharCode(65 + activeOpt)}`, kcal: m.kcal, protein_g: m.protein_g, carbs_g: m.carbs_g, fat_g: m.fat_g, items: m.items || [] }];
+        const colsHtml = alts.map((alt) => {
+          const optIdx = Number(alt.option_idx || 0);
+          const isChosen = optIdx === activeOpt;
+          const cardCls = isChosen
+            ? "border-emerald-500/80 bg-emerald-950/25 ring-1 ring-emerald-500/40"
+            : "border-brand-border/80 bg-[#10151c] hover:border-amber-400/60";
+          const badgeHtml = isChosen
+            ? `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">✅ Scelta</span>`
+            : `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">Scegli</span>`;
+          const itemsHtml = (alt.items || []).map((it) => `<li class="flex items-center justify-between gap-2 py-0.5 border-b border-slate-800/50 last:border-0">
+            <span class="text-slate-200">${escapeHtml(it.name)}</span>
+            <span class="font-mono font-bold text-amber-300 shrink-0">${Number(it.grams || 0)}g</span>
+          </li>`).join("");
+          return `<button type="button" onclick="confirmMealPlanOption('${escapeHtml(cur.date_iso)}', ${optIdx}, '${escapeHtml(m.meal_type)}')" class="text-left p-2.5 rounded-lg border transition-colors flex flex-col justify-between gap-2 ${cardCls}">
+            <div class="space-y-1.5 w-full">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold text-amber-200 text-[11px]">${escapeHtml(alt.label || `Opzione ${optIdx + 1}`)}</span>
+                ${badgeHtml}
+              </div>
+              <div class="font-mono text-[10px] text-slate-400">${Math.round(alt.kcal || 0)} kcal · P ${Math.round(alt.protein_g || 0)}g · C ${Math.round(alt.carbs_g || 0)}g · G ${Math.round(alt.fat_g || 0)}g</div>
+              <ul class="space-y-0.5 pt-1 border-t border-slate-800/60">${itemsHtml}</ul>
+            </div>
+          </button>`;
+        }).join("");
+        return `<div class="p-3 rounded-xl bg-[#0b0e14] border border-brand-border space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-bold text-teal-300 text-sm">${escapeHtml(m.meal_type)}</span>
+            <span class="font-mono text-[11px] text-slate-300">Attivo: ${Math.round(m.kcal || 0)} kcal · P ${Math.round(m.protein_g || 0)}g · C ${Math.round(m.carbs_g || 0)}g · G ${Math.round(m.fat_g || 0)}g</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2">${colsHtml}</div>
+        </div>`;
+      }).join("");
+    }
+
+    async function confirmMealPlanOption(dateIso, optionIdx, mealType) {
+      const token = getAthleteToken();
+      if (!token) return;
+      const payload = { action: "save_meal_plan_choice", athlete_token: token, date_iso: dateIso, option_idx: optionIdx };
+      if (mealType) payload.meal_type = mealType;
+      const resp = await fetch(GAS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify(payload)
+      });
+      const res = await resp.json();
+      if (res && res.status === "ok") {
+        try { sessionStorage.removeItem("hyrox_portal_bootstrap_v1"); } catch (_e) {}
+        renderAthleteNutrition(res);
+        showToast(mealType ? `${mealType}: opzione confermata e lista spesa aggiornata!` : "Scelta giorno confermata e lista spesa aggiornata!", "success");
+      }
+    }
+
+    function renderShoppingList(items) {
+      const grid = document.getElementById("nut-shopping-list-grid");
+      if (!grid) return;
+      const byCat = {};
+      (items || []).forEach((it) => {
+        const cat = it.category || "Altro";
+        if (!byCat[cat]) byCat[cat] = [];
+        byCat[cat].push(it);
+      });
+      const cats = Object.keys(byCat);
+      if (!cats.length) {
+        grid.innerHTML = `<div class="text-slate-400 italic col-span-full">Nessun ingrediente in lista.</div>`;
+        return;
+      }
+      grid.innerHTML = cats.map((cat) => {
+        const lis = byCat[cat].map((it) => {
+          const g = Number(it.grams || 0);
+          const qty = g >= 1000 ? `${(g / 1000).toFixed(2)} kg` : `${g}g`;
+          return `<li class="flex items-center justify-between gap-2 py-0.5 border-b border-slate-800/50 last:border-0">
+            <span class="text-slate-200 truncate">${escapeHtml(it.name)}</span>
+            <span class="font-mono font-bold text-teal-300 shrink-0">${escapeHtml(qty)}</span>
+          </li>`;
+        }).join("");
+        return `<div class="p-3 rounded-xl bg-[#0b0e14] border border-brand-border space-y-1.5">
+          <div class="font-bold text-amber-300">${escapeHtml(cat)}</div>
+          <ul class="space-y-0.5">${lis}</ul>
+        </div>`;
+      }).join("");
+    }
+
+    async function sendShoppingListToTelegram() {
+      const token = getAthleteToken();
+      if (!token) return;
+      const resp = await fetch(GAS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: "send_shopping_list_telegram", athlete_token: token })
+      });
+      const res = await resp.json();
+      if (res && res.status === "ok") {
+        showToast("🛒 Checklist della spesa inviata su Telegram!", "success");
+      } else {
+        showToast("Impossibile inviare la lista su Telegram.", "warning");
+      }
+    }
+
     async function submitNutritionTargetForm(event) {
       if (event) event.preventDefault();
       const token = getAthleteToken();
       if (!token) return;
       const goal = (document.getElementById("nut-goal-select")?.value || "performance").trim();
       const cho = Number(document.getElementById("nut-trail-cho-input")?.value || 70);
+      const intolerances = (document.getElementById("nut-intolerances-input")?.value || "").trim();
+      const disliked_foods = (document.getElementById("nut-disliked-input")?.value || "").trim();
       const resp = await fetch(GAS_API_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify({ action: "save_nutrition_target", athlete_token: token, target: { goal, trail_carb_g_per_h: cho } })
+        body: JSON.stringify({ action: "save_nutrition_target", athlete_token: token, target: { goal, trail_carb_g_per_h: cho, intolerances, disliked_foods } })
       });
       const res = await resp.json();
       if (res && res.status === "ok") {
+        try { sessionStorage.removeItem("hyrox_portal_bootstrap_v1"); } catch (_e) {}
         renderAthleteNutrition(res);
         showToast("Impostazioni dieta aggiornate!", "success");
       }
