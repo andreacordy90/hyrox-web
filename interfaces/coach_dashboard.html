@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="b133e33fa667">
+  <meta name="build-sha" content="2f87613ce11d">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HYROX & UTMB Coach HQ | Coach</title>
@@ -4551,6 +4551,45 @@
     /**
      * Apre il modal #plan-generator-modal per l'atleta selezionato e avvia l'anteprima live da GAS.
      */
+    async function checkCoachPlanFeasibility() {
+      const box = document.getElementById("coach-feasibility-preview");
+      const tok = typeof getCoachToken === "function" ? getCoachToken() : (localStorage.getItem("coach_token") || "");
+      const tgt = typeof currentPlanAthleteTarget !== "undefined" && currentPlanAthleteTarget ? currentPlanAthleteTarget : {};
+      const athId = String(tgt.chatId || tgt.athleteId || "").trim();
+      if (!box || !tok || !athId) return;
+      box.classList.remove("hidden");
+      box.innerHTML = '<div class="text-cyan-300">Analisi fattibilità percorsi outdoor in corso...</div>';
+      try {
+        const resp = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "coach_check_plan_feasibility",
+            coach_token: tok,
+            chat_id: String(athId),
+            athlete_id: String(athId)
+          })
+        });
+        const res = await resp.json();
+        if (res && res.status === "ok") {
+          const days = Array.isArray(res.days) ? res.days : [];
+          const sum = res.summary || {};
+          const header = `<div class="font-bold text-cyan-200">🗺️ Fattibilità 7gg (${escapeHtml(res.city || "Città N/D")}): 🟢 ${sum.green || 0} · 🟡 ${sum.yellow || 0} · 🔴 ${sum.red || 0}</div>`;
+          const rowsHtml = days.map((d) => {
+            const f = d.feasibility || {};
+            const kBtn = d.komoot_url ? `<a href="${escapeHtml(d.komoot_url)}" target="_blank" rel="noopener noreferrer" class="underline text-cyan-300 ml-2">Komoot</a>` : "";
+            return `<div class="p-2 rounded-lg bg-slate-900/90 border border-slate-800 flex items-center justify-between gap-2"><span class="truncate"><strong>${escapeHtml(d.date_iso || "")}</strong> · ${escapeHtml(d.discipline || "")} — ${escapeHtml(f.badge || "🟢")}</span>${kBtn}</div>`;
+          }).join("");
+          box.innerHTML = header + (rowsHtml || '<div class="text-slate-400">Nessun allenamento pianificato nei prossimi 7 giorni.</div>');
+        } else {
+          box.innerHTML = `<div class="text-amber-300">${escapeHtml((res && res.message) || "Impossibile valutare la fattibilità.")}</div>`;
+        }
+      } catch (e) {
+        box.innerHTML = '<div class="text-red-300">Errore di rete durante la verifica fattibilità.</div>';
+      }
+    }
+    window.checkCoachPlanFeasibility = checkCoachPlanFeasibility;
+
     function openPlanGeneratorModal(athleteId, optionalSheetId = "", optionalName = "") {
       const ath = findAthleteForPlanModal(athleteId, optionalSheetId, optionalName);
       const resolvedKey = String(athleteId || ath.chat_id || ath.sheet_id || ath.name || "").trim();
@@ -6230,11 +6269,13 @@
             </label>
           </div>
           <div id="plan-variable-schedule-warning" class="hidden" role="status"></div>
+          <div id="coach-feasibility-preview" class="hidden mt-3 p-3 rounded-xl bg-slate-950/80 border border-cyan-500/35 space-y-2 text-xs" aria-live="polite"></div>
         </div>
       </div>
 
       <div class="pt-4 border-t border-slate-800 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
         <button type="button" id="cancel-plan-modal-btn" onclick="closePlanGeneratorModal()" class="min-h-[44px] w-full sm:w-auto px-4 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 rounded-lg transition">Annulla</button>
+        <button type="button" id="coach-check-feasibility-btn" onclick="checkCoachPlanFeasibility()" aria-label="Verifica fattibilità percorsi outdoor dell'atleta" class="min-h-[44px] w-full sm:w-auto px-4 py-2 text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 rounded-lg flex items-center justify-center gap-1.5 transition">🗺️ Fattibilità Percorsi</button>
         <button type="button" id="confirm-generate-plan-btn" onclick="submitGeneratePlan()" class="min-h-[44px] w-full sm:w-auto px-4 py-2 text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-lg flex items-center justify-center gap-2 transition disabled:opacity-50 disabled:cursor-not-allowed">
           <i class="fa-solid fa-bolt" aria-hidden="true"></i> Conferma & Genera
         </button>
