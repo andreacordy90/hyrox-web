@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="e53e5b9fc0f4">
+  <meta name="build-sha" content="0e2ddb50f6bd">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1872,13 +1872,17 @@
         <div id="route-preview-svg" class="hidden w-full rounded-xl overflow-hidden border border-brand-border bg-[#0d1117] px-3 py-2" aria-label="Profilo altimetrico del percorso"></div>
         <div id="route-feasibility-checks" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
         <div id="route-feasibility-alternatives" class="hidden p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 space-y-1"></div>
+        <div class="flex flex-wrap items-center gap-2 pt-1" role="group" aria-label="Tipo di tracciato">
+          <button type="button" id="route-shape-loop-btn" onclick="setAthleteRouteShape('loop')" aria-pressed="true" class="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-500/50 transition">🔄 Anello</button>
+          <button type="button" id="route-shape-outback-btn" onclick="setAthleteRouteShape('out_and_back')" aria-pressed="false" class="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1e252f] text-slate-300 border border-brand-border hover:bg-slate-700 transition">↔️ Andata e Ritorno</button>
+        </div>
         <div class="flex flex-col sm:flex-row gap-2 pt-1">
           <input type="text" id="route-start-input" aria-label="Punto di partenza percorso (luogo o coordinate)" placeholder="Parti da... (es. parcheggio, località o 45.62, 7.98)" class="auth-hud-input flex-1 py-2 px-3 text-xs min-h-[44px]">
           <button type="button" id="route-apply-start-btn" onclick="applyAthleteRouteStartPoint(false)" aria-label="Calcola percorso da questa posizione" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs shrink-0">📍 Parti da qui</button>
           <button type="button" id="route-save-start-btn" onclick="applyAthleteRouteStartPoint(true)" aria-label="Salva questa posizione come partenza predefinita" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs shrink-0">💾 Salva</button>
         </div>
         <p id="route-resolved-start" class="hidden text-xs text-cyan-300/90 font-mono"></p>
-        <div class="flex flex-wrap gap-2 pt-1">
+        <div id="route-actions-row" class="hidden flex flex-wrap gap-2 pt-1">
           <a id="route-komoot-link" href="https://www.komoot.com/plan" target="_blank" rel="noopener noreferrer" aria-label="Apri percorso su Komoot" class="btn-tactical btn-tactical--primary min-h-[44px] px-3 py-2 text-xs inline-flex items-center gap-1.5">🧭 Apri su Komoot</a>
           <button type="button" id="route-download-gpx-btn" onclick="downloadAthleteRouteGpx()" aria-label="Scarica traccia GPX" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs">📥 Scarica GPX</button>
           <button type="button" id="route-push-garmin-btn" onclick="pushAthleteRouteToGarmin()" aria-label="Invia percorso GPX ai Percorsi Garmin Connect" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs">⌚ Invia a Garmin</button>
@@ -12765,7 +12769,49 @@
     let athleteLatestRouteData = null;
     let athleteRouteLeafletMap = null;
     let athleteRouteLeafletLayer = null;
+    let athleteCurrentRouteShape = "loop";
+    let athleteCurrentRouteDateIso = null;
     let _leafletLoaderPromise = null;
+
+    function _updateRouteShapeButtons(shape) {
+      const s = shape === "out_and_back" ? "out_and_back" : "loop";
+      athleteCurrentRouteShape = s;
+      const loopBtn = document.getElementById("route-shape-loop-btn");
+      const outBtn = document.getElementById("route-shape-outback-btn");
+      const activeCls = "min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-500/50 transition";
+      const idleCls = "min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1e252f] text-slate-300 border border-brand-border hover:bg-slate-700 transition";
+      if (loopBtn) {
+        loopBtn.className = s === "loop" ? activeCls : idleCls;
+        loopBtn.setAttribute("aria-pressed", s === "loop" ? "true" : "false");
+      }
+      if (outBtn) {
+        outBtn.className = s === "out_and_back" ? activeCls : idleCls;
+        outBtn.setAttribute("aria-pressed", s === "out_and_back" ? "true" : "false");
+      }
+    }
+
+    function _setRouteLoading(isLoading) {
+      const loadingBanner = document.getElementById("route-loading-banner");
+      const actionsRow = document.getElementById("route-actions-row");
+      const checksEl = document.getElementById("route-feasibility-checks");
+      const altEl = document.getElementById("route-feasibility-alternatives");
+      const svgBox = document.getElementById("route-preview-svg");
+      const mapEl = document.getElementById("route-preview-map");
+      const badgeEl = document.getElementById("route-feasibility-badge");
+      const sumEl = document.getElementById("route-feasibility-summary");
+      if (isLoading) {
+        if (loadingBanner) loadingBanner.classList.remove("hidden");
+        if (actionsRow) actionsRow.classList.add("hidden");
+        if (svgBox) svgBox.classList.add("hidden");
+        if (mapEl) mapEl.classList.add("hidden");
+        if (checksEl) checksEl.innerHTML = "";
+        if (altEl) { altEl.classList.add("hidden"); altEl.innerHTML = ""; }
+        if (sumEl) sumEl.textContent = "";
+        if (badgeEl) badgeEl.textContent = "⏳ Calcolo...";
+      } else {
+        if (loadingBanner) loadingBanner.classList.add("hidden");
+      }
+    }
 
     function _ensureLeafletLoaded() {
       if (window.L && typeof window.L.map === "function") return Promise.resolve(window.L);
@@ -12959,6 +13005,14 @@
       if (loadingBanner) loadingBanner.classList.add("hidden");
       const kLink = document.getElementById("route-komoot-link");
       if (kLink && rt.komoot_url) kLink.href = rt.komoot_url;
+      const actionsRow = document.getElementById("route-actions-row");
+      if (actionsRow) {
+        const hasReadyRoute = Boolean(rt && (rt.gpx_xml || (rt.komoot_url && rt.komoot_url !== "https://www.komoot.com/plan")));
+        actionsRow.classList.toggle("hidden", !hasReadyRoute);
+      }
+      if (rt && rt.route_shape) {
+        _updateRouteShapeButtons(rt.route_shape);
+      }
       const resStartEl = document.getElementById("route-resolved-start");
       const startInp = document.getElementById("route-start-input");
       if (resStartEl) {
@@ -12979,17 +13033,21 @@
     async function fetchAthleteRouteAndFeasibility(dateIso = null, forceRefresh = false, extraOpts = null) {
       const token = getAthleteToken();
       if (!token) return null;
+      const targetDate = dateIso || athleteCurrentRouteDateIso || (athleteLatestRouteData && athleteLatestRouteData.date_iso) || null;
+      if (targetDate) athleteCurrentRouteDateIso = targetDate;
       if (!forceRefresh && !extraOpts && athleteLatestRouteData && !dateIso) {
         renderAthleteRouteFeasibility(athleteLatestRouteData);
         return athleteLatestRouteData;
       }
+      _setRouteLoading(true);
       try {
         const payload = {
           action: "get_workout_route_and_feasibility",
           athlete_token: token,
+          route_shape: (extraOpts && extraOpts.route_shape) || athleteCurrentRouteShape || "loop",
           ...(extraOpts && typeof extraOpts === "object" ? extraOpts : {})
         };
-        if (dateIso) payload.date_iso = dateIso;
+        if (targetDate) payload.date_iso = targetDate;
         const resp = await fetch(GAS_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain" },
@@ -13000,14 +13058,30 @@
           renderAthleteRouteFeasibility(res);
           return res;
         }
-        if (res && res.message && extraOpts && extraOpts.start_query) {
+        const badgeEl = document.getElementById("route-feasibility-badge");
+        const sumEl = document.getElementById("route-feasibility-summary");
+        if (badgeEl) badgeEl.textContent = "⚠️ Non disponibile";
+        if (sumEl && res && res.message) sumEl.textContent = res.message;
+        if (res && res.message) {
           showToast(`⚠️ ${escapeHtml(res.message)}`, "warning");
         }
         return res;
       } catch (e) {
-        // Silenzioso: non blocca la dashboard se offline
+        const badgeEl = document.getElementById("route-feasibility-badge");
+        const sumEl = document.getElementById("route-feasibility-summary");
+        if (badgeEl) badgeEl.textContent = "⚠️ Errore rete";
+        if (sumEl) sumEl.textContent = "Impossibile calcolare il percorso al momento. Riprova tra qualche secondo.";
+      } finally {
+        _setRouteLoading(false);
       }
       return null;
+    }
+
+    async function setAthleteRouteShape(shape) {
+      const targetShape = shape === "out_and_back" ? "out_and_back" : "loop";
+      _updateRouteShapeButtons(targetShape);
+      const dIso = athleteCurrentRouteDateIso || (athleteLatestRouteData && athleteLatestRouteData.date_iso) || null;
+      return fetchAthleteRouteAndFeasibility(dIso, true, { route_shape: targetShape });
     }
 
     async function applyAthleteRouteStartPoint(saveAsDefault = false) {
@@ -13081,13 +13155,7 @@
     async function openWeekDayRoutePanel(dateIso, dateLabel = "") {
       const card = document.getElementById("athlete-route-feasibility-card");
       const titleEl = document.getElementById("route-panel-title");
-      const sumEl = document.getElementById("route-feasibility-summary");
-      const loadingBanner = document.getElementById("route-loading-banner");
-      const checksEl = document.getElementById("route-feasibility-checks");
-      const altEl = document.getElementById("route-feasibility-alternatives");
-      const svgBox = document.getElementById("route-preview-svg");
-      const mapEl = document.getElementById("route-preview-map");
-      const badgeEl = document.getElementById("route-feasibility-badge");
+      athleteCurrentRouteDateIso = dateIso || null;
       if (card) {
         card.classList.remove("hidden");
         card.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -13097,18 +13165,13 @@
           ? `🗺️ Percorso Komoot & Fattibilità — ${dateLabel}`
           : `🗺️ Percorso Komoot & Fattibilità — ${dateIso || "Giorno"}`;
       }
-      if (badgeEl) badgeEl.textContent = "⏳ Calcolo...";
-      if (sumEl) sumEl.textContent = "";
-      if (checksEl) checksEl.innerHTML = "";
-      if (altEl) { altEl.classList.add("hidden"); altEl.innerHTML = ""; }
-      if (svgBox) svgBox.classList.add("hidden");
-      if (mapEl) mapEl.classList.add("hidden");
-      if (loadingBanner) loadingBanner.classList.remove("hidden");
+      _setRouteLoading(true);
       return fetchAthleteRouteAndFeasibility(dateIso, true);
     }
 
     window.openWeekDayRoutePanel = openWeekDayRoutePanel;
     window.fetchAthleteRouteAndFeasibility = fetchAthleteRouteAndFeasibility;
+    window.setAthleteRouteShape = setAthleteRouteShape;
     window.applyAthleteRouteStartPoint = applyAthleteRouteStartPoint;
     window.downloadAthleteRouteGpx = downloadAthleteRouteGpx;
     window.pushAthleteRouteToGarmin = pushAthleteRouteToGarmin;
