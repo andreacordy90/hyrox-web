@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="6b817dfe5ca4">
+  <meta name="build-sha" content="5b140b686831">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1862,6 +1862,7 @@
           </div>
         </div>
         <p id="route-feasibility-summary" class="text-xs text-slate-300"></p>
+        <div id="route-preview-map" class="w-full h-56 rounded-xl overflow-hidden border border-brand-border bg-[#0d1117] relative" aria-label="Anteprima mappa interattiva del percorso"></div>
         <div id="route-feasibility-checks" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
         <div id="route-feasibility-alternatives" class="hidden p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 space-y-1"></div>
         <div class="flex flex-col sm:flex-row gap-2 pt-1">
@@ -5764,12 +5765,16 @@
             const readinessMeta = formatWeeklyReadinessBadge(item.readiness, "ATTIVO");
             const subtitle = item.feedback || (item.score ? `Voto Coach: ${item.score}/10` : readinessMeta.detail);
             const wLow = workoutStr.toLowerCase();
-            const isOutdoorDay = Boolean(
-              itemDateIso
-              && /(corsa|trail|run|collinare|lungo|progressivo|fartlek|bici|bike|ciclismo|d\+)/i.test(wLow)
-              && !/(riposo|rest|palestra|upperbody|nuoto|swim|tapis|indoor)/i.test(wLow.replace(/trail|corsa|run|bici|bike/gi, ""))
+            const hasRouteCap = Boolean(athleteCapabilities && athleteCapabilities.route_planner);
+            const isPastDay = Boolean(itemDateIso && weekBounds.todayIso && itemDateIso < weekBounds.todayIso);
+            const isRunOrTrailDay = Boolean(
+              hasRouteCap
+              && itemDateIso
+              && !isPastDay
+              && /(corsa|trail|run|collinare|lungo|progressivo|fartlek)/i.test(wLow)
+              && !/(bici|bike|ciclismo|bdc|mtb|gravel|riposo|rest|palestra|upperbody|nuoto|swim|tapis|indoor|hyrox)/i.test(wLow)
             );
-            const routeBtnHtml = isOutdoorDay
+            const routeBtnHtml = isRunOrTrailDay
               ? `<button type="button" data-week-route-btn="${escapeHtml(itemDateIso)}" onclick="openWeekDayRoutePanel('${escapeHtml(itemDateIso)}', '${escapeHtml(parsed.dateLabel)}')" aria-label="Percorso Komoot e fattibilità per ${escapeHtml(parsed.dateLabel)}" class="min-h-[44px] px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/35 text-xs font-semibold shrink-0 transition">🗺️ Percorso</button>`
               : "";
 
@@ -12750,6 +12755,86 @@
     }
 
     let athleteLatestRouteData = null;
+    let athleteRouteLeafletMap = null;
+    let athleteRouteLeafletLayer = null;
+    let _leafletLoaderPromise = null;
+
+    function _ensureLeafletLoaded() {
+      if (window.L && typeof window.L.map === "function") return Promise.resolve(window.L);
+      if (_leafletLoaderPromise) return _leafletLoaderPromise;
+      _leafletLoaderPromise = new Promise((resolve) => {
+        if (!document.getElementById("leaflet-css-cdn")) {
+          const link = document.createElement("link");
+          link.id = "leaflet-css-cdn";
+          link.rel = "stylesheet";
+          link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+          document.head.appendChild(link);
+        }
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        script.async = true;
+        script.onload = () => resolve(window.L || null);
+        script.onerror = () => resolve(null);
+        document.head.appendChild(script);
+      });
+      return _leafletLoaderPromise;
+    }
+
+    function _extractGpxLatLngs(gpxXml, fallbackWaypoints) {
+      const pts = [];
+      if (gpxXml) {
+        const re = /<(?:trkpt|rtept)\s+[^>]*lat="([^"]+)"[^>]*lon="([^"]+)"/gi;
+        let m;
+        while ((m = re.exec(gpxXml)) !== null) {
+          const la = parseFloat(m[1]);
+          const lo = parseFloat(m[2]);
+          if (!Number.isNaN(la) && !Number.isNaN(lo)) pts.push([la, lo]);
+        }
+      }
+      if (pts.length < 2 && Array.isArray(fallbackWaypoints)) {
+        fallbackWaypoints.forEach((w) => {
+          if (Array.isArray(w) && w.length >= 2) pts.push([Number(w[1]), Number(w[0])]);
+        });
+      }
+      return pts;
+    }
+
+    async function renderAthleteRouteMapPreview(rt) {
+      const mapEl = document.getElementById("route-preview-map");
+      if (!mapEl) return;
+      const pts = _extractGpxLatLngs(rt && rt.gpx_xml, rt && rt.waypoints);
+      if (pts.length < 2) {
+        mapEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-400 px-4 text-center">Anteprima mappa non disponibile per questa seduta.</div>';
+        return;
+      }
+      const L = await _ensureLeafletLoaded();
+      if (!L) {
+        mapEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-400 px-4 text-center">Mappa offline: usa "🧭 Apri su Komoot" o "📥 Scarica GPX".</div>';
+        return;
+      }
+      if (!athleteRouteLeafletMap) {
+        mapEl.innerHTML = "";
+        athleteRouteLeafletMap = L.map(mapEl, { zoomControl: true, scrollWheelZoom: false });
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 18,
+          attribution: "&copy; OpenStreetMap"
+        }).addTo(athleteRouteLeafletMap);
+      }
+      if (athleteRouteLeafletLayer) {
+        athleteRouteLeafletMap.removeLayer(athleteRouteLeafletLayer);
+      }
+      athleteRouteLeafletLayer = L.layerGroup().addTo(athleteRouteLeafletMap);
+      const poly = L.polyline(pts, { color: "#b1cc5b", weight: 4, opacity: 0.95 }).addTo(athleteRouteLeafletLayer);
+      L.circleMarker(pts[0], { radius: 7, color: "#0d1117", weight: 2, fillColor: "#2dd4bf", fillOpacity: 1 })
+        .bindPopup("Partenza / Arrivo")
+        .addTo(athleteRouteLeafletLayer);
+      setTimeout(() => {
+        if (athleteRouteLeafletMap) {
+          athleteRouteLeafletMap.invalidateSize();
+          athleteRouteLeafletMap.fitBounds(poly.getBounds(), { padding: [22, 22] });
+        }
+      }, 120);
+    }
 
     function renderAthleteRouteFeasibility(res) {
       const card = document.getElementById("athlete-route-feasibility-card");
@@ -12804,6 +12889,7 @@
       }
       const kLink = document.getElementById("route-komoot-link");
       if (kLink && rt.komoot_url) kLink.href = rt.komoot_url;
+      renderAthleteRouteMapPreview(rt);
     }
 
     async function fetchAthleteRouteAndFeasibility(dateIso = null, forceRefresh = false, extraOpts = null) {
