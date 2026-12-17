@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="f7ff7672b585">
+  <meta name="build-sha" content="eeaa8609fd53">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -36,6 +36,8 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="assets/tailwind.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <link rel="stylesheet" href="assets/ui-feedback.css">
   <link rel="stylesheet" href="assets/theme.css">
   <link rel="manifest" href="manifest.json">
@@ -1866,8 +1868,8 @@
           <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
           <span>Calcolo percorso sui sentieri reali e verifica fattibilità in corso...</span>
         </div>
-        <div id="route-preview-svg" class="hidden w-full rounded-xl overflow-hidden border border-brand-border bg-[#0d1117] p-3" aria-label="Anteprima tracciato GPX e profilo altimetrico"></div>
-        <div id="route-preview-map" class="hidden w-full h-56 rounded-xl overflow-hidden border border-brand-border bg-[#0d1117] relative" aria-label="Anteprima mappa interattiva del percorso"></div>
+        <div id="route-preview-map" class="hidden w-full h-72 rounded-xl overflow-hidden border border-brand-border bg-[#0d1117] relative z-0" aria-label="Anteprima mappa interattiva del percorso"></div>
+        <div id="route-preview-svg" class="hidden w-full rounded-xl overflow-hidden border border-brand-border bg-[#0d1117] px-3 py-2" aria-label="Profilo altimetrico del percorso"></div>
         <div id="route-feasibility-checks" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
         <div id="route-feasibility-alternatives" class="hidden p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 space-y-1"></div>
         <div class="flex flex-col sm:flex-row gap-2 pt-1">
@@ -12789,13 +12791,31 @@
     function _extractGpxLatLngs(gpxXml, fallbackWaypoints) {
       const pts = [];
       if (gpxXml) {
-        const re = /<(?:trkpt|rtept)\s+[^>]*lat="([^"]+)"[^>]*lon="([^"]+)"[^>]*>(?:[\s\S]*?<ele>([^<]+)<\/ele>)?/gi;
-        let m;
-        while ((m = re.exec(gpxXml)) !== null) {
-          const la = parseFloat(m[1]);
-          const lo = parseFloat(m[2]);
-          const el = m[3] !== undefined ? parseFloat(m[3]) : null;
-          if (!Number.isNaN(la) && !Number.isNaN(lo)) pts.push([la, lo, Number.isNaN(el) ? null : el]);
+        try {
+          const doc = new DOMParser().parseFromString(gpxXml, "application/xml");
+          const nodes = doc.querySelectorAll("trkpt, rtept");
+          nodes.forEach((node) => {
+            const la = parseFloat(node.getAttribute("lat"));
+            const lo = parseFloat(node.getAttribute("lon"));
+            const eleNode = node.querySelector("ele");
+            const el = eleNode ? parseFloat(eleNode.textContent) : null;
+            if (!Number.isNaN(la) && !Number.isNaN(lo)) {
+              pts.push([la, lo, (el !== null && !Number.isNaN(el)) ? el : null]);
+            }
+          });
+        } catch (e) {
+          // Fallback regex ordine-agnostico
+          const re = /<(?:trkpt|rtept)\s+([^>]+)>/gi;
+          let m;
+          while ((m = re.exec(gpxXml)) !== null) {
+            const attrs = m[1];
+            const laM = /lat="([^"]+)"/i.exec(attrs);
+            const loM = /lon="([^"]+)"/i.exec(attrs);
+            if (laM && loM) {
+              const la = parseFloat(laM[1]), lo = parseFloat(loM[1]);
+              if (!Number.isNaN(la) && !Number.isNaN(lo)) pts.push([la, lo, null]);
+            }
+          }
         }
       }
       if (pts.length < 2 && Array.isArray(fallbackWaypoints)) {
@@ -12806,81 +12826,48 @@
       return pts;
     }
 
-    function _renderRouteSvgPreview(pts, rt) {
+    function _renderRouteElevationProfile(pts, rt) {
       const svgBox = document.getElementById("route-preview-svg");
       if (!svgBox) return;
-      if (!pts || pts.length < 2) {
+      const eles = (pts || []).map((p) => p[2]).filter((e) => e !== null && e !== undefined);
+      if (eles.length < 4 || Math.max(...eles) <= Math.min(...eles) + 3) {
         svgBox.classList.add("hidden");
         svgBox.innerHTML = "";
         return;
       }
-      const lats = pts.map((p) => p[0]);
-      const lons = pts.map((p) => p[1]);
-      const minLat = Math.min(...lats), maxLat = Math.max(...lats);
-      const minLon = Math.min(...lons), maxLon = Math.max(...lons);
-      const spanLat = Math.max(0.002, maxLat - minLat);
-      const spanLon = Math.max(0.002, maxLon - minLon);
-      const W = 420, H = 150, pad = 16;
-      const toXY = (p) => {
-        const x = pad + ((p[1] - minLon) / spanLon) * (W - 2 * pad);
-        const y = H - pad - ((p[0] - minLat) / spanLat) * (H - 2 * pad);
-        return [x.toFixed(1), y.toFixed(1)];
-      };
-      const polyPts = pts.map((p) => toXY(p).join(",")).join(" ");
-      const startXY = toXY(pts[0]);
-
-      // Profilo altimetrico se presenti quote valide
-      const eles = pts.map((p) => p[2]).filter((e) => e !== null && e !== undefined);
-      let elevHtml = "";
-      if (eles.length >= 4 && Math.max(...eles) > Math.min(...eles) + 3) {
-        const eMin = Math.min(...eles), eMax = Math.max(...eles);
-        const eSpan = Math.max(1, eMax - eMin);
-        const EW = 420, EH = 54;
-        const ePts = eles.map((e, i) => {
-          const ex = (i / Math.max(1, eles.length - 1)) * EW;
-          const ey = EH - 6 - ((e - eMin) / eSpan) * (EH - 12);
-          return `${ex.toFixed(1)},${ey.toFixed(1)}`;
-        }).join(" ");
-        elevHtml = `
-          <div class="mt-2 pt-2 border-t border-slate-800">
-            <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono mb-1">
-              <span>📈 Profilo altimetrico</span>
-              <span>Min ${Math.round(eMin)}m · Max ${Math.round(eMax)}m (+${rt.elevation_gain_m || 0}m D+)</span>
-            </div>
-            <svg viewBox="0 0 ${EW} ${EH}" class="w-full h-14">
-              <polyline fill="none" stroke="#2dd4bf" stroke-width="2" points="${ePts}" />
-            </svg>
-          </div>`;
-      }
-
+      const eMin = Math.min(...eles), eMax = Math.max(...eles);
+      const eSpan = Math.max(1, eMax - eMin);
+      const EW = 420, EH = 56;
+      const ePts = eles.map((e, i) => {
+        const ex = (i / Math.max(1, eles.length - 1)) * EW;
+        const ey = EH - 6 - ((e - eMin) / eSpan) * (EH - 12);
+        return `${ex.toFixed(1)},${ey.toFixed(1)}`;
+      }).join(" ");
       svgBox.classList.remove("hidden");
       svgBox.innerHTML = `
         <div class="flex items-center justify-between text-[11px] text-slate-300 font-mono mb-1">
-          <span>🧭 Tracciato GPX (${pts.length} punti)</span>
-          <span>${Number(rt.distance_km || 0).toFixed(1)} km · +${rt.elevation_gain_m || 0}m D+</span>
+          <span>📈 Profilo altimetrico (${pts.length} punti GPX)</span>
+          <span>Min ${Math.round(eMin)}m · Max ${Math.round(eMax)}m · +${rt.elevation_gain_m || 0}m D+</span>
         </div>
-        <svg viewBox="0 0 ${W} ${H}" class="w-full h-36 rounded-lg bg-[#090d13] border border-slate-800/80">
-          <polyline fill="none" stroke="#b1cc5b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polyPts}" />
-          <circle cx="${startXY[0]}" cy="${startXY[1]}" r="5.5" fill="#2dd4bf" stroke="#0d1117" stroke-width="2" />
+        <svg viewBox="0 0 ${EW} ${EH}" class="w-full h-14">
+          <polyline fill="none" stroke="#2dd4bf" stroke-width="2.2" points="${ePts}" />
         </svg>
-        ${elevHtml}
       `;
     }
 
     async function renderAthleteRouteMapPreview(rt) {
       const mapEl = document.getElementById("route-preview-map");
       const pts = _extractGpxLatLngs(rt && rt.gpx_xml, rt && rt.waypoints);
-      // 1. Anteprima SVG immediata (0ms, funziona sempre anche senza CDN)
-      _renderRouteSvgPreview(pts, rt || {});
+      _renderRouteElevationProfile(pts, rt || {});
       if (!mapEl) return;
       if (pts.length < 2) {
         mapEl.classList.add("hidden");
         return;
       }
-      // 2. Mappa stradale/sentieri interattiva Leaflet OpenStreetMap
       const L = await _ensureLeafletLoaded();
       if (!L) {
-        mapEl.classList.add("hidden");
+        mapEl.classList.remove("hidden");
+        mapEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-400 px-4 text-center">Mappa non caricabile offline: usa "🧭 Apri su Komoot" o "📥 Scarica GPX".</div>';
         return;
       }
       mapEl.classList.remove("hidden");
@@ -12888,25 +12875,33 @@
       if (!athleteRouteLeafletMap) {
         mapEl.innerHTML = "";
         athleteRouteLeafletMap = L.map(mapEl, { zoomControl: true, scrollWheelZoom: false });
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        const topo = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+          maxZoom: 17,
+          attribution: "&copy; OpenTopoMap / OSM"
+        });
+        const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
           maxZoom: 18,
           attribution: "&copy; OpenStreetMap"
-        }).addTo(athleteRouteLeafletMap);
+        });
+        osm.addTo(athleteRouteLeafletMap);
+        L.control.layers({ "Stradale (OSM)": osm, "Sentieri & Curve (Topo)": topo }, null, { position: "topright" }).addTo(athleteRouteLeafletMap);
       }
       if (athleteRouteLeafletLayer) {
         athleteRouteLeafletMap.removeLayer(athleteRouteLeafletLayer);
       }
       athleteRouteLeafletLayer = L.layerGroup().addTo(athleteRouteLeafletMap);
-      const poly = L.polyline(latLngs, { color: "#b1cc5b", weight: 4, opacity: 0.95 }).addTo(athleteRouteLeafletLayer);
-      L.circleMarker(latLngs[0], { radius: 7, color: "#0d1117", weight: 2, fillColor: "#2dd4bf", fillOpacity: 1 })
+      const poly = L.polyline(latLngs, { color: "#e11d48", weight: 4.5, opacity: 0.95 }).addTo(athleteRouteLeafletLayer);
+      L.circleMarker(latLngs[0], { radius: 8, color: "#ffffff", weight: 2.5, fillColor: "#10b981", fillOpacity: 1 })
         .bindPopup("Partenza / Arrivo")
         .addTo(athleteRouteLeafletLayer);
-      setTimeout(() => {
+      const fitNow = () => {
         if (athleteRouteLeafletMap) {
-          athleteRouteLeafletMap.invalidateSize();
-          athleteRouteLeafletMap.fitBounds(poly.getBounds(), { padding: [22, 22] });
+          athleteRouteLeafletMap.invalidateSize(true);
+          athleteRouteLeafletMap.fitBounds(poly.getBounds(), { padding: [24, 24] });
         }
-      }, 150);
+      };
+      setTimeout(fitNow, 80);
+      setTimeout(fitNow, 350);
     }
 
     function renderAthleteRouteFeasibility(res) {
