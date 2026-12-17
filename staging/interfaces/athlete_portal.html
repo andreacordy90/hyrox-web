@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="cf292adeb273">
+  <meta name="build-sha" content="076681b89af8">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1520,6 +1520,11 @@
             <p id="route-feasibility-summary" class="text-xs text-slate-300"></p>
             <div id="route-feasibility-checks" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
             <div id="route-feasibility-alternatives" class="hidden p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 space-y-1"></div>
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+              <input type="text" id="route-start-input" aria-label="Punto di partenza percorso (luogo o coordinate)" placeholder="Parti da... (es. parcheggio, località o 45.62, 7.98)" class="auth-hud-input flex-1 py-2 px-3 text-xs min-h-[44px]">
+              <button type="button" id="route-apply-start-btn" onclick="applyAthleteRouteStartPoint(false)" aria-label="Calcola percorso da questa posizione" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs shrink-0">📍 Parti da qui</button>
+              <button type="button" id="route-save-start-btn" onclick="applyAthleteRouteStartPoint(true)" aria-label="Salva questa posizione come partenza predefinita" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs shrink-0">💾 Salva</button>
+            </div>
             <div class="flex flex-wrap gap-2 pt-1">
               <a id="route-komoot-link" href="https://www.komoot.com/plan" target="_blank" rel="noopener noreferrer" aria-label="Apri percorso su Komoot" class="btn-tactical btn-tactical--primary min-h-[44px] px-3 py-2 text-xs inline-flex items-center gap-1.5">🧭 Apri su Komoot</a>
               <button type="button" id="route-download-gpx-btn" onclick="downloadAthleteRouteGpx()" aria-label="Scarica traccia GPX" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs">📥 Scarica GPX</button>
@@ -12788,17 +12793,18 @@
       if (kLink && rt.komoot_url) kLink.href = rt.komoot_url;
     }
 
-    async function fetchAthleteRouteAndFeasibility(dateIso = null, forceRefresh = false) {
+    async function fetchAthleteRouteAndFeasibility(dateIso = null, forceRefresh = false, extraOpts = null) {
       const token = getAthleteToken();
       if (!token) return null;
-      if (!forceRefresh && athleteLatestRouteData && !dateIso) {
+      if (!forceRefresh && !extraOpts && athleteLatestRouteData && !dateIso) {
         renderAthleteRouteFeasibility(athleteLatestRouteData);
         return athleteLatestRouteData;
       }
       try {
         const payload = {
           action: "get_workout_route_and_feasibility",
-          athlete_token: token
+          athlete_token: token,
+          ...(extraOpts && typeof extraOpts === "object" ? extraOpts : {})
         };
         if (dateIso) payload.date_iso = dateIso;
         const resp = await fetch(GAS_API_URL, {
@@ -12815,6 +12821,28 @@
         // Silenzioso: non blocca la dashboard se offline
       }
       return null;
+    }
+
+    async function applyAthleteRouteStartPoint(saveAsDefault = false) {
+      const inp = document.getElementById("route-start-input");
+      const q = (inp ? inp.value : "").trim();
+      if (!q) {
+        showToast("Inserisci un luogo o le coordinate (es. 45.6276, 7.9803).", "warning");
+        return;
+      }
+      const dIso = (athleteLatestRouteData && athleteLatestRouteData.date_iso) || null;
+      const res = await fetchAthleteRouteAndFeasibility(dIso, true, {
+        start_query: q,
+        save_as_default: Boolean(saveAsDefault)
+      });
+      if (res && res.status === "ok") {
+        showToast(
+          saveAsDefault
+            ? `💾 Punto di partenza "${escapeHtml(q)}" salvato e percorso aggiornato!`
+            : `📍 Percorso ricalcolato con partenza da "${escapeHtml(q)}"!`,
+          "success"
+        );
+      }
     }
 
     function downloadAthleteRouteGpx() {
@@ -12864,6 +12892,7 @@
     }
 
     window.fetchAthleteRouteAndFeasibility = fetchAthleteRouteAndFeasibility;
+    window.applyAthleteRouteStartPoint = applyAthleteRouteStartPoint;
     window.downloadAthleteRouteGpx = downloadAthleteRouteGpx;
     window.pushAthleteRouteToGarmin = pushAthleteRouteToGarmin;
     window.callPortalApi = callPortalApi;
