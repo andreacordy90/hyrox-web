@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="0e2ddb50f6bd">
+  <meta name="build-sha" content="b4e08c82ed56">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1859,7 +1859,7 @@
             <span id="route-feasibility-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">--</span>
           </div>
           <div class="flex items-center gap-1.5">
-            <button type="button" id="route-refresh-btn" onclick="fetchAthleteRouteAndFeasibility(athleteLatestRouteData && athleteLatestRouteData.date_iso ? athleteLatestRouteData.date_iso : null, true)" aria-label="Ricalcola percorso Komoot e fattibilità" class="min-h-[44px] px-2.5 py-1 text-xs rounded-lg bg-[#1e252f] hover:bg-slate-700 text-slate-200 border border-brand-border transition">🔄 Aggiorna</button>
+            <button type="button" id="route-refresh-btn" onclick="refreshAthleteRouteVariant()" aria-label="Ricalcola percorso Komoot e fattibilità" class="min-h-[44px] px-2.5 py-1 text-xs rounded-lg bg-[#1e252f] hover:bg-slate-700 text-slate-200 border border-brand-border transition">🔄 Aggiorna</button>
             <button type="button" id="route-close-btn" onclick="document.getElementById('athlete-route-feasibility-card')?.classList.add('hidden')" aria-label="Chiudi pannello percorso" class="min-h-[44px] px-2.5 py-1 text-xs rounded-lg bg-[#1e252f] hover:bg-slate-700 text-slate-300 border border-brand-border transition">✕</button>
           </div>
         </div>
@@ -1872,9 +1872,12 @@
         <div id="route-preview-svg" class="hidden w-full rounded-xl overflow-hidden border border-brand-border bg-[#0d1117] px-3 py-2" aria-label="Profilo altimetrico del percorso"></div>
         <div id="route-feasibility-checks" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
         <div id="route-feasibility-alternatives" class="hidden p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 space-y-1"></div>
-        <div class="flex flex-wrap items-center gap-2 pt-1" role="group" aria-label="Tipo di tracciato">
+        <div class="flex flex-wrap items-center gap-2 pt-1" role="group" aria-label="Tipo e stile del tracciato">
           <button type="button" id="route-shape-loop-btn" onclick="setAthleteRouteShape('loop')" aria-pressed="true" class="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-500/50 transition">🔄 Anello</button>
           <button type="button" id="route-shape-outback-btn" onclick="setAthleteRouteShape('out_and_back')" aria-pressed="false" class="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1e252f] text-slate-300 border border-brand-border hover:bg-slate-700 transition">↔️ Andata e Ritorno</button>
+          <span class="text-slate-600 hidden sm:inline">|</span>
+          <button type="button" id="route-mode-discover-btn" onclick="setAthleteRouteMode('discover')" aria-pressed="true" class="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-500/50 transition">🧭 Scopri nuovi</button>
+          <button type="button" id="route-mode-known-btn" onclick="setAthleteRouteMode('known')" aria-pressed="false" class="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1e252f] text-slate-300 border border-brand-border hover:bg-slate-700 transition">⭐ Tracce conosciute</button>
         </div>
         <div class="flex flex-col sm:flex-row gap-2 pt-1">
           <input type="text" id="route-start-input" aria-label="Punto di partenza percorso (luogo o coordinate)" placeholder="Parti da... (es. parcheggio, località o 45.62, 7.98)" class="auth-hud-input flex-1 py-2 px-3 text-xs min-h-[44px]">
@@ -12770,8 +12773,27 @@
     let athleteRouteLeafletMap = null;
     let athleteRouteLeafletLayer = null;
     let athleteCurrentRouteShape = "loop";
+    let athleteCurrentRouteMode = "discover";
+    let athleteRouteVariationSeed = 0;
     let athleteCurrentRouteDateIso = null;
     let _leafletLoaderPromise = null;
+
+    function _updateRouteModeButtons(mode) {
+      const m = mode === "known" ? "known" : "discover";
+      athleteCurrentRouteMode = m;
+      const discBtn = document.getElementById("route-mode-discover-btn");
+      const knownBtn = document.getElementById("route-mode-known-btn");
+      const activeCls = "min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-500/50 transition";
+      const idleCls = "min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1e252f] text-slate-300 border border-brand-border hover:bg-slate-700 transition";
+      if (discBtn) {
+        discBtn.className = m === "discover" ? activeCls : idleCls;
+        discBtn.setAttribute("aria-pressed", m === "discover" ? "true" : "false");
+      }
+      if (knownBtn) {
+        knownBtn.className = m === "known" ? activeCls : idleCls;
+        knownBtn.setAttribute("aria-pressed", m === "known" ? "true" : "false");
+      }
+    }
 
     function _updateRouteShapeButtons(shape) {
       const s = shape === "out_and_back" ? "out_and_back" : "loop";
@@ -13013,6 +13035,9 @@
       if (rt && rt.route_shape) {
         _updateRouteShapeButtons(rt.route_shape);
       }
+      if (res && res.route_mode) {
+        _updateRouteModeButtons(res.route_mode);
+      }
       const resStartEl = document.getElementById("route-resolved-start");
       const startInp = document.getElementById("route-start-input");
       if (resStartEl) {
@@ -13045,6 +13070,8 @@
           action: "get_workout_route_and_feasibility",
           athlete_token: token,
           route_shape: (extraOpts && extraOpts.route_shape) || athleteCurrentRouteShape || "loop",
+          route_mode: (extraOpts && extraOpts.route_mode) || athleteCurrentRouteMode || "discover",
+          variation_seed: (extraOpts && extraOpts.variation_seed !== undefined) ? extraOpts.variation_seed : athleteRouteVariationSeed,
           ...(extraOpts && typeof extraOpts === "object" ? extraOpts : {})
         };
         if (targetDate) payload.date_iso = targetDate;
@@ -13082,6 +13109,21 @@
       _updateRouteShapeButtons(targetShape);
       const dIso = athleteCurrentRouteDateIso || (athleteLatestRouteData && athleteLatestRouteData.date_iso) || null;
       return fetchAthleteRouteAndFeasibility(dIso, true, { route_shape: targetShape });
+    }
+
+    async function setAthleteRouteMode(mode) {
+      const targetMode = mode === "known" ? "known" : "discover";
+      _updateRouteModeButtons(targetMode);
+      const dIso = athleteCurrentRouteDateIso || (athleteLatestRouteData && athleteLatestRouteData.date_iso) || null;
+      return fetchAthleteRouteAndFeasibility(dIso, true, { route_mode: targetMode });
+    }
+
+    async function refreshAthleteRouteVariant() {
+      if (athleteCurrentRouteMode === "discover") {
+        athleteRouteVariationSeed = (athleteRouteVariationSeed + 1) % 12;
+      }
+      const dIso = athleteCurrentRouteDateIso || (athleteLatestRouteData && athleteLatestRouteData.date_iso) || null;
+      return fetchAthleteRouteAndFeasibility(dIso, true, { variation_seed: athleteRouteVariationSeed });
     }
 
     async function applyAthleteRouteStartPoint(saveAsDefault = false) {
@@ -13172,6 +13214,8 @@
     window.openWeekDayRoutePanel = openWeekDayRoutePanel;
     window.fetchAthleteRouteAndFeasibility = fetchAthleteRouteAndFeasibility;
     window.setAthleteRouteShape = setAthleteRouteShape;
+    window.setAthleteRouteMode = setAthleteRouteMode;
+    window.refreshAthleteRouteVariant = refreshAthleteRouteVariant;
     window.applyAthleteRouteStartPoint = applyAthleteRouteStartPoint;
     window.downloadAthleteRouteGpx = downloadAthleteRouteGpx;
     window.pushAthleteRouteToGarmin = pushAthleteRouteToGarmin;
