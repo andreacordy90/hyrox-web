@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="b4e08c82ed56">
+  <meta name="build-sha" content="eaa0c3f47fc9">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -91,7 +91,7 @@
     </div>
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="flex items-start sm:items-center gap-3 flex-wrap">
-        <a href="coach_dashboard.html" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition" title="Torna alla Coach Dashboard">
+        <a href="coach_dashboard.html" onclick="if(typeof COACH_TOKEN==='string'&&COACH_TOKEN){this.href='coach_dashboard.html#coach_token='+encodeURIComponent(COACH_TOKEN);}" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition" title="Torna alla Coach Dashboard">
           <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
           <span>Dashboard Coach</span>
         </a>
@@ -1722,9 +1722,19 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search || "");
-      const magicTok = params.get("token") || params.get("coach_token");
+      const hashRaw = String(window.location.hash || "").replace(/^#/, "");
+      const hashParams = new URLSearchParams(hashRaw.includes("=") ? hashRaw : "");
+      const magicTok = params.get("token") || params.get("coach_token") || hashParams.get("coach_token") || hashParams.get("token");
       if (magicTok && String(magicTok).trim()) {
         persistCoachToken(magicTok);
+        // Rimuovi il token dall'URL/hash subito dopo averlo memorizzato
+        if (window.history && typeof window.history.replaceState === "function") {
+          params.delete("token");
+          params.delete("coach_token");
+          const cleanQs = params.toString();
+          const cleanUrl = (window.location.pathname || "coach_plans.html") + (cleanQs ? `?${cleanQs}` : "");
+          window.history.replaceState({}, document.title || "", cleanUrl);
+        }
       } else {
         COACH_TOKEN = readStoredCoachToken();
       }
