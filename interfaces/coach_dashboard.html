@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="eaa0c3f47fc9">
+  <meta name="build-sha" content="d22fabd5cbb3">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HYROX & UTMB Coach HQ | Coach</title>
@@ -4544,8 +4544,10 @@
       const qs = [];
       if (key) qs.push(`athlete=${encodeURIComponent(key)}`);
       if (view === "dossier" || view === "sheet" || view === "cycle") qs.push(`view=${encodeURIComponent(view)}`);
-      const hashFrag = activeTok ? `#coach_token=${encodeURIComponent(activeTok)}` : "";
-      const targetUrl = (qs.length ? `coach_plans.html?${qs.join("&")}` : "coach_plans.html") + hashFrag;
+      // Passa il token in querystring (non in #hash, che Telegram Mini App sovrascrive con #tgWebAppData=...)
+      // coach_plans.html lo salva subito e lo rimuove dall'URL con history.replaceState.
+      if (activeTok) qs.push(`coach_token=${encodeURIComponent(activeTok)}`);
+      const targetUrl = qs.length ? `coach_plans.html?${qs.join("&")}` : "coach_plans.html";
       if (window.location && typeof window.location.assign === "function") {
         window.location.assign(targetUrl);
       } else {
