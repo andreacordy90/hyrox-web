@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="d22fabd5cbb3">
+  <meta name="build-sha" content="8fc9a6e392f4">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1476,6 +1476,9 @@
 
     <!-- TAB 1: DASHBOARD DEL GIORNO -->
     <section id="athlete-dashboard-section" role="tabpanel" aria-labelledby="tab-btn-dashboard" class="portal-tab-panel space-y-6">
+
+      <!-- ALERT QUALITA DATI (GARE SENZA KM/D+ O BUDGET INSUFFICIENTE) -->
+      <div id="athlete-data-quality-banner" class="hidden rounded-2xl p-4 bg-amber-500/10 border border-amber-500/40 text-xs text-amber-100 space-y-2" role="alert"></div>
 
       <!-- TODAY GLANCE CARD -->
       <div id="today-workout-card" class="glass-card glass-card--themed rounded-2xl p-6 border border-[var(--ds-border-subtle)] border-l-4 border-l-[var(--ds-accent)] shadow-[var(--ds-glow-soft)] relative overflow-hidden">
@@ -5742,6 +5745,27 @@
       }
 
       // 6. Programma Settimanale Ciclico & Badge Settimana (perimetro Lunedì – Domenica)
+      const dqBanner = document.getElementById("athlete-data-quality-banner");
+      if (dqBanner) {
+        const dqList = Array.isArray(data.data_quality_alerts) ? data.data_quality_alerts : [];
+        if (dqList.length > 0) {
+          dqBanner.innerHTML = `<div class="font-bold text-amber-200 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-amber-400" aria-hidden="true"></i> Dati da completare per calibrare il tuo piano</div>`
+            + dqList.map((al) => {
+              const isCrit = al.severity === "critical";
+              const ctaHtml = al.code === "missing_race_metrics"
+                ? `<button type="button" onclick="switchPortalTab('races')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 border border-amber-400/40 font-semibold shrink-0 transition">✏️ Completa in Gare</button>`
+                : `<button type="button" onclick="switchPortalTab('questionnaire')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 border border-rose-400/40 font-semibold shrink-0 transition">⚙️ Aggiorna Disponibilità</button>`;
+              return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl ${isCrit ? 'bg-rose-950/40 border border-rose-500/40 text-rose-100' : 'bg-[#10151c]/70 border border-amber-500/30 text-amber-100'}">
+                <span class="leading-snug break-words">${escapeHtml(al.message || "")}</span>
+                ${ctaHtml}
+              </div>`;
+            }).join("");
+          dqBanner.classList.remove("hidden");
+        } else {
+          dqBanner.classList.add("hidden");
+          dqBanner.innerHTML = "";
+        }
+      }
       const headerWeekTextEl = document.getElementById("header-week-text");
       const weeklyRangeEl = document.getElementById("athlete-weekly-range");
       const weeklyBadgeEl = document.getElementById("weekly-plan-badge");
