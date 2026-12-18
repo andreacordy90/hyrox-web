@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="8fc9a6e392f4">
+  <meta name="build-sha" content="1279e5674e02">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -2651,6 +2651,36 @@
                 </p>
               </div>
               <input type="checkbox" id="q-variable-schedule" onchange="toggleQuestionnaireVariableSchedule(this.checked)" class="w-5 h-5 rounded accent-[var(--ds-accent)] shrink-0 cursor-pointer">
+            </div>
+
+            <!-- CALENDARIO PERIODI / STAGIONI (OPZIONALE) -->
+            <div class="pt-4 border-t border-brand-border/70 space-y-3 mt-4" id="schedule-periods-section">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="block text-xs font-bold uppercase tracking-wider text-cyan-300">
+                    📅 Calendario Periodi / Stagioni (Opzionale)
+                  </span>
+                  <p class="text-xs text-slate-300 mt-0.5">
+                    Sai già che tra qualche mese cambierai orari o ore nel weekend (es. primavera/estate con luce la sera o 5–6h pre-gara)? Aggiungi un periodo con date <strong>Da → A</strong>: motore piani, percorsi e alert si adatteranno in automatico.
+                  </p>
+                </div>
+                <button type="button" id="btn-add-schedule-period" onclick="toggleSchedulePeriodForm(true)" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 text-xs font-semibold shrink-0 transition">
+                  ➕ Aggiungi Periodo
+                </button>
+              </div>
+              <div id="schedule-periods-list" class="space-y-2 text-xs"></div>
+              <div id="schedule-period-form" class="hidden rounded-xl bg-[#0d1117] border border-cyan-500/35 p-3.5 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input type="text" id="sp-label" placeholder="Es. Primavera / Estate" aria-label="Nome periodo stagionale" class="auth-hud-input py-2 px-3 text-xs">
+                  <input type="date" id="sp-start-date" aria-label="Data inizio periodo" class="auth-hud-input py-2 px-3 text-xs">
+                  <input type="date" id="sp-end-date" aria-label="Data fine periodo" class="auth-hud-input py-2 px-3 text-xs">
+                </div>
+                <div id="sp-days-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button type="button" onclick="toggleSchedulePeriodForm(false)" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">Annulla</button>
+                  <button type="button" id="btn-save-schedule-period" onclick="saveNewSchedulePeriod()" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs transition">💾 Salva Periodo</button>
+                </div>
+              </div>
             </div>
 
             <!-- AZIONE RAPIDA: SALVA ORARI SUBITO (SENZA DOVER SCORRERE FINO ALLA FINE) -->
@@ -5746,6 +5776,9 @@
 
       // 6. Programma Settimanale Ciclico & Badge Settimana (perimetro Lunedì – Domenica)
       const dqBanner = document.getElementById("athlete-data-quality-banner");
+      if (typeof renderAthleteSchedulePeriods === "function") {
+        renderAthleteSchedulePeriods(Array.isArray(data.schedule_periods) ? data.schedule_periods : []);
+      }
       if (dqBanner) {
         const dqList = Array.isArray(data.data_quality_alerts) ? data.data_quality_alerts : [];
         if (dqList.length > 0) {
@@ -13272,6 +13305,136 @@
       }
     }
 
+    let athleteSchedulePeriods = [];
+    const _SP_DAYS = [
+      { key: "monday", label: "Lun" },
+      { key: "tuesday", label: "Mar" },
+      { key: "wednesday", label: "Mer" },
+      { key: "thursday", label: "Gio" },
+      { key: "friday", label: "Ven" },
+      { key: "saturday", label: "Sab" },
+      { key: "sunday", label: "Dom" }
+    ];
+
+    function renderAthleteSchedulePeriods(periods) {
+      athleteSchedulePeriods = Array.isArray(periods) ? periods : [];
+      const listEl = document.getElementById("schedule-periods-list");
+      if (!listEl) return;
+      if (!athleteSchedulePeriods.length) {
+        listEl.innerHTML = '<div class="p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border/60 text-slate-400">Nessun periodo stagionale configurato: viene usata la Settimana Tipo per tutto l\'anno.</div>';
+        return;
+      }
+      listEl.innerHTML = athleteSchedulePeriods.map((p, idx) => {
+        const ws = p.weekly_schedule || {};
+        let totMin = 0, maxDay = 0, activeCnt = 0;
+        const slots = [];
+        _SP_DAYS.forEach((d) => {
+          const cfg = ws[d.key];
+          if (cfg && cfg.enabled) {
+            const dm = Number(cfg.max_duration_min || 60);
+            totMin += dm;
+            if (dm > maxDay) maxDay = dm;
+            activeCnt += 1;
+            slots.push(`${d.label} ${escapeHtml(cfg.start_time || "18:00")} (${dm}m)`);
+          }
+        });
+        const hrs = (totMin / 60).toFixed(1).replace(".", ",");
+        return `<div class="p-3 rounded-xl bg-[#10151c]/80 border border-cyan-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-white">${escapeHtml(p.label || "Periodo")}</span>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">${escapeHtml(p.start_date)} → ${escapeHtml(p.end_date)}</span>
+              <span class="text-[11px] text-slate-300">${activeCnt} gg · ${hrs}h/sett · max ${maxDay}m</span>
+            </div>
+            <div class="text-[11px] text-slate-400 break-words">${slots.join(" · ")}</div>
+          </div>
+          <button type="button" onclick="deleteSchedulePeriod(${idx})" aria-label="Elimina periodo ${escapeHtml(p.label || "")}" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 text-xs shrink-0 transition">🗑️ Elimina</button>
+        </div>`;
+      }).join("");
+    }
+
+    function toggleSchedulePeriodForm(show) {
+      const form = document.getElementById("schedule-period-form");
+      if (!form) return;
+      if (!show) {
+        form.classList.add("hidden");
+        return;
+      }
+      const grid = document.getElementById("sp-days-grid");
+      if (grid) {
+        grid.innerHTML = _SP_DAYS.map((d) => {
+          const baseEnEl = document.getElementById(`sched-${d.key}-enabled`);
+          const baseTimeEl = document.getElementById(`sched-${d.key}-time`);
+          const baseDurEl = document.getElementById(`sched-${d.key}-duration`);
+          const en = baseEnEl ? baseEnEl.checked : (d.key !== "friday");
+          const tm = (baseTimeEl && baseTimeEl.value) ? baseTimeEl.value : (d.key === "saturday" || d.key === "sunday" ? "08:00" : "18:30");
+          const dur = (baseDurEl && baseDurEl.value) ? baseDurEl.value : (d.key === "saturday" || d.key === "sunday" ? "240" : "60");
+          return `<div class="flex items-center gap-2 p-2 rounded-lg bg-[#10151c] border border-brand-border/60">
+            <label class="flex items-center gap-1.5 w-14 shrink-0 cursor-pointer text-slate-200 font-semibold">
+              <input type="checkbox" id="sp-${d.key}-en" ${en ? "checked" : ""} class="w-4 h-4 rounded accent-[var(--ds-accent)]">
+              <span>${d.label}</span>
+            </label>
+            <input type="time" id="sp-${d.key}-time" value="${escapeHtml(tm)}" aria-label="Orario ${d.label}" class="auth-hud-input py-1 px-2 text-xs w-24">
+            <input type="number" id="sp-${d.key}-dur" value="${escapeHtml(String(dur))}" min="15" max="600" step="15" aria-label="Minuti ${d.label}" class="auth-hud-input py-1 px-2 text-xs w-20">
+            <span class="text-slate-400">m</span>
+          </div>`;
+        }).join("");
+      }
+      form.classList.remove("hidden");
+    }
+
+    async function _persistSchedulePeriods(nextList) {
+      const token = getAthleteToken();
+      if (!token) return;
+      try {
+        const resp = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "save_schedule_periods", athlete_token: token, schedule_periods: nextList })
+        });
+        const res = await resp.json();
+        if (res && res.status === "ok") {
+          renderAthleteSchedulePeriods(res.schedule_periods || []);
+          showToast("📅 Periodi di calendario salvati! Il piano e gli alert si aggiornano automaticamente.", "success");
+          if (typeof fetchAthleteData === "function") fetchAthleteData(false);
+        } else {
+          showToast((res && res.message) || "Errore salvataggio periodi.", "error");
+        }
+      } catch (e) {
+        showToast("Errore di rete durante il salvataggio dei periodi.", "error");
+      }
+    }
+
+    async function saveNewSchedulePeriod() {
+      const lbl = (document.getElementById("sp-label")?.value || "").trim() || "Periodo Stagionale";
+      const sd = (document.getElementById("sp-start-date")?.value || "").trim();
+      const ed = (document.getElementById("sp-end-date")?.value || "").trim();
+      if (!sd || !ed || sd > ed) {
+        showToast("Inserisci un intervallo di date valido (Da ≤ A).", "warning");
+        return;
+      }
+      const ws = {};
+      _SP_DAYS.forEach((d) => {
+        ws[d.key] = {
+          enabled: Boolean(document.getElementById(`sp-${d.key}-en`)?.checked),
+          start_time: (document.getElementById(`sp-${d.key}-time`)?.value || "18:30").trim(),
+          max_duration_min: Math.max(15, Math.min(600, parseInt(document.getElementById(`sp-${d.key}-dur`)?.value || "60", 10) || 60))
+        };
+      });
+      const next = [...athleteSchedulePeriods, { id: `sp_${Date.now()}`, label: lbl, start_date: sd, end_date: ed, weekly_schedule: ws }];
+      toggleSchedulePeriodForm(false);
+      await _persistSchedulePeriods(next);
+    }
+
+    async function deleteSchedulePeriod(idx) {
+      const next = athleteSchedulePeriods.filter((_, i) => i !== idx);
+      await _persistSchedulePeriods(next);
+    }
+
+    window.renderAthleteSchedulePeriods = renderAthleteSchedulePeriods;
+    window.toggleSchedulePeriodForm = toggleSchedulePeriodForm;
+    window.saveNewSchedulePeriod = saveNewSchedulePeriod;
+    window.deleteSchedulePeriod = deleteSchedulePeriod;
     window.toggleWeekDayExpand = toggleWeekDayExpand;
     window.openWeekDayRoutePanel = openWeekDayRoutePanel;
     window.fetchAthleteRouteAndFeasibility = fetchAthleteRouteAndFeasibility;
