@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="b188a2572dae">
+  <meta name="build-sha" content="336f5c88dbd7">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1945,6 +1945,41 @@
 
       <div id="athlete-races-list" class="space-y-3" aria-live="polite">
         <!-- Popolato dinamicamente da fetchAthleteRaces / renderAthleteRaces -->
+      </div>
+
+      <!-- PROFILI GARA UFFICIALI & ANALISI STORICO (UTMB, SPARTAN, HYROX, STRAVA) -->
+      <div id="athlete-race-profiles-card" class="rounded-2xl bg-[#0b1017] border border-brand-border/80 p-4 sm:p-5 space-y-3.5 mt-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-link text-cyan-400" aria-hidden="true"></i>
+              <span>Profili Gara &amp; Analisi Storico</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Collega i tuoi profili ufficiali per disciplina: il sistema li usa per analizzare il tuo storico gare e calibrare le stime (inclusi ostacoli Spartan/OCR).</p>
+          </div>
+          <button type="button" id="btn-save-race-profile-links" onclick="saveRaceProfileLinksForm()" class="min-h-[36px] px-3.5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs transition inline-flex items-center gap-1.5 shrink-0 self-start sm:self-auto">
+            <i class="fa-solid fa-magnifying-glass-chart" aria-hidden="true"></i><span>Salva &amp; Analizza Profili</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="space-y-1">
+            <label for="rpl-utmb" class="block text-[11px] font-semibold text-slate-400">⛰️ Profilo UTMB Index</label>
+            <input type="url" id="rpl-utmb" placeholder="https://utmb.world/runner/..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl">
+          </div>
+          <div class="space-y-1">
+            <label for="rpl-spartan" class="block text-[11px] font-semibold text-slate-400">🛡️ Profilo Spartan / Athlinks</label>
+            <input type="url" id="rpl-spartan" placeholder="https://www.athlinks.com/..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl">
+          </div>
+          <div class="space-y-1">
+            <label for="rpl-hyrox" class="block text-[11px] font-semibold text-slate-400">🔥 Profilo HYROX / Hyresults</label>
+            <input type="url" id="rpl-hyrox" placeholder="https://www.hyresults.com/..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl">
+          </div>
+          <div class="space-y-1">
+            <label for="rpl-strava" class="block text-[11px] font-semibold text-slate-400">🏃 Profilo Strava / ITRA</label>
+            <input type="url" id="rpl-strava" placeholder="https://www.strava.com/athletes/..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl">
+          </div>
+        </div>
+        <div id="race-history-analysis-box" class="space-y-2 text-xs"></div>
       </div>
     </section>
 
@@ -6055,6 +6090,7 @@
       if (typeof renderAthleteSchedulePeriods === "function") {
         renderAthleteSchedulePeriods(Array.isArray(data.schedule_periods) ? data.schedule_periods : []);
         renderPaceElevationProfile(data.pace_elevation_profile || null);
+        renderRaceProfileLinksCard(data.race_profile_links || {}, data.race_history_analysis || null);
       }
       if (dqBanner) {
         const dqList = Array.isArray(data.data_quality_alerts) ? data.data_quality_alerts : [];
@@ -7623,11 +7659,15 @@
             ? `Range ${escapeHtml(est.optimistic_time)} – ${escapeHtml(est.conservative_time)}`
             : "";
           const densTxt = Number(est.density_m_per_km || 0) > 0 ? ` · ${escapeHtml(String(est.density_m_per_km))} m/km` : "";
+          const ocrPill = est.ocr_label
+            ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/35">🛡️ ${escapeHtml(est.ocr_label)}</span>`
+            : "";
           raceEstimateHtml = `<div class="rounded-xl bg-[#0b1017] border border-cyan-500/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <span class="inline-flex items-center gap-1.5 font-bold text-cyan-300 font-mono"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i><span>Stima: ${escapeHtml(est.formatted_time)}</span></span>
               ${est.avg_pace_label && est.avg_pace_label !== "—" ? `<span class="text-slate-300 font-mono">(${escapeHtml(est.avg_pace_label)})</span>` : ""}
               ${rangeTxt ? `<span class="text-slate-400">${rangeTxt}</span>` : ""}
+              ${ocrPill}
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="text-[11px] text-slate-400">${escapeHtml(est.band_label || "")}${densTxt}</span>
@@ -14178,6 +14218,76 @@
       const next = [...athleteSchedulePeriods, { id: `sp_${Date.now()}`, label: lbl, start_date: sd, end_date: ed, weekly_schedule: ws }];
       closeScheduleCalendarEditor();
       await _persistSchedulePeriods(next);
+    }
+
+    function renderRaceProfileLinksCard(links, analysis) {
+      const l = links && typeof links === "object" ? links : {};
+      const mapIds = { utmb_url: "rpl-utmb", spartan_url: "rpl-spartan", hyrox_url: "rpl-hyrox", strava_url: "rpl-strava" };
+      Object.entries(mapIds).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = l[k] ? String(l[k]) : "";
+      });
+      const box = document.getElementById("race-history-analysis-box");
+      if (!box) return;
+      if (!analysis || typeof analysis !== "object") {
+        box.innerHTML = "";
+        return;
+      }
+      const bits = [];
+      if (analysis.utmb_index) {
+        bits.push(`<span class="px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/35 font-mono font-bold">⛰️ UTMB Index: ${escapeHtml(String(analysis.utmb_index))}</span>`);
+      }
+      if (analysis.ocr_overhead_sample && analysis.ocr_overhead_sample.label) {
+        bits.push(`<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/35">🛡️ Spartan: ${escapeHtml(analysis.ocr_overhead_sample.label)}</span>`);
+      }
+      const recent = Array.isArray(analysis.recent_races) ? analysis.recent_races : [];
+      const listHtml = recent.length
+        ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">${recent.slice(0, 8).map((r) => `
+            <div class="px-2.5 py-1.5 rounded-lg bg-[#101621] border border-slate-800 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-semibold text-slate-100 truncate">${escapeHtml(r.name || "Gara")}</div>
+                <div class="text-[10px] font-mono text-slate-400">${escapeHtml(r.date || "")}${r.distance_km ? ` · ${r.distance_km} km` : ""} · ${escapeHtml(r.source || "")}</div>
+              </div>
+              <span class="font-mono font-bold text-cyan-300 shrink-0">${escapeHtml(r.time || "—")}</span>
+            </div>`).join("")}</div>`
+        : "";
+      box.innerHTML = (bits.length ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">${bits.join("")}</div>` : "") + listHtml;
+    }
+
+    async function saveRaceProfileLinksForm() {
+      const token = getAthleteToken();
+      if (!token) return;
+      const btn = document.getElementById("btn-save-race-profile-links");
+      if (btn) btn.disabled = true;
+      try {
+        const resp = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "save_race_profile_links",
+            athlete_token: token,
+            analyze: true,
+            race_profile_links: {
+              utmb_url: (document.getElementById("rpl-utmb")?.value || "").trim(),
+              spartan_url: (document.getElementById("rpl-spartan")?.value || "").trim(),
+              hyrox_url: (document.getElementById("rpl-hyrox")?.value || "").trim(),
+              strava_url: (document.getElementById("rpl-strava")?.value || "").trim(),
+            }
+          })
+        });
+        const res = await resp.json();
+        if (res && res.ok) {
+          renderRaceProfileLinksCard(res.race_profile_links || {}, res.race_history_analysis || null);
+          showToast("🔗 Profili gara salvati e storico analizzato!", "success");
+          if (typeof fetchAthleteRaces === "function") fetchAthleteRaces(false);
+        } else {
+          showToast((res && res.message) || "Errore salvataggio profili gara.", "error");
+        }
+      } catch (e) {
+        showToast("Errore di rete durante l'analisi dei profili gara.", "error");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     function renderPaceElevationProfile(profile) {
