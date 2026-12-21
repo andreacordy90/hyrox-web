@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="791dcf45ab0c">
+  <meta name="build-sha" content="d8405a1a2908">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HYROX & UTMB Coach HQ | Coach</title>
@@ -5262,15 +5262,13 @@
 
       const hyEl = document.getElementById("race-import-hyresult-url");
       const utEl = document.getElementById("race-import-utmb-url");
-      const spEl = document.getElementById("race-import-spartan-url");
-      const itEl = document.getElementById("race-import-itra-url");
       const raceUrlEl = document.getElementById("race-import-race-url");
+      const itPasteEl = document.getElementById("race-import-itra-paste");
       const spPasteEl = document.getElementById("race-import-spartan-paste");
       if (hyEl) hyEl.value = ext.hyresult_url || ext.hyrox_url || "";
       if (utEl) utEl.value = ext.utmb_url || "";
-      if (spEl) spEl.value = ext.spartan_url || "";
-      if (itEl) itEl.value = ext.itra_url || ext.strava_url || "";
       if (raceUrlEl) raceUrlEl.value = "";
+      if (itPasteEl) itPasteEl.value = "";
       if (spPasteEl) spPasteEl.value = "";
 
       const onboardingBox = document.getElementById("race-import-onboarding-summary");
@@ -5323,16 +5321,14 @@
     function _collectRaceImportLinksFromModal() {
       const hyEl = document.getElementById("race-import-hyresult-url");
       const utEl = document.getElementById("race-import-utmb-url");
-      const spEl = document.getElementById("race-import-spartan-url");
-      const itEl = document.getElementById("race-import-itra-url");
       const raceUrlEl = document.getElementById("race-import-race-url");
+      const itPasteEl = document.getElementById("race-import-itra-paste");
       const spPasteEl = document.getElementById("race-import-spartan-paste");
       return {
         hyresult_url: hyEl ? hyEl.value.trim() : "",
         utmb_url: utEl ? utEl.value.trim() : "",
-        spartan_url: spEl ? spEl.value.trim() : "",
-        itra_url: itEl ? itEl.value.trim() : "",
         import_race_url: raceUrlEl ? raceUrlEl.value.trim() : "",
+        itra_paste_text: itPasteEl ? itPasteEl.value.trim() : "",
         spartan_paste_text: spPasteEl ? spPasteEl.value.trim() : ""
       };
     }
@@ -5347,9 +5343,8 @@
         target: target,
         hyresult_url: links.hyresult_url,
         utmb_url: links.utmb_url,
-        spartan_url: links.spartan_url,
-        itra_url: links.itra_url,
         import_race_url: links.import_race_url,
+        itra_paste_text: links.itra_paste_text,
         spartan_paste_text: links.spartan_paste_text,
         external_race_links: links
       };
@@ -5420,7 +5415,7 @@
         return;
       }
       const links = _collectRaceImportLinksFromModal();
-      if (!links.hyresult_url && !links.utmb_url && !links.spartan_url && !links.itra_url && !links.import_race_url && !links.spartan_paste_text) {
+      if (!links.hyresult_url && !links.utmb_url && !links.import_race_url && !links.itra_paste_text && !links.spartan_paste_text) {
         if (window.UIFeedback) {
           UIFeedback.toast({
             title: "Link mancante",
@@ -6471,18 +6466,13 @@
         </div>
 
         <div>
-          <label for="race-import-spartan-url" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">🛡️ Link Profilo Spartan / Athlinks</label>
-          <input type="url" id="race-import-spartan-url" placeholder="https://www.athlinks.com/..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-teal-400 focus:outline-none min-h-[44px]">
+          <label for="race-import-itra-paste" class="block text-xs font-semibold text-cyan-200 uppercase tracking-wider mb-1.5">📋 Incolla tabella gare ITRA / TORX (opzionale)</label>
+          <textarea id="race-import-itra-paste" rows="2" placeholder="Copia e incolla qui la tabella dal profilo ITRA dell'atleta..." class="w-full bg-slate-950 border border-cyan-500/35 rounded-xl px-3.5 py-2 text-xs font-mono text-white focus:border-cyan-400 focus:outline-none"></textarea>
         </div>
 
         <div>
-          <label for="race-import-itra-url" class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Link Profilo / Storico ITRA o Strava</label>
-          <input type="url" id="race-import-itra-url" placeholder="https://itra.run/RunnerSpace/... oppure https://www.strava.com/athletes/..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:border-teal-400 focus:outline-none min-h-[44px]">
-        </div>
-
-        <div>
-          <label for="race-import-spartan-paste" class="block text-xs font-semibold text-amber-200 uppercase tracking-wider mb-1.5">📋 Incolla tabella gare Spartan (opzionale)</label>
-          <textarea id="race-import-spartan-paste" rows="2" placeholder="Copia e incolla qui le righe dal profilo Spartan dell'atleta (es. Spartan Beast 21km · 12 Oct 2025 · 2:45:10)" class="w-full bg-slate-950 border border-amber-500/35 rounded-xl px-3.5 py-2 text-xs font-mono text-white focus:border-amber-400 focus:outline-none"></textarea>
+          <label for="race-import-spartan-paste" class="block text-xs font-semibold text-amber-200 uppercase tracking-wider mb-1.5">🛡️ Incolla tabella gare Spartan (opzionale)</label>
+          <textarea id="race-import-spartan-paste" rows="2" placeholder="Copia e incolla qui la tabella dal profilo Spartan dell'atleta..." class="w-full bg-slate-950 border border-amber-500/35 rounded-xl px-3.5 py-2 text-xs font-mono text-white focus:border-amber-400 focus:outline-none"></textarea>
         </div>
 
         <div class="pt-2 border-t border-slate-800">

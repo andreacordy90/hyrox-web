@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="791dcf45ab0c">
+  <meta name="build-sha" content="d8405a1a2908">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1963,25 +1963,23 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
           <div class="space-y-1">
-            <label for="rpl-utmb" class="block text-[11px] font-semibold text-slate-400">⛰️ Profilo UTMB Index</label>
+            <label for="rpl-utmb" class="block text-[11px] font-semibold text-slate-400">⛰️ Link Profilo UTMB Index (lettura automatica)</label>
             <input type="url" id="rpl-utmb" placeholder="https://utmb.world/runner/..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl">
           </div>
           <div class="space-y-1">
-            <label for="rpl-spartan" class="block text-[11px] font-semibold text-slate-400">🛡️ Profilo Spartan / Athlinks</label>
-            <input type="url" id="rpl-spartan" placeholder="https://www.athlinks.com/..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl">
-          </div>
-          <div class="space-y-1">
-            <label for="rpl-hyrox" class="block text-[11px] font-semibold text-slate-400">🔥 Profilo HYROX / Hyresults</label>
-            <input type="url" id="rpl-hyrox" placeholder="https://www.hyresults.com/..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl">
-          </div>
-          <div class="space-y-1">
-            <label for="rpl-strava" class="block text-[11px] font-semibold text-slate-400">🏃 Profilo Strava / ITRA</label>
-            <input type="url" id="rpl-strava" placeholder="https://www.strava.com/athletes/..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl">
+            <label for="rpl-hyrox" class="block text-[11px] font-semibold text-slate-400">🔥 Link Profilo HYROX / Hyresult (lettura automatica)</label>
+            <input type="url" id="rpl-hyrox" placeholder="https://www.hyresult.com/athlete/..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl">
           </div>
         </div>
-        <div class="space-y-1">
-          <label for="rpl-spartan-paste" class="block text-[11px] font-semibold text-amber-200">📋 Incolla tabella gare Spartan (copia-incolla dal tuo profilo Spartan, opzionale)</label>
-          <textarea id="rpl-spartan-paste" rows="2" placeholder="Copia e incolla qui le righe delle tue Spartan (es. Spartan Beast 21km · 12 Oct 2025 · 2:45:10) per calcolare il tuo tempo reale sugli ostacoli..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl font-mono"></textarea>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+          <div class="space-y-1">
+            <label for="rpl-itra-paste" class="block text-[11px] font-semibold text-cyan-200">📋 Incolla tabella gare ITRA / TORX</label>
+            <textarea id="rpl-itra-paste" rows="3" placeholder="Copia e incolla qui la tabella dal tuo profilo ITRA (incluse gare TORX, Cervino, ecc.)..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl font-mono"></textarea>
+          </div>
+          <div class="space-y-1">
+            <label for="rpl-spartan-paste" class="block text-[11px] font-semibold text-amber-200">🛡️ Incolla tabella gare Spartan</label>
+            <textarea id="rpl-spartan-paste" rows="3" placeholder="Copia e incolla qui la tabella dal tuo profilo Spartan per calcolare il tuo tempo reale sugli ostacoli..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl font-mono"></textarea>
+          </div>
         </div>
         <div id="race-history-analysis-box" class="space-y-2 text-xs"></div>
       </div>
@@ -14226,7 +14224,7 @@
 
     function renderRaceProfileLinksCard(links, analysis) {
       const l = links && typeof links === "object" ? links : {};
-      const mapIds = { utmb_url: "rpl-utmb", spartan_url: "rpl-spartan", hyrox_url: "rpl-hyrox", strava_url: "rpl-strava" };
+      const mapIds = { utmb_url: "rpl-utmb", hyrox_url: "rpl-hyrox" };
       Object.entries(mapIds).forEach(([k, id]) => {
         const el = document.getElementById(id);
         if (el) el.value = l[k] ? String(l[k]) : "";
@@ -14274,12 +14272,11 @@
             action: "save_race_profile_links",
             athlete_token: token,
             analyze: true,
+            itra_paste_text: (document.getElementById("rpl-itra-paste")?.value || "").trim(),
             spartan_paste_text: (document.getElementById("rpl-spartan-paste")?.value || "").trim(),
             race_profile_links: {
               utmb_url: (document.getElementById("rpl-utmb")?.value || "").trim(),
-              spartan_url: (document.getElementById("rpl-spartan")?.value || "").trim(),
               hyrox_url: (document.getElementById("rpl-hyrox")?.value || "").trim(),
-              strava_url: (document.getElementById("rpl-strava")?.value || "").trim(),
             }
           })
         });
