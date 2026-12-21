@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="it" class="dark">
 <head>
-  <meta name="build-sha" content="36e8a1c83b1f">
+  <meta name="build-sha" content="3f4e28502084">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Owner — Gestione Livelli Standard &amp; Premium</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/tailwind.min.css">
+  <link rel="stylesheet" href="assets/theme.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="assets/ui-feedback.js"></script>
   <script src="assets/portal-common.js"></script>
@@ -63,11 +64,27 @@
       const qs = new URLSearchParams(window.location.search);
       const qTok = (qs.get("token") || qs.get("coach_token") || "").trim();
       if (qTok) {
-        try { localStorage.setItem("hyrox_coach_token", qTok); } catch (_e) {}
+        try {
+          localStorage.setItem("hyrox_coach_token", qTok);
+          sessionStorage.setItem("coach_token", qTok);
+        } catch (_e) {}
+        try {
+          qs.delete("token");
+          qs.delete("coach_token");
+          const cleanSearch = qs.toString();
+          const cleanUrl = `${window.location.pathname}${cleanSearch ? `?${cleanSearch}` : ""}${window.location.hash || ""}`;
+          window.history.replaceState(null, "", cleanUrl);
+        } catch (_e) {}
         return qTok;
       }
       try {
-        return (localStorage.getItem("hyrox_coach_token") || localStorage.getItem("coach_session_token") || "").trim();
+        return (
+          sessionStorage.getItem("coach_token")
+          || localStorage.getItem("coach_token")
+          || localStorage.getItem("hyrox_coach_token")
+          || localStorage.getItem("coach_session_token")
+          || ""
+        ).trim();
       } catch (_e) {
         return "";
       }
