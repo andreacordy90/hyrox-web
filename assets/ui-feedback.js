@@ -109,8 +109,13 @@
 
       const bodyEl = document.createElement('div');
       bodyEl.className = 'ui-toast-body';
-      // Consente HTML safe di base (es. <strong>, <br>) se presente
-      bodyEl.innerHTML = message;
+      // Sanitizza HTML per prevenire XSS (rimuove script/iframe/svg/event-handler/javascript:)
+      const safeHtml = String(message == null ? '' : message)
+        .replace(/<\s*(script|iframe|object|embed|svg|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
+        .replace(/<\s*(script|iframe|object|embed|svg|style)[^>]*\/?>/gi, '')
+        .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .replace(/javascript\s*:/gi, '');
+      bodyEl.innerHTML = safeHtml;
       contentEl.appendChild(bodyEl);
       toastEl.appendChild(contentEl);
 
