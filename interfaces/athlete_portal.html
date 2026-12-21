@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="7ae0a072d8d9">
+  <meta name="build-sha" content="9912612b1b23">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -2733,75 +2733,116 @@
             </div>
 
             <!-- CALENDARIO VISIVO CON RIPETIZIONE (STAGIONI & ECCEZIONI) -->
-            <div class="pt-4 border-t border-brand-border/70 space-y-3 mt-4" id="schedule-periods-section">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <span class="block text-xs font-bold uppercase tracking-wider text-cyan-300">
-                    📅 Calendario &amp; Ripetizioni (Stagioni / Eccezioni)
-                  </span>
-                  <p class="text-xs text-slate-300 mt-0.5">
-                    Tocca un giorno sul calendario per cambiare orario, durata o disciplina (es. <em>Martedì Cyclette fino a marzo</em>, <em>Sabato Palestra</em>) e scegli se vale solo per quella data, ogni settimana fino a una data o sempre.
+            <div class="pt-5 border-t border-brand-border/70 space-y-3.5 mt-5" id="schedule-periods-section">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="space-y-0.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-cyan-500/15 border border-cyan-500/35 text-cyan-300 flex items-center justify-center text-xs">
+                      <i class="fa-regular fa-calendar-days" aria-hidden="true"></i>
+                    </span>
+                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">
+                      Calendario &amp; Ripetizioni
+                    </span>
+                  </div>
+                  <p class="text-xs text-slate-400">
+                    Tocca un giorno per cambiare orario, durata o disciplina e scegli se applicarlo a una data, fino a fine stagione o sempre.
                   </p>
                 </div>
-                <div class="inline-flex items-center gap-1.5 shrink-0">
-                  <button type="button" id="btn-sp-cal-prev" onclick="shiftScheduleCalendarMonth(-1)" aria-label="Mese precedente" class="min-h-[36px] min-w-[36px] px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-brand-border text-xs font-bold transition">◀</button>
-                  <span id="sp-cal-month-label" class="min-w-[128px] text-center text-xs font-mono font-bold text-white uppercase tracking-wider">--</span>
-                  <button type="button" id="btn-sp-cal-next" onclick="shiftScheduleCalendarMonth(1)" aria-label="Mese successivo" class="min-h-[36px] min-w-[36px] px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-brand-border text-xs font-bold transition">▶</button>
+                <div class="inline-flex items-center gap-1.5 shrink-0 self-start sm:self-auto">
+                  <button type="button" onclick="jumpScheduleCalendarToday()" class="min-h-[34px] px-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-brand-border text-[11px] font-semibold transition">Oggi</button>
+                  <div class="inline-flex items-center rounded-lg bg-[#0d1117] border border-brand-border p-0.5">
+                    <button type="button" id="btn-sp-cal-prev" onclick="shiftScheduleCalendarMonth(-1)" aria-label="Mese precedente" class="min-h-[30px] min-w-[30px] rounded-md hover:bg-slate-800 text-slate-300 hover:text-white text-xs transition flex items-center justify-center"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                    <span id="sp-cal-month-label" class="min-w-[122px] px-2 text-center text-xs font-bold text-white tracking-wide">--</span>
+                    <button type="button" id="btn-sp-cal-next" onclick="shiftScheduleCalendarMonth(1)" aria-label="Mese successivo" class="min-h-[30px] min-w-[30px] rounded-md hover:bg-slate-800 text-slate-300 hover:text-white text-xs transition flex items-center justify-center"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                  </div>
                 </div>
               </div>
 
               <!-- Griglia mensile interattiva -->
-              <div class="rounded-xl bg-[#0d1117] border border-brand-border/80 p-2.5 space-y-1.5">
-                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-mono uppercase text-slate-400">
-                  <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span>
+              <div class="rounded-2xl bg-[#0b1017] border border-brand-border/80 p-3 sm:p-4 space-y-2.5 shadow-inner">
+                <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400 pb-1 border-b border-slate-800/80">
+                  <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span class="text-cyan-400/80">Sab</span><span class="text-cyan-400/80">Dom</span>
                 </div>
-                <div id="sp-cal-grid" class="grid grid-cols-7 gap-1"></div>
+                <div id="sp-cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t border-slate-800/70 text-[11px] text-slate-400">
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Settimana Tipo</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Eccezione / Stagione</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-600"></span>Riposo</span>
+                  <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-amber-400"></span>Oggi</span>
+                </div>
               </div>
 
-              <!-- Mini-pannello modifica giorno + ripetizione -->
-              <div id="sp-cal-editor" class="hidden rounded-xl bg-[#0d1117] border border-cyan-500/45 p-3.5 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                  <span id="sp-cal-editor-title" class="text-xs font-bold text-cyan-200 font-mono">Modifica giorno</span>
-                  <button type="button" onclick="closeScheduleCalendarEditor()" aria-label="Chiudi modifica giorno" class="text-xs text-slate-400 hover:text-white px-2 py-0.5 rounded bg-slate-800">✕</button>
+              <!-- Pannello modifica giorno + ripetizione -->
+              <div id="sp-cal-editor" class="hidden rounded-2xl bg-[#0e1520] border border-cyan-500/45 p-4 space-y-4 shadow-lg">
+                <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-7 h-7 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></span>
+                    <span id="sp-cal-editor-title" class="text-sm font-bold text-white truncate">Modifica giorno</span>
+                  </div>
+                  <button type="button" onclick="closeScheduleCalendarEditor()" aria-label="Chiudi modifica giorno" class="w-8 h-8 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center text-xs transition"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center text-xs">
-                  <label class="flex items-center gap-2 cursor-pointer text-slate-200 font-semibold">
-                    <input type="checkbox" id="sp-cal-enabled" checked class="w-4 h-4 rounded accent-[var(--ds-accent)]">
-                    <span>Giorno attivo</span>
-                  </label>
-                  <div class="flex items-center gap-1.5">
-                    <label for="sp-cal-time" class="text-slate-400 font-mono">Ora:</label>
-                    <input type="time" id="sp-cal-time" value="18:30" class="auth-hud-input py-1 px-2 text-xs font-mono w-full">
+
+                <!-- Toggle stato giorno -->
+                <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 cursor-pointer">
+                  <div class="flex items-center gap-2.5">
+                    <input type="checkbox" id="sp-cal-enabled" checked onchange="onScheduleCalendarEnabledChange()" class="w-4 h-4 rounded accent-emerald-500">
+                    <div>
+                      <span class="block text-xs font-bold text-white">Giorno di allenamento attivo</span>
+                      <span class="block text-[11px] text-slate-400">Deseleziona per impostare Riposo in questa data/periodo</span>
+                    </div>
                   </div>
-                  <div class="flex items-center gap-1.5">
-                    <label for="sp-cal-dur" class="text-slate-400 font-mono">Min:</label>
-                    <input type="number" id="sp-cal-dur" min="15" max="600" step="5" value="60" class="auth-hud-input py-1 px-2 text-xs font-mono w-full">
+                </label>
+
+                <!-- Dettagli orario, durata, disciplina -->
+                <div id="sp-cal-fields-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs transition-opacity">
+                  <div class="space-y-1">
+                    <label for="sp-cal-time" class="block text-[11px] font-semibold text-slate-400">Orario preferito</label>
+                    <input type="time" id="sp-cal-time" value="18:30" class="auth-hud-input py-2 px-3 text-xs font-mono w-full rounded-xl">
                   </div>
-                  <select id="sp-cal-disc" aria-label="Disciplina del giorno" class="auth-hud-input py-1 px-2 text-xs font-mono w-full">
-                    <option value="">Auto (Motore)</option>
-                    <option value="Palestra">🏋️ Solo Palestra</option>
-                    <option value="Cyclette">🚴 Solo Cyclette</option>
-                    <option value="Corsa">🏃 Solo Corsa</option>
-                    <option value="Trail">⛰️ Solo Trail</option>
-                    <option value="Nuoto">🏊 Solo Nuoto</option>
-                    <option value="HYROX">🔥 Solo HYROX</option>
+                  <div class="space-y-1">
+                    <label for="sp-cal-dur" class="block text-[11px] font-semibold text-slate-400">Durata massima (min)</label>
+                    <input type="number" id="sp-cal-dur" min="15" max="600" step="5" value="60" class="auth-hud-input py-2 px-3 text-xs font-mono w-full rounded-xl">
+                  </div>
+                  <div class="space-y-1">
+                    <label for="sp-cal-disc" class="block text-[11px] font-semibold text-slate-400">Disciplina del giorno</label>
+                    <select id="sp-cal-disc" aria-label="Disciplina del giorno" class="auth-hud-input py-2 px-3 text-xs w-full rounded-xl">
+                      <option value="">Auto (decide il motore)</option>
+                      <option value="Palestra">🏋️ Solo Palestra</option>
+                      <option value="Cyclette">🚴 Solo Cyclette</option>
+                      <option value="Corsa">🏃 Solo Corsa</option>
+                      <option value="Trail">⛰️ Solo Trail</option>
+                      <option value="Nuoto">🏊 Solo Nuoto</option>
+                      <option value="HYROX">🔥 Solo HYROX</option>
+                    </select>
+                  </div>
+                  <div class="space-y-1">
+                    <label for="sp-cal-fixed" class="block text-[11px] font-semibold text-slate-400">Attività esterna fissa (opzionale)</label>
+                    <input type="text" id="sp-cal-fixed" maxlength="40" placeholder="es. Pilates, Calcetto, Yoga" aria-label="Attività esterna fissa opzionale" class="auth-hud-input py-2 px-3 text-xs w-full rounded-xl">
+                  </div>
+                </div>
+
+                <!-- Segmented control ripetizione -->
+                <div class="space-y-2 pt-1">
+                  <span class="block text-[11px] font-semibold text-slate-400">Come applicare questa modifica?</span>
+                  <select id="sp-cal-repeat" onchange="onScheduleCalendarRepeatChange()" aria-label="Opzione ripetizione" class="hidden">
+                    <option value="weekly_until">Ogni settimana fino al...</option>
+                    <option value="single">Solo questa data</option>
+                    <option value="always">Sempre (Settimana Tipo)</option>
                   </select>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 items-center text-xs">
-                  <input type="text" id="sp-cal-fixed" maxlength="40" placeholder="Attività esterna fissa (es. Pilates, opzionale)" aria-label="Attività esterna fissa opzionale" class="auth-hud-input py-1.5 px-2.5 text-xs">
-                  <select id="sp-cal-repeat" onchange="onScheduleCalendarRepeatChange()" aria-label="Opzione ripetizione" class="auth-hud-input py-1.5 px-2.5 text-xs font-semibold">
-                    <option value="weekly_until">🔁 Ripeti ogni settimana fino al...</option>
-                    <option value="single">1️⃣ Solo questa data</option>
-                    <option value="always">♾️ Sempre (aggiorna Settimana Tipo)</option>
-                  </select>
-                  <div id="sp-cal-until-wrap" class="flex items-center gap-1.5">
-                    <label for="sp-cal-until" class="text-slate-400 font-mono shrink-0">Fino al:</label>
-                    <input type="date" id="sp-cal-until" aria-label="Data fine ripetizione" class="auth-hud-input py-1.5 px-2 text-xs w-full">
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5" id="sp-cal-repeat-pills">
+                    <button type="button" data-repeat="single" onclick="selectScheduleCalendarRepeat('single')" class="sp-rep-pill px-3 py-2 rounded-xl border text-xs font-semibold text-center transition">Solo questa data</button>
+                    <button type="button" data-repeat="weekly_until" onclick="selectScheduleCalendarRepeat('weekly_until')" class="sp-rep-pill px-3 py-2 rounded-xl border text-xs font-semibold text-center transition">Ogni settimana fino al...</button>
+                    <button type="button" data-repeat="always" onclick="selectScheduleCalendarRepeat('always')" class="sp-rep-pill px-3 py-2 rounded-xl border text-xs font-semibold text-center transition">Sempre (Settimana Tipo)</button>
+                  </div>
+                  <div id="sp-cal-until-wrap" class="flex items-center gap-2.5 pt-1">
+                    <label for="sp-cal-until" class="text-xs text-slate-300 font-semibold shrink-0">Ripeti fino al:</label>
+                    <input type="date" id="sp-cal-until" aria-label="Data fine ripetizione" class="auth-hud-input py-1.5 px-3 text-xs rounded-xl max-w-[200px]">
                   </div>
                 </div>
-                <div class="flex items-center justify-end gap-2 pt-1">
-                  <button type="button" onclick="closeScheduleCalendarEditor()" class="min-h-[36px] px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">Annulla</button>
-                  <button type="button" id="btn-save-schedule-period" onclick="applyScheduleCalendarRule()" class="min-h-[36px] px-3.5 py-1 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs transition">💾 Applica al Calendario</button>
+
+                <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-800">
+                  <button type="button" onclick="closeScheduleCalendarEditor()" class="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">Annulla</button>
+                  <button type="button" id="btn-save-schedule-period" onclick="applyScheduleCalendarRule()" class="min-h-[38px] px-4 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs transition inline-flex items-center gap-1.5"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Applica al Calendario</span></button>
                 </div>
               </div>
 
@@ -3328,7 +3369,22 @@
     </section>
 
     <!-- TAB: STORICO ATTIVITÀ & VOTI -->
-    <section id="athlete-history-section" role="tabpanel" aria-labelledby="tab-btn-history" class="portal-tab-panel glass-card rounded-2xl p-6 space-y-4 hidden">
+    <section id="athlete-history-section" role="tabpanel" aria-labelledby="tab-btn-history" class="portal-tab-panel glass-card rounded-2xl p-6 space-y-5 hidden">
+      <!-- Soglie Passo & Dislivello calcolate dagli allenamenti completati -->
+      <div id="athlete-pace-elevation-card" class="rounded-2xl bg-[#0b1017] border border-brand-border/80 p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-mountain-sun text-cyan-400" aria-hidden="true"></i>
+              <span>Soglie Passo &amp; Dislivello (da allenamenti completati)</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Calcolate automaticamente sulle tue uscite reali (finestra adattiva 3 → 6 → 12 mesi) — usate per i tempi dei trail e le stime di gara.</p>
+          </div>
+          <span id="athlete-pace-elevation-meta" class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-800/90 text-slate-300 border border-slate-700 self-start sm:self-auto shrink-0">0 uscite</span>
+        </div>
+        <div id="athlete-pace-elevation-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
         <div>
           <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -4008,6 +4064,100 @@
           </button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL PIANIFICATORE GARA / ROADBOOK TRAIL & UTMB -->
+  <div id="race-roadbook-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0d1117]/88 backdrop-blur-sm px-3 py-4 sm:px-4 sm:py-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="rb-modal-title">
+    <div class="auth-hud-card w-full max-w-4xl max-h-[92dvh] overflow-y-auto rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4 my-auto border border-cyan-500/35">
+      <div class="flex items-start justify-between gap-3 pb-3 border-b border-brand-border">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">Roadbook Gara</span>
+            <span id="rb-gpx-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Split stimati</span>
+          </div>
+          <h3 id="rb-modal-title" class="text-lg font-bold text-white mt-1 truncate">Pianificazione Gara</h3>
+          <p id="rb-modal-sub" class="text-xs text-slate-400">Calcolato sulle tue 4 soglie passo/dislivello reali + fatica progressiva + ristori.</p>
+        </div>
+        <button type="button" onclick="closeRaceRoadbookModal()" aria-label="Chiudi roadbook gara" class="btn-tactical btn-tactical--secondary min-h-[38px] min-w-[38px] px-2.5 py-1.5 shrink-0">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <!-- KPI Riepilogo -->
+      <div id="rb-summary-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+      <!-- Barra Controlli: Import Link UTMB/GPX, Orario partenza, Sosta ristori, Upload GPX -->
+      <div class="rounded-xl bg-[#0b1017] border border-brand-border/80 p-3.5 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center pb-2.5 border-b border-slate-800/80">
+          <div class="flex-1 min-w-0">
+            <input type="url" id="rb-import-url" placeholder="Link gara UTMB o .gpx (es. https://tenerife.utmb.world/races/tbt-100K)" aria-label="Link gara UTMB o GPX" class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-lg">
+          </div>
+          <button type="button" id="rb-import-url-btn" onclick="importRoadbookFromUrl()" class="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/45 font-semibold text-xs transition inline-flex items-center justify-center gap-1.5 shrink-0">
+            <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Importa da Link (UTMB / GPX)</span>
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end text-xs">
+          <div class="space-y-1">
+            <label for="rb-start-time" class="block text-[11px] font-semibold text-slate-400">Orario Partenza</label>
+            <input type="time" id="rb-start-time" value="06:00" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
+          </div>
+          <div class="space-y-1">
+            <label for="rb-aid-stop" class="block text-[11px] font-semibold text-slate-400">Sosta media ristori (min)</label>
+            <input type="number" id="rb-aid-stop" min="0" max="60" step="1" value="5" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
+          </div>
+          <div class="space-y-1">
+            <label for="rb-finish-cutoff" class="block text-[11px] font-semibold text-slate-400">Cancello Traguardo (opz.)</label>
+            <input type="time" id="rb-finish-cutoff" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="file" id="rb-gpx-file" accept=".gpx,application/gpx+xml,text/xml" class="hidden" onchange="onRoadbookGpxFileSelected(this)">
+            <button type="button" onclick="document.getElementById('rb-gpx-file')?.click()" class="min-h-[36px] flex-1 px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-500/45 font-semibold text-xs transition inline-flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i><span>Carica .gpx</span>
+            </button>
+            <button type="button" id="rb-clear-gpx-btn" onclick="clearRoadbookGpx()" title="Rimuovi GPX" class="hidden min-h-[36px] px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/35 text-xs transition">
+              <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+          <button type="button" onclick="addRoadbookCheckpointRow()" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-plus text-cyan-400" aria-hidden="true"></i><span>Aggiungi Ristoro / Cancello</span>
+          </button>
+          <button type="button" id="rb-save-btn" onclick="saveRaceRoadbookConfig()" class="min-h-[34px] px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition inline-flex items-center gap-1.5">
+            <i class="fa-solid fa-calculator" aria-hidden="true"></i><span>Ricalcola &amp; Salva Roadbook</span>
+          </button>
+        </div>
+        <div id="rb-checkpoints-editor" class="space-y-1.5"></div>
+      </div>
+
+      <!-- Grafico Profilo Altimetrico SVG (se presente GPX) -->
+      <div id="rb-elevation-chart-wrap" class="hidden rounded-xl bg-[#0b1017] border border-brand-border/80 p-3 space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono">
+          <span>Profilo Altimetrico GPX</span>
+          <span id="rb-elevation-chart-meta"></span>
+        </div>
+        <div id="rb-elevation-chart" class="w-full h-28"></div>
+      </div>
+
+      <!-- Tabella Roadbook tratto per tratto -->
+      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-[#0b1017]">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-900/90 text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="px-2.5 py-2">Tratto / Ristoro</th>
+              <th class="px-2 py-2 font-mono">km</th>
+              <th class="px-2 py-2 font-mono">D+ / D-</th>
+              <th class="px-2 py-2">Fascia</th>
+              <th class="px-2 py-2 font-mono">Durata</th>
+              <th class="px-2 py-2 font-mono">Passaggio</th>
+              <th class="px-2 py-2 font-mono">Cancello</th>
+              <th class="px-2 py-2">Nutrizione</th>
+            </tr>
+          </thead>
+          <tbody id="rb-segments-tbody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -5904,6 +6054,7 @@
       const dqBanner = document.getElementById("athlete-data-quality-banner");
       if (typeof renderAthleteSchedulePeriods === "function") {
         renderAthleteSchedulePeriods(Array.isArray(data.schedule_periods) ? data.schedule_periods : []);
+        renderPaceElevationProfile(data.pace_elevation_profile || null);
       }
       if (dqBanner) {
         const dqList = Array.isArray(data.data_quality_alerts) ? data.data_quality_alerts : [];
@@ -7455,6 +7606,35 @@
         const rawRaceUrl = String(race.url || "").trim();
         const safeRaceUrl = /^https?:\/\/[^\s]+$/i.test(rawRaceUrl) ? escapeHtml(rawRaceUrl) : "";
         const isHyroxRaceCard = /hyrox/i.test(String(race.discipline || "") + " " + String(race.name || ""));
+        const est = race.time_estimate && typeof race.time_estimate === "object" ? race.time_estimate : null;
+        let raceEstimateHtml = "";
+        if (est && est.formatted_time) {
+          const estSrc = String(est.source || "derived");
+          const estWin = est.window_label ? ` · ${escapeHtml(String(est.window_label))}` : "";
+          const estBadgeCls = estSrc === "measured"
+            ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35"
+            : (estSrc === "partial"
+              ? "bg-amber-500/15 text-amber-200 border-amber-500/35"
+              : "bg-slate-800/90 text-slate-400 border-slate-700");
+          const estBadgeTxt = estSrc === "measured"
+            ? `Da tue uscite${estWin}`
+            : (estSrc === "partial" ? `Parziale${estWin}` : "Stima base");
+          const rangeTxt = (est.optimistic_time && est.conservative_time)
+            ? `Range ${escapeHtml(est.optimistic_time)} – ${escapeHtml(est.conservative_time)}`
+            : "";
+          const densTxt = Number(est.density_m_per_km || 0) > 0 ? ` · ${escapeHtml(String(est.density_m_per_km))} m/km` : "";
+          raceEstimateHtml = `<div class="rounded-xl bg-[#0b1017] border border-cyan-500/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span class="inline-flex items-center gap-1.5 font-bold text-cyan-300 font-mono"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i><span>Stima: ${escapeHtml(est.formatted_time)}</span></span>
+              ${est.avg_pace_label && est.avg_pace_label !== "—" ? `<span class="text-slate-300 font-mono">(${escapeHtml(est.avg_pace_label)})</span>` : ""}
+              ${rangeTxt ? `<span class="text-slate-400">${rangeTxt}</span>` : ""}
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] text-slate-400">${escapeHtml(est.band_label || "")}${densTxt}</span>
+              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${estBadgeCls}">${estBadgeTxt}</span>
+            </div>
+          </div>`;
+        }
 
         const card = document.createElement("article");
         card.className = `race-card-surface ${leftBorder} rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4`;
@@ -7473,9 +7653,11 @@
           safeRaceUrl ? `<a href="${safeRaceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[#2dd4bf] hover:underline font-semibold"><i class="fa-solid fa-arrow-up-right-from-square text-xs" aria-hidden="true"></i><span>Sito gara</span></a>` : '',
           isHyroxRaceCard ? '<a href="https://roxlapper.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-brand-yellow hover:underline font-semibold"><i class="fa-solid fa-map-location-dot text-xs" aria-hidden="true"></i><span>Distanze giri (Roxlapper)</span></a>' : '',
           '</div>',
+          raceEstimateHtml,
           safeNotes ? `<p class="text-xs text-slate-300 bg-[#10151c] border border-brand-border rounded-lg px-3 py-2 leading-relaxed">${safeNotes}</p>` : '',
           '</div>',
-          '<div class="flex items-center gap-2 shrink-0 self-end sm:self-center">',
+          '<div class="flex items-center gap-2 shrink-0 self-end sm:self-center flex-wrap">',
+          !isHyroxRaceCard ? `<button type="button" onclick="openRaceRoadbookModal(${rowIndex})" aria-label="Roadbook gara ${safeName}" title="Pianifica gara e carica GPX" class="btn-tactical btn-tactical--secondary px-3 py-2 text-xs text-cyan-200 border-cyan-500/40 hover:border-cyan-400 hover:bg-cyan-500/15"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>Roadbook</span></button>` : '',
           `<button type="button" onclick="openRaceModal(${rowIndex})" aria-label="Modifica gara ${safeName}" title="Modifica gara" class="btn-tactical btn-tactical--secondary px-3 py-2 text-xs">`,
           '<i class="fa-solid fa-pen" aria-hidden="true"></i><span>Modifica</span></button>',
           `<button type="button" onclick="confirmDeleteRace(${rowIndex})" aria-label="Elimina gara ${safeName}" title="Elimina gara" class="btn-tactical btn-tactical--secondary px-3 py-2 text-xs text-red-300 border-red-500/35 hover:border-red-400/60 hover:bg-red-500/15">`,
@@ -7484,6 +7666,256 @@
         ].join('');
         listEl.appendChild(card);
       });
+    }
+
+    let currentRoadbookRaceId = null;
+    let currentRoadbookCheckpoints = [];
+
+    function closeRaceRoadbookModal() {
+      const modal = document.getElementById("race-roadbook-modal");
+      if (modal) {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+      currentRoadbookRaceId = null;
+    }
+
+    async function openRaceRoadbookModal(raceId) {
+      const token = getAthleteToken();
+      if (!token) return;
+      currentRoadbookRaceId = Number(raceId);
+      const modal = document.getElementById("race-roadbook-modal");
+      const tbody = document.getElementById("rb-segments-tbody");
+      if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="px-3 py-6 text-center text-slate-400">Calcolo Roadbook sulle tue soglie reali...</td></tr>';
+      if (modal) {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+      try {
+        const resp = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "get_race_roadbook", athlete_token: token, race_id: currentRoadbookRaceId })
+        });
+        const res = await resp.json();
+        if (res && res.ok && res.roadbook) {
+          renderRaceRoadbookContent(res.race || {}, res.roadbook);
+        } else {
+          if (tbody) tbody.innerHTML = `<tr><td colspan="8" class="px-3 py-4 text-center text-rose-300">${escapeHtml((res && res.message) || "Errore caricamento Roadbook.")}</td></tr>`;
+        }
+      } catch (e) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="px-3 py-4 text-center text-rose-300">Errore di rete durante il caricamento del Roadbook.</td></tr>';
+      }
+    }
+
+    function renderRoadbookCheckpointsEditor() {
+      const wrap = document.getElementById("rb-checkpoints-editor");
+      if (!wrap) return;
+      if (!currentRoadbookCheckpoints.length) {
+        wrap.innerHTML = '<div class="text-[11px] text-slate-400">Nessun ristoro personalizzato: il sistema usa split automatici. Clicca "+ Aggiungi Ristoro / Cancello" o carica un .gpx per personalizzarli.</div>';
+        return;
+      }
+      wrap.innerHTML = currentRoadbookCheckpoints.map((cp, idx) => `
+        <div class="grid grid-cols-12 gap-1.5 items-center text-xs">
+          <input type="text" value="${escapeHtml(cp.name || "")}" placeholder="Nome ristoro" onchange="currentRoadbookCheckpoints[${idx}].name=this.value" class="col-span-4 auth-hud-input py-1 px-2 text-xs rounded-lg">
+          <input type="number" step="0.5" min="1" value="${escapeHtml(String(cp.km || ""))}" placeholder="km" onchange="currentRoadbookCheckpoints[${idx}].km=parseFloat(this.value)||0" class="col-span-2 auth-hud-input py-1 px-2 text-xs font-mono rounded-lg">
+          <input type="number" step="1" min="0" max="60" value="${escapeHtml(String(cp.stop_min != null ? cp.stop_min : 5))}" placeholder="sosta m" title="Minuti sosta" onchange="currentRoadbookCheckpoints[${idx}].stop_min=parseInt(this.value,10)||0" class="col-span-2 auth-hud-input py-1 px-2 text-xs font-mono rounded-lg">
+          <input type="time" value="${escapeHtml(cp.cutoff_time || "")}" title="Cancello orario" onchange="currentRoadbookCheckpoints[${idx}].cutoff_time=this.value" class="col-span-3 auth-hud-input py-1 px-2 text-xs font-mono rounded-lg">
+          <button type="button" onclick="removeRoadbookCheckpointRow(${idx})" aria-label="Rimuovi ristoro" class="col-span-1 h-7 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 text-xs flex items-center justify-center"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        </div>
+      `).join("");
+    }
+
+    function addRoadbookCheckpointRow() {
+      const lastKm = currentRoadbookCheckpoints.length
+        ? Number(currentRoadbookCheckpoints[currentRoadbookCheckpoints.length - 1].km || 0) + 15
+        : 15;
+      const aidDef = parseInt(document.getElementById("rb-aid-stop")?.value || "5", 10) || 5;
+      currentRoadbookCheckpoints.push({ name: `Ristoro ${currentRoadbookCheckpoints.length + 1}`, km: lastKm, stop_min: aidDef, cutoff_time: "" });
+      renderRoadbookCheckpointsEditor();
+    }
+
+    function removeRoadbookCheckpointRow(idx) {
+      currentRoadbookCheckpoints.splice(idx, 1);
+      renderRoadbookCheckpointsEditor();
+    }
+
+    function renderRoadbookElevationSvg(profilePts) {
+      const wrap = document.getElementById("rb-elevation-chart-wrap");
+      const chart = document.getElementById("rb-elevation-chart");
+      const meta = document.getElementById("rb-elevation-chart-meta");
+      if (!wrap || !chart) return;
+      if (!Array.isArray(profilePts) || profilePts.length < 2) {
+        wrap.classList.add("hidden");
+        return;
+      }
+      wrap.classList.remove("hidden");
+      const maxKm = Math.max(1, Number(profilePts[profilePts.length - 1].km || 1));
+      const eles = profilePts.map((p) => Number(p.ele || 0));
+      const minE = Math.min(...eles);
+      const maxE = Math.max(...eles);
+      const spanE = Math.max(50, maxE - minE);
+      if (meta) meta.textContent = `Min ${Math.round(minE)}m · Max ${Math.round(maxE)}m`;
+      const W = 600, H = 100;
+      const ptsStr = profilePts.map((p) => {
+        const x = ((Number(p.km || 0) / maxKm) * W).toFixed(1);
+        const y = (H - 8 - ((Number(p.ele || 0) - minE) / spanE) * (H - 16)).toFixed(1);
+        return `${x},${y}`;
+      }).join(" ");
+      const areaStr = `0,${H} ${ptsStr} ${W},${H}`;
+      chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="w-full h-full">
+        <polygon points="${areaStr}" fill="rgba(34,211,238,0.16)"></polygon>
+        <polyline points="${ptsStr}" fill="none" stroke="#22d3ee" stroke-width="2"></polyline>
+      </svg>`;
+    }
+
+    function renderRaceRoadbookContent(race, rb) {
+      const titleEl = document.getElementById("rb-modal-title");
+      const badgeEl = document.getElementById("rb-gpx-badge");
+      const clearBtn = document.getElementById("rb-clear-gpx-btn");
+      const sumEl = document.getElementById("rb-summary-grid");
+      const tbody = document.getElementById("rb-segments-tbody");
+      if (titleEl) titleEl.textContent = `${race.name || "Gara"} (${rb.total_km || 0} km · +${rb.total_d_plus || 0}m D+)`;
+      if (badgeEl) {
+        badgeEl.textContent = rb.has_gpx ? "GPX Reale Caricato" : "Da km/D+ (carica .gpx per profilo reale)";
+        badgeEl.className = rb.has_gpx
+          ? "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
+          : "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700";
+      }
+      if (clearBtn) clearBtn.classList.toggle("hidden", !rb.has_gpx);
+      const stEl = document.getElementById("rb-start-time");
+      const aidEl = document.getElementById("rb-aid-stop");
+      const urlEl = document.getElementById("rb-import-url");
+      if (stEl) stEl.value = rb.start_time || "06:00";
+      if (aidEl) aidEl.value = String(rb.aid_stop_min != null ? rb.aid_stop_min : 5);
+      if (urlEl && !urlEl.value && race.url) urlEl.value = String(race.url);
+      currentRoadbookCheckpoints = Array.isArray(rb.checkpoints) ? rb.checkpoints.map((c) => ({ ...c })) : [];
+      renderRoadbookCheckpointsEditor();
+      renderRoadbookElevationSvg(rb.profile || []);
+
+      const s = rb.summary;
+      if (sumEl) {
+        if (!s) {
+          sumEl.innerHTML = '<div class="col-span-full text-xs text-amber-300 p-2">Imposta prima km e D+ della gara o carica il file .gpx per generare il Roadbook.</div>';
+        } else {
+          sumEl.innerHTML = `
+            <div class="rounded-xl bg-[#0b1017] border border-cyan-500/35 p-3">
+              <div class="text-[10px] uppercase text-slate-400">Tempo Totale</div>
+              <div class="text-lg font-extrabold font-mono text-cyan-300">${escapeHtml(s.formatted_time)}</div>
+              <div class="text-[10px] text-slate-400 font-mono">Range ${escapeHtml(s.optimistic_time)}–${escapeHtml(s.conservative_time)}</div>
+            </div>
+            <div class="rounded-xl bg-[#0b1017] border border-slate-800 p-3">
+              <div class="text-[10px] uppercase text-slate-400">Arrivo Stimato</div>
+              <div class="text-lg font-extrabold font-mono text-white">${escapeHtml(s.finish_clock)}${s.finish_is_night ? " 🔦" : ""}</div>
+              <div class="text-[10px] text-slate-400 font-mono">Media ${escapeHtml(s.avg_pace_label)}</div>
+            </div>
+            <div class="rounded-xl bg-[#0b1017] border border-slate-800 p-3">
+              <div class="text-[10px] uppercase text-slate-400">Movimento + Soste</div>
+              <div class="text-sm font-bold font-mono text-slate-100 mt-1">${escapeHtml(s.moving_time)} + ${s.stop_minutes}m</div>
+              <div class="text-[10px] text-slate-400">Partenza ${escapeHtml(rb.start_time || "06:00")}</div>
+            </div>
+            <div class="rounded-xl bg-[#0b1017] border border-slate-800 p-3">
+              <div class="text-[10px] uppercase text-slate-400">Nutrizione Totale</div>
+              <div class="text-sm font-bold font-mono text-emerald-300 mt-1">${s.total_cho_g}g CHO</div>
+              <div class="text-[10px] text-slate-400 font-mono">💧 ${s.total_water_l} L acqua</div>
+            </div>`;
+        }
+      }
+
+      if (tbody) {
+        const segs = Array.isArray(rb.segments) ? rb.segments : [];
+        if (!segs.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="px-3 py-4 text-center text-slate-400">Nessun segmento calcolabile.</td></tr>';
+        } else {
+          tbody.innerHTML = segs.map((seg) => {
+            const cutCls = seg.cutoff_status === "VERDE"
+              ? "text-emerald-300"
+              : (seg.cutoff_status === "GIALLO" ? "text-amber-300" : (seg.cutoff_status === "ROSSO" ? "text-rose-400 font-bold" : "text-slate-500"));
+            const cutTxt = seg.cutoff_time
+              ? `${escapeHtml(seg.cutoff_time)} (${seg.cutoff_margin_min >= 0 ? "+" : ""}${seg.cutoff_margin_min}m)`
+              : "—";
+            return `<tr>
+              <td class="px-2.5 py-2 font-semibold text-white">${escapeHtml(seg.name)}${seg.stop_min > 0 ? `<span class="ml-1 text-[10px] text-slate-400 font-mono">(+${seg.stop_min}m)</span>` : ""}</td>
+              <td class="px-2 py-2 font-mono text-slate-300 whitespace-nowrap">${seg.to_km} <span class="text-slate-500">(+${seg.seg_km})</span></td>
+              <td class="px-2 py-2 font-mono text-slate-300 whitespace-nowrap">+${seg.seg_d_plus} / -${seg.seg_d_minus}</td>
+              <td class="px-2 py-2 text-[11px] text-slate-300">${escapeHtml(seg.band_label)}</td>
+              <td class="px-2 py-2 font-mono text-cyan-200 whitespace-nowrap">${escapeHtml(seg.seg_duration_label)} <span class="text-slate-500">${escapeHtml(seg.seg_pace_label)}</span></td>
+              <td class="px-2 py-2 font-mono font-bold text-white whitespace-nowrap">${escapeHtml(seg.eta_clock)}${seg.is_night ? ' <span title="Tratto notturno: frontale">🔦</span>' : ""}</td>
+              <td class="px-2 py-2 font-mono whitespace-nowrap ${cutCls}">${cutTxt}</td>
+              <td class="px-2 py-2 font-mono text-[11px] text-emerald-300 whitespace-nowrap">${seg.cho_g}g · ${seg.water_l}L</td>
+            </tr>`;
+          }).join("");
+        }
+      }
+    }
+
+    async function saveRaceRoadbookConfig(extraPayload = {}) {
+      const token = getAthleteToken();
+      if (!token || !currentRoadbookRaceId) return;
+      const body = {
+        action: "save_race_roadbook",
+        athlete_token: token,
+        race_id: currentRoadbookRaceId,
+        start_time: document.getElementById("rb-start-time")?.value || "06:00",
+        aid_stop_min: parseInt(document.getElementById("rb-aid-stop")?.value || "5", 10) || 0,
+        finish_cutoff_time: document.getElementById("rb-finish-cutoff")?.value || "",
+        checkpoints: currentRoadbookCheckpoints,
+        ...extraPayload,
+      };
+      try {
+        const resp = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify(body)
+        });
+        const res = await resp.json();
+        if (res && res.ok && res.roadbook) {
+          renderRaceRoadbookContent(res.race || {}, res.roadbook);
+          showToast("🗺️ Roadbook gara aggiornato e salvato!", "success");
+          if (extraPayload.gpx_xml && typeof fetchAthleteRaces === "function") fetchAthleteRaces(false);
+        } else {
+          showToast((res && res.message) || "Errore salvataggio Roadbook.", "error");
+        }
+      } catch (e) {
+        showToast("Errore di rete durante il salvataggio del Roadbook.", "error");
+      }
+    }
+
+    function onRoadbookGpxFileSelected(inputEl) {
+      const file = inputEl && inputEl.files && inputEl.files[0];
+      if (!file) return;
+      if (file.size > 2_500_000) {
+        showToast("File GPX troppo grande (massimo 2.5 MB).", "error");
+        inputEl.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const xmlText = String(reader.result || "");
+        inputEl.value = "";
+        saveRaceRoadbookConfig({ gpx_xml: xmlText, sync_race_totals: true });
+      };
+      reader.readAsText(file);
+    }
+
+    function clearRoadbookGpx() {
+      saveRaceRoadbookConfig({ clear_gpx: true });
+    }
+
+    async function importRoadbookFromUrl() {
+      const urlVal = (document.getElementById("rb-import-url")?.value || "").trim();
+      if (!urlVal || !urlVal.startsWith("https://")) {
+        showToast("Inserisci un link valido https:// (es. pagina gara UTMB o link .gpx).", "warning");
+        return;
+      }
+      const btn = document.getElementById("rb-import-url-btn");
+      if (btn) btn.disabled = true;
+      try {
+        await saveRaceRoadbookConfig({ import_url: urlVal });
+        if (typeof fetchAthleteRaces === "function") fetchAthleteRaces(false);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     async function fetchAthleteRaces(showLoader = false) {
@@ -13555,38 +13987,56 @@
       const todayIso = new Date().toISOString().slice(0, 10);
       const cells = [];
       for (let i = 0; i < startPad; i++) {
-        cells.push('<div class="h-11 rounded-lg bg-slate-900/30"></div>');
+        cells.push('<div class="min-h-[52px] sm:min-h-[58px] rounded-xl bg-slate-900/20"></div>');
       }
       for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
         const iso = `${spCalYear}-${String(spCalMonth + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
         const effInfo = _resolveEffectiveScheduleForIso(iso);
         const c = effInfo.cfg;
-        let badge = "—";
-        if (c.enabled) {
-          if (c.fixed_label) badge = "📌";
-          else if (c.only_discipline && _SP_DISC_ICONS[c.only_discipline]) badge = _SP_DISC_ICONS[c.only_discipline];
-          else badge = "✅";
-        }
         const isSel = iso === spCalSelectedIso;
         const isToday = iso === todayIso;
+        let subHtml = "";
+        if (c.enabled) {
+          const durTxt = `${Number(c.max_duration_min || 60)}m`;
+          if (c.fixed_label) {
+            subHtml = `<span class="text-[10px] font-semibold text-amber-200 truncate max-w-full px-1">📌 ${escapeHtml(c.fixed_label.slice(0, 6))}</span>`;
+          } else if (c.only_discipline && _SP_DISC_ICONS[c.only_discipline]) {
+            subHtml = `<span class="text-[10px] font-mono text-cyan-200">${_SP_DISC_ICONS[c.only_discipline]} ${durTxt}</span>`;
+          } else {
+            subHtml = `<span class="inline-flex items-center gap-1 text-[10px] font-mono ${effInfo.hasOverride ? "text-cyan-200" : "text-emerald-300/90"}"><span class="w-1.5 h-1.5 rounded-full ${effInfo.hasOverride ? "bg-cyan-400" : "bg-emerald-400"}"></span>${durTxt}</span>`;
+          }
+        } else if (effInfo.hasOverride) {
+          subHtml = '<span class="text-[9px] font-semibold uppercase tracking-wide text-cyan-300/80">Riposo</span>';
+        }
         const cls = isSel
-          ? "border-cyan-400 bg-cyan-500/20 text-white ring-1 ring-cyan-400"
+          ? "border-cyan-400 bg-cyan-500/25 text-white ring-2 ring-cyan-400/60"
           : (effInfo.hasOverride
-            ? "border-cyan-500/50 bg-cyan-950/35 text-cyan-100 hover:bg-cyan-900/40"
+            ? "border-cyan-500/50 bg-cyan-950/35 text-white hover:bg-cyan-900/45"
             : (c.enabled
-              ? "border-brand-border/70 bg-[#10151c] text-slate-200 hover:border-slate-500"
-              : "border-brand-border/30 bg-[#0b0f14] text-slate-500 hover:border-slate-600"));
+              ? "border-emerald-500/20 bg-emerald-950/15 text-slate-100 hover:border-emerald-400/45 hover:bg-emerald-950/30"
+              : "border-slate-800/70 bg-[#0d121a] text-slate-500 hover:border-slate-700 hover:text-slate-300"));
+        const todayDot = isToday
+          ? '<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-amber-400" title="Oggi"></span>'
+          : (effInfo.hasOverride ? '<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-cyan-400"></span>' : "");
         const titleTxt = c.enabled
           ? `${iso}: ${c.fixed_label || c.only_discipline || "Auto"} ${c.start_time} (${c.max_duration_min}m)`
           : `${iso}: Riposo`;
         cells.push(
-          `<button type="button" onclick="openScheduleCalendarDay('${iso}')" title="${escapeHtml(titleTxt)}" class="h-11 rounded-lg border flex flex-col items-center justify-center leading-tight transition ${cls}">`
-          + `<span class="text-[11px] font-mono ${isToday ? "underline font-bold text-amber-300" : ""}">${dayNum}</span>`
-          + `<span class="text-[11px]">${badge}</span>`
+          `<button type="button" onclick="openScheduleCalendarDay('${iso}')" title="${escapeHtml(titleTxt)}" class="relative min-h-[52px] sm:min-h-[58px] px-1 py-1.5 rounded-xl border flex flex-col items-center justify-between transition ${cls}">`
+          + todayDot
+          + `<span class="text-xs font-bold leading-none ${isToday ? "text-amber-300" : ""}">${dayNum}</span>`
+          + `<div class="w-full flex items-center justify-center min-h-[16px]">${subHtml}</div>`
           + `</button>`
         );
       }
       gridEl.innerHTML = cells.join("");
+    }
+
+    function jumpScheduleCalendarToday() {
+      const now = new Date();
+      spCalYear = now.getFullYear();
+      spCalMonth = now.getMonth();
+      renderScheduleCalendarMonth();
     }
 
     function shiftScheduleCalendarMonth(delta) {
@@ -13596,11 +14046,33 @@
       renderScheduleCalendarMonth();
     }
 
+    function onScheduleCalendarEnabledChange() {
+      const enabled = Boolean(document.getElementById("sp-cal-enabled")?.checked);
+      const wrap = document.getElementById("sp-cal-fields-wrap");
+      if (wrap) {
+        wrap.classList.toggle("opacity-40", !enabled);
+        wrap.classList.toggle("pointer-events-none", !enabled);
+      }
+    }
+
+    function selectScheduleCalendarRepeat(mode) {
+      const repEl = document.getElementById("sp-cal-repeat");
+      if (repEl) repEl.value = mode;
+      onScheduleCalendarRepeatChange();
+    }
+
     function onScheduleCalendarRepeatChange() {
       const repEl = document.getElementById("sp-cal-repeat");
       const untilWrap = document.getElementById("sp-cal-until-wrap");
       if (!repEl || !untilWrap) return;
-      untilWrap.classList.toggle("hidden", repEl.value !== "weekly_until");
+      const val = repEl.value || "weekly_until";
+      untilWrap.classList.toggle("hidden", val !== "weekly_until");
+      document.querySelectorAll("#sp-cal-repeat-pills .sp-rep-pill").forEach((btn) => {
+        const active = btn.getAttribute("data-repeat") === val;
+        btn.className = active
+          ? "sp-rep-pill px-3 py-2 rounded-xl border text-xs font-bold text-center transition border-cyan-400 bg-cyan-500/20 text-cyan-200"
+          : "sp-rep-pill px-3 py-2 rounded-xl border text-xs font-semibold text-center transition border-slate-700/80 bg-slate-900/70 text-slate-400 hover:text-slate-200 hover:border-slate-600";
+      });
     }
 
     function openScheduleCalendarDay(isoDate) {
@@ -13611,7 +14083,7 @@
       const c = effInfo.cfg;
       const dtObj = new Date(isoDate + "T12:00:00");
       const niceDate = `${effInfo.dayLabel} ${dtObj.getDate()} ${_SP_MONTHS_IT[dtObj.getMonth()]} ${dtObj.getFullYear()}`;
-      if (titleEl) titleEl.textContent = `✏️ ${niceDate}`;
+      if (titleEl) titleEl.textContent = niceDate;
       const enEl = document.getElementById("sp-cal-enabled");
       const tmEl = document.getElementById("sp-cal-time");
       const durEl = document.getElementById("sp-cal-dur");
@@ -13629,6 +14101,7 @@
         const defUntil = new Date(dtObj.getTime() + 60 * 86400000);
         untilEl.value = defUntil.toISOString().slice(0, 10);
       }
+      onScheduleCalendarEnabledChange();
       onScheduleCalendarRepeatChange();
       if (edEl) edEl.classList.remove("hidden");
       renderScheduleCalendarMonth();
@@ -13698,6 +14171,53 @@
       await _persistSchedulePeriods(next);
     }
 
+    function renderPaceElevationProfile(profile) {
+      const gridEl = document.getElementById("athlete-pace-elevation-grid");
+      const metaEl = document.getElementById("athlete-pace-elevation-meta");
+      if (!gridEl) return;
+      const bands = Array.isArray(profile && profile.bands) ? profile.bands : [];
+      const total = Number((profile && profile.total_samples) || 0);
+      if (metaEl) {
+        metaEl.textContent = total > 0
+          ? `${total} ${total === 1 ? "uscita" : "uscite"} (ultimi 12 mesi · finestra adattiva)`
+          : "In attesa di uscite Garmin";
+      }
+      if (!bands.length) {
+        gridEl.innerHTML = '<div class="col-span-full text-xs text-slate-400 p-2">Nessuna attività di corsa/trail ancora sincronizzata: verranno usate stime base finché non completi almeno 2 uscite.</div>';
+        return;
+      }
+      const icons = { flat: "🏃", rolling: "🌿", mountain: "⛰️", steep: "🏔️" };
+      gridEl.innerHTML = bands.map((b) => {
+        const src = String(b.source || "derived");
+        const n = Number(b.samples || 0);
+        const badgeCls = src === "measured"
+          ? "bg-emerald-500/15 text-emerald-300 border-emerald-500/35"
+          : (src === "partial"
+            ? "bg-amber-500/15 text-amber-200 border-amber-500/35"
+            : "bg-slate-800/90 text-slate-400 border-slate-700");
+        const wLbl = b.window_label ? ` · ${escapeHtml(String(b.window_label))}` : "";
+        const badgeTxt = src === "measured"
+          ? `Misurato${wLbl} (${n})`
+          : (src === "partial" ? `Parziale${wLbl} (${n})` : "Stima derivata");
+        const costLine = b.elev_cost_per_100m_min != null
+          ? `<div class="text-[11px] text-slate-300 font-mono">+${escapeHtml(String(b.elev_cost_per_100m_min))}m / 100m D+${b.vam_m_h ? ` · VAM ${escapeHtml(String(b.vam_m_h))} m/h` : ""}</div>`
+          : '<div class="text-[11px] text-slate-400 font-mono">Passo base in piano (GAP)</div>';
+        return `<div class="rounded-xl bg-[#101621] border border-slate-800 p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-start justify-between gap-1.5">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-white truncate">${icons[b.id] || "⛰️"} ${escapeHtml(b.label || b.id)}</div>
+              <div class="text-[10px] font-mono text-slate-400">${escapeHtml(b.range_label || "")}</div>
+            </div>
+            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border shrink-0 ${badgeCls}">${badgeTxt}</span>
+          </div>
+          <div class="pt-1 border-t border-slate-800/80 space-y-0.5">
+            <div class="text-lg font-extrabold font-mono text-cyan-300 leading-tight">${escapeHtml(b.pace_label || "—")}</div>
+            ${costLine}
+          </div>
+        </div>`;
+      }).join("");
+    }
+
     function renderAthleteSchedulePeriods(periods) {
       athleteSchedulePeriods = Array.isArray(periods) ? periods : [];
       renderScheduleCalendarMonth();
@@ -13718,15 +14238,15 @@
             slots.push(`${d.label} ${escapeHtml(cfg.start_time || "18:00")} (${dm}m${tag})`);
           }
         });
-        return `<div class="p-2.5 rounded-xl bg-[#10151c]/80 border border-cyan-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="space-y-0.5 min-w-0">
+        return `<div class="p-3 rounded-xl bg-[#0e1520] border border-slate-800 border-l-2 border-l-cyan-400 flex items-center justify-between gap-3">
+          <div class="space-y-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="font-bold text-white">${escapeHtml(p.label || "Regola Calendario")}</span>
-              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">${escapeHtml(p.start_date)} → ${escapeHtml(p.end_date)}</span>
+              <span class="font-bold text-white text-xs">${escapeHtml(p.label || "Regola Calendario")}</span>
+              <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">${escapeHtml(p.start_date)} → ${escapeHtml(p.end_date)}</span>
             </div>
-            <div class="text-[11px] text-slate-400 break-words">${slots.join(" · ")}</div>
+            <div class="text-[11px] text-slate-400 break-words">${slots.join(" · ") || "Riposo programmato"}</div>
           </div>
-          <button type="button" onclick="deleteSchedulePeriod(${idx})" aria-label="Elimina regola ${escapeHtml(p.label || "")}" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 text-xs shrink-0 transition">🗑️ Elimina</button>
+          <button type="button" onclick="deleteSchedulePeriod(${idx})" aria-label="Elimina regola ${escapeHtml(p.label || "")}" class="w-8 h-8 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs shrink-0 transition flex items-center justify-center"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
         </div>`;
       }).join("");
     }

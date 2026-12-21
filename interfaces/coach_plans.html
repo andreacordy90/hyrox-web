@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="7ae0a072d8d9">
+  <meta name="build-sha" content="9912612b1b23">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -990,17 +990,23 @@
         const sheetDiffLine = hasDiffRow
           ? `<div class="mt-1 px-2 py-1 rounded bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-200"><span class="font-semibold">💾 Salvato:</span> ${escapeHtml(d.sheet_workout)}${d.sheet_readiness ? ` · ${escapeHtml(d.sheet_readiness)}` : ""}${d.sheet_score ? ` · Voto ${escapeHtml(d.sheet_score)}` : ""}</div>`
           : (d.sheet_workout && d.sheet_score ? `<div class="mt-0.5 text-xs text-emerald-300">✅ Allineato al foglio · Voto ${escapeHtml(d.sheet_score)}</div>` : "");
+        const goalLine = (d.session_goal && intens !== "REST")
+          ? `<div class="mt-0.5 text-[11px] text-slate-400">🎯 ${escapeHtml(d.session_goal)}</div>`
+          : "";
         return `<tr>
           <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(d.day_name || "")} ${escapeHtml(d.dd_mm || "")}</td>
           <td class="px-2 py-1 text-center text-base whitespace-nowrap" title="${escapeHtml(ic.title)}">${ic.icon}</td>
           <td class="px-2 py-1 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-xs font-bold ${ist.cls}">${escapeHtml(ist.label)}</span></td>
           <td class="px-2 py-1 font-mono text-slate-400 whitespace-nowrap">${escapeHtml(fatStr)}</td>
-          <td class="px-2 py-1 text-slate-100">${escapeHtml(d.workout || "")}${sheetDiffLine}</td>
+          <td class="px-2 py-1 text-slate-100">${escapeHtml(d.workout || "")}${goalLine}${sheetDiffLine}</td>
           <td class="px-2 py-1 text-slate-400">${escapeHtml(d.note || "")}</td>
         </tr>`;
       }).join("");
+      const adherenceBannerHtml = (weekObj && weekObj.adherence_guard_note)
+        ? `<div class="mt-2 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-xs text-amber-200">${escapeHtml(weekObj.adherence_guard_note)}</div>`
+        : "";
       const colHeader = role === "past" ? "Seduta Registrata" : "Seduta (Nuovo Piano Motore)";
-      return `${syncNoticeHtml}<div class="table-wrap overflow-x-auto rounded-xl border border-slate-800 mt-2">
+      return `${syncNoticeHtml}${adherenceBannerHtml}<div class="table-wrap overflow-x-auto rounded-xl border border-slate-800 mt-2">
         <table>
           <caption class="sr-only">${escapeHtml(captionText || "Dettaglio settimanale")}</caption>
           <thead><tr><th>Giorno</th><th class="text-center">Tipo</th><th>Int</th><th>Fatica L/U/C</th><th>${colHeader}</th><th>Note</th></tr></thead>
