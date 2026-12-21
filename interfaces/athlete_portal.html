@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="6bed7de2aeee">
+  <meta name="build-sha" content="7239f666348e">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -7630,7 +7630,8 @@
         const discMeta = getDisciplineBadgeMeta(race.discipline);
         const prioMeta = getPriorityBadgeMeta(race.priority);
         const leftBorder = (prioMeta && prioMeta.isPrimary) ? prioMeta.accentBorder : discMeta.accentBorder;
-        const formattedDate = formatRaceDateItalian(race.date);
+        const isYearOnlySpartan = Boolean(String(race.date || "").endsWith("-01-01") && /importata da spartan/i.test(String(race.notes || "")));
+        const formattedDate = isYearOnlySpartan ? String(race.date || "").slice(0, 4) : formatRaceDateItalian(race.date);
         const hasDist = race.distance_km !== null && race.distance_km !== undefined && String(race.distance_km).trim() !== "";
         const hasElev = race.elevation_gain_m !== null && race.elevation_gain_m !== undefined && String(race.elevation_gain_m).trim() !== "";
         const safeName = escapeHtml(race.name || "Gara senza nome");
@@ -7650,9 +7651,12 @@
         let raceEstimateHtml = "";
         if (actual) {
           const isDnf = Boolean(actual.is_dnf);
+          const isOfficialOnly = actual.source === "official";
           const boxBorder = isDnf ? "border-amber-500/45 bg-amber-950/20" : "border-emerald-500/35 bg-emerald-950/15";
           const titleCls = isDnf ? "text-amber-300" : "text-emerald-300";
-          const titleTxt = isDnf ? "DNF — Dati reali attività" : "Risultato reale Garmin";
+          const titleTxt = isDnf
+            ? (isOfficialOnly ? "DNF (ufficiale)" : "DNF — Dati reali attività")
+            : (isOfficialOnly ? "Risultato ufficiale" : "Risultato reale Garmin");
           const kmBit = Number(actual.distance_km || 0) > 0 ? `<span class="text-slate-200 font-mono">${escapeHtml(String(actual.distance_km))} km</span>` : "";
           const elBit = Number(actual.elevation_m || 0) > 0 ? `<span class="text-slate-300 font-mono">+${escapeHtml(String(actual.elevation_m))} m D+</span>` : "";
           const hrBit = actual.avg_hr ? `<span class="text-rose-300 font-mono">❤️ ${escapeHtml(String(actual.avg_hr))}${actual.max_hr ? `/${escapeHtml(String(actual.max_hr))}` : ""} bpm</span>` : "";
