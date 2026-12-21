@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="076681b89af8">
+  <meta name="build-sha" content="509410072064">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -36,6 +36,8 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="assets/tailwind.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
   <link rel="stylesheet" href="assets/ui-feedback.css">
   <link rel="stylesheet" href="assets/theme.css">
   <link rel="manifest" href="manifest.json">
@@ -1475,6 +1477,9 @@
     <!-- TAB 1: DASHBOARD DEL GIORNO -->
     <section id="athlete-dashboard-section" role="tabpanel" aria-labelledby="tab-btn-dashboard" class="portal-tab-panel space-y-6">
 
+      <!-- ALERT QUALITA DATI (GARE SENZA KM/D+ O BUDGET INSUFFICIENTE) -->
+      <div id="athlete-data-quality-banner" class="hidden rounded-2xl p-4 bg-amber-500/10 border border-amber-500/40 text-xs text-amber-100 space-y-2" role="alert"></div>
+
       <!-- TODAY GLANCE CARD -->
       <div id="today-workout-card" class="glass-card glass-card--themed rounded-2xl p-6 border border-[var(--ds-border-subtle)] border-l-4 border-l-[var(--ds-accent)] shadow-[var(--ds-glow-soft)] relative overflow-hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -1508,29 +1513,6 @@
             <span id="athlete-weather" class="px-2 py-0.5 bg-[#1e252f] border border-brand-border rounded text-[#2dd4bf]">Meteo: --</span>
           </div>
           <div id="athlete-gym-checklist-box" class="hidden mt-3 pt-3 border-t border-brand-border/60 space-y-2"></div>
-          <!-- PERCORSO KOMOOT, GPX & FATTIBILITÀ ALLENAMENTO -->
-          <div id="athlete-route-feasibility-card" class="hidden mt-3 pt-3 border-t border-brand-border/60 space-y-2.5" aria-live="polite">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="text-xs font-bold uppercase tracking-wider text-cyan-300">🗺️ Percorso Komoot &amp; Fattibilità</span>
-                <span id="route-feasibility-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">--</span>
-              </div>
-              <button type="button" id="route-refresh-btn" onclick="fetchAthleteRouteAndFeasibility(null, true)" aria-label="Ricalcola percorso Komoot e fattibilità" class="min-h-[44px] px-2.5 py-1 text-xs rounded-lg bg-[#1e252f] hover:bg-slate-700 text-slate-200 border border-brand-border transition">🔄 Aggiorna</button>
-            </div>
-            <p id="route-feasibility-summary" class="text-xs text-slate-300"></p>
-            <div id="route-feasibility-checks" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
-            <div id="route-feasibility-alternatives" class="hidden p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 space-y-1"></div>
-            <div class="flex flex-col sm:flex-row gap-2 pt-1">
-              <input type="text" id="route-start-input" aria-label="Punto di partenza percorso (luogo o coordinate)" placeholder="Parti da... (es. parcheggio, località o 45.62, 7.98)" class="auth-hud-input flex-1 py-2 px-3 text-xs min-h-[44px]">
-              <button type="button" id="route-apply-start-btn" onclick="applyAthleteRouteStartPoint(false)" aria-label="Calcola percorso da questa posizione" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs shrink-0">📍 Parti da qui</button>
-              <button type="button" id="route-save-start-btn" onclick="applyAthleteRouteStartPoint(true)" aria-label="Salva questa posizione come partenza predefinita" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs shrink-0">💾 Salva</button>
-            </div>
-            <div class="flex flex-wrap gap-2 pt-1">
-              <a id="route-komoot-link" href="https://www.komoot.com/plan" target="_blank" rel="noopener noreferrer" aria-label="Apri percorso su Komoot" class="btn-tactical btn-tactical--primary min-h-[44px] px-3 py-2 text-xs inline-flex items-center gap-1.5">🧭 Apri su Komoot</a>
-              <button type="button" id="route-download-gpx-btn" onclick="downloadAthleteRouteGpx()" aria-label="Scarica traccia GPX" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs">📥 Scarica GPX</button>
-              <button type="button" id="route-push-garmin-btn" onclick="pushAthleteRouteToGarmin()" aria-label="Invia percorso GPX ai Percorsi Garmin Connect" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs">⌚ Invia a Garmin</button>
-            </div>
-          </div>
         </div>
 
         <!-- PRE-WORKOUT BANNER (55 MIN PRIMA) -->
@@ -1581,7 +1563,7 @@
               <span id="health-vas-score-badge" class="font-mono text-xs font-bold text-emerald-400">VAS 0/10</span>
             </div>
             <div id="health-vas-detail" class="text-sm font-bold text-white">Nessun dolore attivo</div>
-            <div id="health-vas-notes" class="text-xs text-slate-400 truncate">Articolazioni e tendini in condizione ottimale.</div>
+            <div id="health-vas-notes" class="text-xs text-slate-400 break-words leading-snug">Articolazioni e tendini in condizione ottimale.</div>
           </div>
         </div>
 
@@ -1869,6 +1851,47 @@
           <div class="skeleton skeleton-row rounded-xl"></div>
           <div class="skeleton skeleton-row rounded-xl"></div>
           <span class="sr-only">In attesa dati programma settimanale...</span>
+        </div>
+      </div>
+
+      <!-- PERCORSO KOMOOT, GPX & FATTIBILITÀ (NELLA SCHEDA SETTIMANA, APERTO AL CLICK SUL GIORNO OUTDOOR) -->
+      <div id="athlete-route-feasibility-card" class="hidden mt-4 p-4 rounded-xl bg-[#10151c] border border-cyan-500/35 space-y-2.5" aria-live="polite">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="route-panel-title" class="text-xs font-bold uppercase tracking-wider text-cyan-300">🗺️ Percorso Komoot &amp; Fattibilità</span>
+            <span id="route-feasibility-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">--</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="route-refresh-btn" onclick="refreshAthleteRouteVariant()" aria-label="Ricalcola percorso Komoot e fattibilità" class="min-h-[44px] px-2.5 py-1 text-xs rounded-lg bg-[#1e252f] hover:bg-slate-700 text-slate-200 border border-brand-border transition">🔄 Aggiorna</button>
+            <button type="button" id="route-close-btn" onclick="document.getElementById('athlete-route-feasibility-card')?.classList.add('hidden')" aria-label="Chiudi pannello percorso" class="min-h-[44px] px-2.5 py-1 text-xs rounded-lg bg-[#1e252f] hover:bg-slate-700 text-slate-300 border border-brand-border transition">✕</button>
+          </div>
+        </div>
+        <p id="route-feasibility-summary" class="text-xs text-slate-300"></p>
+        <div id="route-loading-banner" class="hidden p-3 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-200 flex items-center gap-2">
+          <i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>
+          <span>Calcolo percorso sui sentieri reali e verifica fattibilità in corso...</span>
+        </div>
+        <div id="route-preview-map" style="height: 300px; min-height: 300px;" class="hidden w-full rounded-xl overflow-hidden border border-brand-border bg-[#0d1117] relative z-0" aria-label="Anteprima mappa interattiva del percorso"></div>
+        <div id="route-preview-svg" class="hidden w-full rounded-xl overflow-hidden border border-brand-border bg-[#0d1117] px-3 py-2" aria-label="Profilo altimetrico del percorso"></div>
+        <div id="route-feasibility-checks" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs"></div>
+        <div id="route-feasibility-alternatives" class="hidden p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200 space-y-1"></div>
+        <div class="flex flex-wrap items-center gap-2 pt-1" role="group" aria-label="Tipo e stile del tracciato">
+          <button type="button" id="route-shape-loop-btn" onclick="setAthleteRouteShape('loop')" aria-pressed="true" class="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-500/50 transition">🔄 Anello</button>
+          <button type="button" id="route-shape-outback-btn" onclick="setAthleteRouteShape('out_and_back')" aria-pressed="false" class="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1e252f] text-slate-300 border border-brand-border hover:bg-slate-700 transition">↔️ Andata e Ritorno</button>
+          <span class="text-slate-600 hidden sm:inline">|</span>
+          <button type="button" id="route-mode-discover-btn" onclick="setAthleteRouteMode('discover')" aria-pressed="true" class="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-500/50 transition">🧭 Scopri nuovi</button>
+          <button type="button" id="route-mode-known-btn" onclick="setAthleteRouteMode('known')" aria-pressed="false" class="min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1e252f] text-slate-300 border border-brand-border hover:bg-slate-700 transition">⭐ Tracce conosciute</button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
+          <input type="text" id="route-start-input" aria-label="Punto di partenza percorso (luogo o coordinate)" placeholder="Parti da... (es. parcheggio, località o 45.62, 7.98)" class="auth-hud-input flex-1 py-2 px-3 text-xs min-h-[44px]">
+          <button type="button" id="route-apply-start-btn" onclick="applyAthleteRouteStartPoint(false)" aria-label="Calcola percorso da questa posizione" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs shrink-0">📍 Parti da qui</button>
+          <button type="button" id="route-save-start-btn" onclick="applyAthleteRouteStartPoint(true)" aria-label="Salva questa posizione come partenza predefinita" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs shrink-0">💾 Salva</button>
+        </div>
+        <p id="route-resolved-start" class="hidden text-xs text-cyan-300/90 font-mono"></p>
+        <div id="route-actions-row" class="hidden flex flex-wrap gap-2 pt-1">
+          <a id="route-komoot-link" href="https://www.komoot.com/plan" target="_blank" rel="noopener noreferrer" aria-label="Apri percorso su Komoot" class="btn-tactical btn-tactical--primary min-h-[44px] px-3 py-2 text-xs inline-flex items-center gap-1.5">🧭 Apri su Komoot</a>
+          <button type="button" id="route-download-gpx-btn" onclick="downloadAthleteRouteGpx()" aria-label="Scarica traccia GPX" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs">📥 Scarica GPX</button>
+          <button type="button" id="route-push-garmin-btn" onclick="pushAthleteRouteToGarmin()" aria-label="Invia percorso GPX ai Percorsi Garmin Connect" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs">⌚ Invia a Garmin</button>
         </div>
       </div>
 
@@ -2628,6 +2651,36 @@
                 </p>
               </div>
               <input type="checkbox" id="q-variable-schedule" onchange="toggleQuestionnaireVariableSchedule(this.checked)" class="w-5 h-5 rounded accent-[var(--ds-accent)] shrink-0 cursor-pointer">
+            </div>
+
+            <!-- CALENDARIO PERIODI / STAGIONI (OPZIONALE) -->
+            <div class="pt-4 border-t border-brand-border/70 space-y-3 mt-4" id="schedule-periods-section">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                  <span class="block text-xs font-bold uppercase tracking-wider text-cyan-300">
+                    📅 Calendario Periodi / Stagioni (Opzionale)
+                  </span>
+                  <p class="text-xs text-slate-300 mt-0.5">
+                    Sai già che tra qualche mese cambierai orari o ore nel weekend (es. primavera/estate con luce la sera o 5–6h pre-gara)? Aggiungi un periodo con date <strong>Da → A</strong>: motore piani, percorsi e alert si adatteranno in automatico.
+                  </p>
+                </div>
+                <button type="button" id="btn-add-schedule-period" onclick="toggleSchedulePeriodForm(true)" class="min-h-[40px] px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 text-xs font-semibold shrink-0 transition">
+                  ➕ Aggiungi Periodo
+                </button>
+              </div>
+              <div id="schedule-periods-list" class="space-y-2 text-xs"></div>
+              <div id="schedule-period-form" class="hidden rounded-xl bg-[#0d1117] border border-cyan-500/35 p-3.5 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <input type="text" id="sp-label" placeholder="Es. Primavera / Estate" aria-label="Nome periodo stagionale" class="auth-hud-input py-2 px-3 text-xs">
+                  <input type="date" id="sp-start-date" aria-label="Data inizio periodo" class="auth-hud-input py-2 px-3 text-xs">
+                  <input type="date" id="sp-end-date" aria-label="Data fine periodo" class="auth-hud-input py-2 px-3 text-xs">
+                </div>
+                <div id="sp-days-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+                <div class="flex items-center justify-end gap-2 pt-1">
+                  <button type="button" onclick="toggleSchedulePeriodForm(false)" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">Annulla</button>
+                  <button type="button" id="btn-save-schedule-period" onclick="saveNewSchedulePeriod()" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold text-xs transition">💾 Salva Periodo</button>
+                </div>
+              </div>
             </div>
 
             <!-- AZIONE RAPIDA: SALVA ORARI SUBITO (SENZA DOVER SCORRERE FINO ALLA FINE) -->
@@ -4927,8 +4980,8 @@
       if (logsEl) {
         const logs = Array.isArray(nut.logs) ? nut.logs : [];
         logsEl.innerHTML = logs.length
-          ? logs.map((l) => `<div class="flex items-center justify-between p-2 rounded-lg bg-[#10151c]/70 border border-brand-border/60">
-              <span class="text-slate-200 truncate"><strong>${escapeHtml(l.meal_type || "Pasto")}:</strong> ${escapeHtml(l.raw_transcript || "Pasto registrato")}</span>
+          ? logs.map((l) => `<div class="flex items-start justify-between gap-2 p-2 rounded-lg bg-[#10151c]/70 border border-brand-border/60">
+              <span class="text-slate-200 break-words leading-snug min-w-0 flex-1"><strong>${escapeHtml(l.meal_type || "Pasto")}:</strong> ${escapeHtml(l.raw_transcript || "Pasto registrato")}</span>
               <span class="font-mono text-amber-300 shrink-0 ml-2">${Math.round(l.kcal || 0)} kcal</span>
             </div>`).join("")
           : `<div class="text-slate-400 italic">Nessun pasto registrato oggi. Usa /dieta su Telegram con il microfono per registrare cosa hai mangiato.</div>`;
@@ -5280,13 +5333,15 @@
               <button type="button" onclick="updatePortalGymWeight(${idx}, 2.5)" class="px-2 py-1 rounded bg-[#1e252f] border border-brand-border text-xs font-mono text-slate-200 hover:border-brand-yellow">+2.5</button>
             </div>`
           : `<span class="text-xs font-mono text-slate-400 shrink-0">Corpo libero</span>`;
-        return `<div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-[#10151c]/80 border border-brand-border/70">
-          ${thumbHtml}
-          <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
-            <input type="checkbox" ${done ? "checked" : ""} onchange="togglePortalGymDone(${idx}, this.checked)" class="w-4 h-4 rounded accent-[var(--ds-accent)]">
-            <span class="text-xs font-semibold ${done ? "line-through text-slate-400" : "text-white"} truncate">${escapeHtml(String(ex.name || ""))} <span class="text-slate-400 font-mono">(${escapeHtml(String(ex.sets || 3))}x${escapeHtml(String(ex.reps || "8"))})</span></span>
-          </label>
-          ${controls}
+        return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-lg bg-[#10151c]/80 border border-brand-border/70">
+          <div class="flex items-start sm:items-center gap-2 min-w-0 flex-1">
+            ${thumbHtml}
+            <label class="flex items-start sm:items-center gap-2 min-w-0 cursor-pointer flex-1">
+              <input type="checkbox" ${done ? "checked" : ""} onchange="togglePortalGymDone(${idx}, this.checked)" class="w-4 h-4 mt-0.5 sm:mt-0 rounded shrink-0 accent-[var(--ds-accent)]">
+              <span class="text-xs font-semibold leading-snug break-words ${done ? "line-through text-slate-400" : "text-white"}">${escapeHtml(String(ex.name || ""))} <span class="text-slate-400 font-mono whitespace-nowrap">(${escapeHtml(String(ex.sets || 3))}x${escapeHtml(String(ex.reps || "8"))})</span></span>
+            </label>
+          </div>
+          <div class="self-end sm:self-center shrink-0">${controls}</div>
         </div>`;
       }).join("");
       box.innerHTML = `<div class="flex items-center justify-between text-xs font-mono text-[#f3d87a] mb-1"><span><i class="fa-solid fa-dumbbell mr-1.5" aria-hidden="true"></i>Scheda Pesi &amp; Carichi</span><span class="text-slate-400">${athleteGymChecklist.filter((e) => e.done).length}/${athleteGymChecklist.length}</span></div>${rowsHtml}`;
@@ -5719,10 +5774,31 @@
         }
       }
 
-      if (typeof fetchAthleteRouteAndFeasibility === "function") {
-        fetchAthleteRouteAndFeasibility();
-      }
       // 6. Programma Settimanale Ciclico & Badge Settimana (perimetro Lunedì – Domenica)
+      const dqBanner = document.getElementById("athlete-data-quality-banner");
+      if (typeof renderAthleteSchedulePeriods === "function") {
+        renderAthleteSchedulePeriods(Array.isArray(data.schedule_periods) ? data.schedule_periods : []);
+      }
+      if (dqBanner) {
+        const dqList = Array.isArray(data.data_quality_alerts) ? data.data_quality_alerts : [];
+        if (dqList.length > 0) {
+          dqBanner.innerHTML = `<div class="font-bold text-amber-200 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-amber-400" aria-hidden="true"></i> Dati da completare per calibrare il tuo piano</div>`
+            + dqList.map((al) => {
+              const isCrit = al.severity === "critical";
+              const ctaHtml = al.code === "missing_race_metrics"
+                ? `<button type="button" onclick="switchPortalTab('races')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 border border-amber-400/40 font-semibold shrink-0 transition">✏️ Completa in Gare</button>`
+                : `<button type="button" onclick="switchPortalTab('questionnaire')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 border border-rose-400/40 font-semibold shrink-0 transition">⚙️ Aggiorna Disponibilità</button>`;
+              return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl ${isCrit ? 'bg-rose-950/40 border border-rose-500/40 text-rose-100' : 'bg-[#10151c]/70 border border-amber-500/30 text-amber-100'}">
+                <span class="leading-snug break-words">${escapeHtml(al.message || "")}</span>
+                ${ctaHtml}
+              </div>`;
+            }).join("");
+          dqBanner.classList.remove("hidden");
+        } else {
+          dqBanner.classList.add("hidden");
+          dqBanner.innerHTML = "";
+        }
+      }
       const headerWeekTextEl = document.getElementById("header-week-text");
       const weeklyRangeEl = document.getElementById("athlete-weekly-range");
       const weeklyBadgeEl = document.getElementById("weekly-plan-badge");
@@ -5755,28 +5831,53 @@
             const div = document.createElement("div");
             const isToday = Boolean((itemDateIso && itemDateIso === weekBounds.todayIso) || (workoutStr && data.today_workout && workoutStr.includes(data.today_workout)));
             div.className = isToday
-              ? "p-3 bg-[rgba(var(--ds-accent-rgb),0.1)] rounded-xl border border-[rgba(var(--ds-accent-rgb),0.35)] flex flex-col sm:flex-row sm:items-center justify-between gap-2"
-              : "p-3 bg-[#10151c]/70 rounded-xl border border-brand-border flex flex-col sm:flex-row sm:items-center justify-between gap-2";
+              ? "p-3 bg-[rgba(var(--ds-accent-rgb),0.1)] rounded-xl border border-[rgba(var(--ds-accent-rgb),0.35)] flex flex-col gap-2"
+              : "p-3 bg-[#10151c]/70 rounded-xl border border-brand-border flex flex-col gap-2";
 
             const parsed = splitWorkoutDateAndObjective(workoutStr);
             const sport = getSportMetaFromText(workoutStr);
             const readinessMeta = formatWeeklyReadinessBadge(item.readiness, "ATTIVO");
             const subtitle = item.feedback || (item.score ? `Voto Coach: ${item.score}/10` : readinessMeta.detail);
+            const wLow = workoutStr.toLowerCase();
+            const hasRouteCap = Boolean(athleteCapabilities && athleteCapabilities.route_planner);
+            const isPastDay = Boolean(itemDateIso && weekBounds.todayIso && itemDateIso < weekBounds.todayIso);
+            const isRunOrTrailDay = Boolean(
+              hasRouteCap
+              && itemDateIso
+              && !isPastDay
+              && /(corsa|trail|run|collinare|lungo|progressivo|fartlek)/i.test(wLow)
+              && !/(bici|bike|ciclismo|bdc|mtb|gravel|riposo|rest|palestra|upperbody|nuoto|swim|tapis|indoor|hyrox)/i.test(wLow)
+            );
+            const routeBtnHtml = isRunOrTrailDay
+              ? `<button type="button" data-week-route-btn="${escapeHtml(itemDateIso)}" onclick="openWeekDayRoutePanel('${escapeHtml(itemDateIso)}', '${escapeHtml(parsed.dateLabel)}')" aria-label="Percorso Komoot e fattibilità per ${escapeHtml(parsed.dateLabel)}" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/35 text-xs font-semibold shrink-0 transition">🗺️ Percorso</button>`
+              : "";
+            const rowUid = `week-row-${escapeHtml(itemDateIso || String(Math.random()).slice(2, 8))}`;
 
             div.innerHTML = `
-              <div class="flex items-center gap-3 min-w-0 flex-1">
-                <span class="w-20 font-mono font-bold shrink-0 ${isToday ? 'text-brand-yellow' : 'text-slate-400'}">${escapeHtml(parsed.dateLabel)}</span>
-                <span class="w-8 h-8 rounded-lg bg-[#10151c] border border-brand-border flex items-center justify-center shrink-0 ${sport.colorCls}">
-                  <i class="fa-solid ${sport.icon} text-xs" aria-hidden="true"></i>
-                </span>
-                <div class="min-w-0 flex-1">
-                  <span class="font-semibold text-white block truncate">${escapeHtml(parsed.objective)}</span>
-                  ${subtitle ? `<span class="block text-xs text-slate-300 truncate">${escapeHtml(subtitle)}</span>` : ''}
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded-lg bg-[#10151c] border border-brand-border flex items-center justify-center shrink-0 ${sport.colorCls}">
+                    <i class="fa-solid ${sport.icon} text-xs" aria-hidden="true"></i>
+                  </span>
+                  <span data-week-day-label="true" class="font-mono font-bold text-sm shrink-0 ${isToday ? 'text-brand-yellow' : 'text-slate-200'}">${escapeHtml(parsed.dateLabel)}</span>
+                  <span title="${escapeHtml(readinessMeta.detail || String(item.readiness || ''))}" class="px-2 py-0.5 rounded-md ${isToday ? 'bg-[var(--ds-accent)] text-[var(--ds-accent-contrast)]' : 'bg-[#1e252f] text-slate-300 border border-brand-border'} font-bold text-[11px] shrink-0">
+                    ${isToday ? 'OGGI' : escapeHtml(readinessMeta.label)}
+                  </span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${routeBtnHtml}
+                  <button type="button" data-week-expand-btn="${rowUid}" onclick="toggleWeekDayExpand('${rowUid}')" aria-expanded="false" aria-controls="${rowUid}-body" aria-label="Espandi dettagli allenamento ${escapeHtml(parsed.dateLabel)}" class="min-h-[40px] min-w-[40px] px-2 py-1.5 rounded-lg bg-[#1e252f] hover:bg-slate-700 text-slate-200 border border-brand-border flex items-center justify-center transition">
+                    <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" data-week-chevron="${rowUid}" aria-hidden="true"></i>
+                  </button>
                 </div>
               </div>
-              <span title="${escapeHtml(readinessMeta.detail || String(item.readiness || ''))}" class="px-2 py-0.5 rounded-md ${isToday ? 'bg-[var(--ds-accent)] text-[var(--ds-accent-contrast)]' : 'bg-[#1e252f] text-slate-300 border border-brand-border'} font-bold text-xs shrink-0 self-end sm:self-center max-w-full truncate">
-                ${isToday ? 'OGGI' : escapeHtml(readinessMeta.label)}
-              </span>
+              <div id="${rowUid}-body" data-week-workout-body="true" class="w-full min-w-0 pl-0.5 cursor-pointer" onclick="toggleWeekDayExpand('${rowUid}')">
+                <p data-week-workout-text="${rowUid}" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;" class="font-semibold text-sm text-white leading-snug break-words">${escapeHtml(parsed.objective)}</p>
+                <div data-week-workout-extra="${rowUid}" class="hidden mt-2 pt-2 border-t border-brand-border/60 space-y-1 text-xs text-slate-300">
+                  ${subtitle ? `<p class="text-slate-300 break-words">${escapeHtml(subtitle)}</p>` : ''}
+                  ${item.readiness ? `<p class="text-slate-400">Stato: <span class="text-slate-200">${escapeHtml(String(item.readiness))}</span></p>` : ''}
+                </div>
+              </div>
             `;
             progContainer.appendChild(div);
           });
@@ -9404,11 +9505,27 @@
           if (submitConnectBtn) submitConnectBtn.classList.remove("hidden");
           setGarminConnectLoading(false);
         } else if (connReq.status === "pending" || connReq.status === "mfa_pending") {
-          if (feedbackEl) feedbackEl.innerHTML = '<span class="text-cyan-300 font-semibold"><i class="fa-solid fa-spinner fa-spin"></i> Connessione a Garmin Connect in corso...</span>';
-          setGarminConnectLoading(true);
+          const reqTsMs = connReq.requested_at ? Date.parse(connReq.requested_at) : NaN;
+          const isStalePending = Number.isFinite(reqTsMs) && (Date.now() - reqTsMs > 180000);
+          if (isStalePending) {
+            stopGarminConnectPolling();
+            setGarminConnectLoading(false);
+            if (feedbackEl) {
+              feedbackEl.innerHTML = '<span class="text-amber-300 font-semibold"><i class="fa-solid fa-clock"></i> La richiesta precedente è scaduta. Inserisci di nuovo email e password per riprovare.</span>';
+            }
+          } else {
+            if (feedbackEl) feedbackEl.innerHTML = '<span class="text-cyan-300 font-semibold"><i class="fa-solid fa-spinner fa-spin"></i> Connessione a Garmin Connect in corso...</span>';
+            setGarminConnectLoading(true);
+            if (!garminConnectPollTimer) {
+              startGarminConnectPolling();
+            }
+          }
         }
       } else {
         stopGarminMfaCountdown();
+        if (!garminConnectPollTimer) {
+          setGarminConnectLoading(false);
+        }
         if (mfaContainer) mfaContainer.classList.add("hidden");
         if (credsForm) credsForm.classList.remove("hidden");
         if (submitConnectBtn) submitConnectBtn.classList.remove("hidden");
@@ -10038,6 +10155,12 @@
         if (!getAthleteToken() || attempts > maxAttempts) {
           stopGarminConnectPolling();
           setGarminConnectLoading(false);
+          if (attempts > maxAttempts) {
+            const feedbackEl = document.getElementById("garmin-connect-feedback");
+            if (feedbackEl) {
+              feedbackEl.innerHTML = '<span class="text-amber-300 font-semibold"><i class="fa-solid fa-clock"></i> La connessione sta impiegando più del previsto. Riprova a cliccare Collega Account Garmin oppure usa <code>/garmin</code> su Telegram.</span>';
+            }
+          }
           return;
         }
         await fetchAthleteGarminStatus(true);
@@ -10408,7 +10531,7 @@
                   <div class="min-w-0 flex-1">
                     <div class="text-xs font-mono font-bold ${isToday ? "text-[var(--ds-accent)]" : "text-slate-400"}">${escapeHtml(parsed.dateLabel)}</div>
                     <div class="text-sm font-bold text-white break-words">${escapeHtml(parsed.objective)}</div>
-                    ${subFeedback ? `<div class="text-xs text-slate-300 mt-0.5 truncate">${escapeHtml(subFeedback)}</div>` : ""}
+                    ${subFeedback ? `<div class="text-xs text-slate-300 mt-0.5 break-words leading-snug">${escapeHtml(subFeedback)}</div>` : ""}
                   </div>
                 </div>
                 <span title="${escapeHtml(readinessMeta.detail || String(item.readiness || ""))}" class="px-2.5 py-1 rounded-lg ${isToday ? "bg-[var(--ds-accent)] text-[var(--ds-accent-contrast)]" : "bg-[#1e252f] text-slate-200 border border-brand-border"} font-bold text-xs self-end sm:self-center shrink-0 max-w-full truncate">
@@ -12737,6 +12860,207 @@
     }
 
     let athleteLatestRouteData = null;
+    let athleteRouteLeafletMap = null;
+    let athleteRouteLeafletLayer = null;
+    let athleteCurrentRouteShape = "loop";
+    let athleteCurrentRouteMode = "discover";
+    let athleteRouteVariationSeed = 0;
+    let athleteCurrentRouteDateIso = null;
+    let _leafletLoaderPromise = null;
+
+    function _updateRouteModeButtons(mode) {
+      const m = mode === "known" ? "known" : "discover";
+      athleteCurrentRouteMode = m;
+      const discBtn = document.getElementById("route-mode-discover-btn");
+      const knownBtn = document.getElementById("route-mode-known-btn");
+      const activeCls = "min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-500/50 transition";
+      const idleCls = "min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1e252f] text-slate-300 border border-brand-border hover:bg-slate-700 transition";
+      if (discBtn) {
+        discBtn.className = m === "discover" ? activeCls : idleCls;
+        discBtn.setAttribute("aria-pressed", m === "discover" ? "true" : "false");
+      }
+      if (knownBtn) {
+        knownBtn.className = m === "known" ? activeCls : idleCls;
+        knownBtn.setAttribute("aria-pressed", m === "known" ? "true" : "false");
+      }
+    }
+
+    function _updateRouteShapeButtons(shape) {
+      const s = shape === "out_and_back" ? "out_and_back" : "loop";
+      athleteCurrentRouteShape = s;
+      const loopBtn = document.getElementById("route-shape-loop-btn");
+      const outBtn = document.getElementById("route-shape-outback-btn");
+      const activeCls = "min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-cyan-500/20 text-cyan-200 border border-cyan-500/50 transition";
+      const idleCls = "min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#1e252f] text-slate-300 border border-brand-border hover:bg-slate-700 transition";
+      if (loopBtn) {
+        loopBtn.className = s === "loop" ? activeCls : idleCls;
+        loopBtn.setAttribute("aria-pressed", s === "loop" ? "true" : "false");
+      }
+      if (outBtn) {
+        outBtn.className = s === "out_and_back" ? activeCls : idleCls;
+        outBtn.setAttribute("aria-pressed", s === "out_and_back" ? "true" : "false");
+      }
+    }
+
+    function _setRouteLoading(isLoading) {
+      const loadingBanner = document.getElementById("route-loading-banner");
+      const actionsRow = document.getElementById("route-actions-row");
+      const checksEl = document.getElementById("route-feasibility-checks");
+      const altEl = document.getElementById("route-feasibility-alternatives");
+      const svgBox = document.getElementById("route-preview-svg");
+      const mapEl = document.getElementById("route-preview-map");
+      const badgeEl = document.getElementById("route-feasibility-badge");
+      const sumEl = document.getElementById("route-feasibility-summary");
+      if (isLoading) {
+        if (loadingBanner) loadingBanner.classList.remove("hidden");
+        if (actionsRow) actionsRow.classList.add("hidden");
+        if (svgBox) svgBox.classList.add("hidden");
+        if (mapEl) mapEl.classList.add("hidden");
+        if (checksEl) checksEl.innerHTML = "";
+        if (altEl) { altEl.classList.add("hidden"); altEl.innerHTML = ""; }
+        if (sumEl) sumEl.textContent = "";
+        if (badgeEl) badgeEl.textContent = "⏳ Calcolo...";
+      } else {
+        if (loadingBanner) loadingBanner.classList.add("hidden");
+      }
+    }
+
+    function _ensureLeafletLoaded() {
+      if (window.L && typeof window.L.map === "function") return Promise.resolve(window.L);
+      if (_leafletLoaderPromise) return _leafletLoaderPromise;
+      _leafletLoaderPromise = new Promise((resolve) => {
+        if (!document.getElementById("leaflet-css-cdn")) {
+          const link = document.createElement("link");
+          link.id = "leaflet-css-cdn";
+          link.rel = "stylesheet";
+          link.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+          document.head.appendChild(link);
+        }
+        const script = document.createElement("script");
+        script.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+        script.async = true;
+        script.onload = () => resolve(window.L || null);
+        script.onerror = () => resolve(null);
+        document.head.appendChild(script);
+      });
+      return _leafletLoaderPromise;
+    }
+
+    function _extractGpxLatLngs(gpxXml, fallbackWaypoints) {
+      const pts = [];
+      if (gpxXml) {
+        try {
+          const doc = new DOMParser().parseFromString(gpxXml, "application/xml");
+          const nodes = doc.querySelectorAll("trkpt, rtept");
+          nodes.forEach((node) => {
+            const la = parseFloat(node.getAttribute("lat"));
+            const lo = parseFloat(node.getAttribute("lon"));
+            const eleNode = node.querySelector("ele");
+            const el = eleNode ? parseFloat(eleNode.textContent) : null;
+            if (!Number.isNaN(la) && !Number.isNaN(lo)) {
+              pts.push([la, lo, (el !== null && !Number.isNaN(el)) ? el : null]);
+            }
+          });
+        } catch (e) {
+          // Fallback regex ordine-agnostico
+          const re = /<(?:trkpt|rtept)\s+([^>]+)>/gi;
+          let m;
+          while ((m = re.exec(gpxXml)) !== null) {
+            const attrs = m[1];
+            const laM = /lat="([^"]+)"/i.exec(attrs);
+            const loM = /lon="([^"]+)"/i.exec(attrs);
+            if (laM && loM) {
+              const la = parseFloat(laM[1]), lo = parseFloat(loM[1]);
+              if (!Number.isNaN(la) && !Number.isNaN(lo)) pts.push([la, lo, null]);
+            }
+          }
+        }
+      }
+      if (pts.length < 2 && Array.isArray(fallbackWaypoints)) {
+        fallbackWaypoints.forEach((w) => {
+          if (Array.isArray(w) && w.length >= 2) pts.push([Number(w[1]), Number(w[0]), null]);
+        });
+      }
+      return pts;
+    }
+
+    function _renderRouteElevationProfile(pts, rt) {
+      const svgBox = document.getElementById("route-preview-svg");
+      if (!svgBox) return;
+      const eles = (pts || []).map((p) => p[2]).filter((e) => e !== null && e !== undefined);
+      if (eles.length < 4 || Math.max(...eles) <= Math.min(...eles) + 3) {
+        svgBox.classList.add("hidden");
+        svgBox.innerHTML = "";
+        return;
+      }
+      const eMin = Math.min(...eles), eMax = Math.max(...eles);
+      const eSpan = Math.max(1, eMax - eMin);
+      const EW = 420, EH = 56;
+      const ePts = eles.map((e, i) => {
+        const ex = (i / Math.max(1, eles.length - 1)) * EW;
+        const ey = EH - 6 - ((e - eMin) / eSpan) * (EH - 12);
+        return `${ex.toFixed(1)},${ey.toFixed(1)}`;
+      }).join(" ");
+      svgBox.classList.remove("hidden");
+      svgBox.innerHTML = `
+        <div class="flex items-center justify-between text-[11px] text-slate-300 font-mono mb-1">
+          <span>📈 Profilo altimetrico (${pts.length} punti GPX)</span>
+          <span>Min ${Math.round(eMin)}m · Max ${Math.round(eMax)}m · +${rt.elevation_gain_m || 0}m D+</span>
+        </div>
+        <svg viewBox="0 0 ${EW} ${EH}" class="w-full h-14">
+          <polyline fill="none" stroke="#2dd4bf" stroke-width="2.2" points="${ePts}" />
+        </svg>
+      `;
+    }
+
+    async function renderAthleteRouteMapPreview(rt) {
+      const mapEl = document.getElementById("route-preview-map");
+      const pts = _extractGpxLatLngs(rt && rt.gpx_xml, rt && rt.waypoints);
+      _renderRouteElevationProfile(pts, rt || {});
+      if (!mapEl) return;
+      if (pts.length < 2) {
+        mapEl.classList.add("hidden");
+        return;
+      }
+      const L = await _ensureLeafletLoaded();
+      if (!L) {
+        mapEl.classList.remove("hidden");
+        mapEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-400 px-4 text-center">Mappa non caricabile offline: usa "🧭 Apri su Komoot" o "📥 Scarica GPX".</div>';
+        return;
+      }
+      mapEl.classList.remove("hidden");
+      const latLngs = pts.map((p) => [p[0], p[1]]);
+      if (!athleteRouteLeafletMap) {
+        mapEl.innerHTML = "";
+        athleteRouteLeafletMap = L.map(mapEl, { zoomControl: true, scrollWheelZoom: false });
+        const topo = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", {
+          maxZoom: 17,
+          attribution: "&copy; OpenTopoMap / OSM"
+        });
+        const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 18,
+          attribution: "&copy; OpenStreetMap"
+        });
+        osm.addTo(athleteRouteLeafletMap);
+        L.control.layers({ "Stradale (OSM)": osm, "Sentieri & Curve (Topo)": topo }, null, { position: "topright" }).addTo(athleteRouteLeafletMap);
+      }
+      if (athleteRouteLeafletLayer) {
+        athleteRouteLeafletMap.removeLayer(athleteRouteLeafletLayer);
+      }
+      athleteRouteLeafletLayer = L.layerGroup().addTo(athleteRouteLeafletMap);
+      const poly = L.polyline(latLngs, { color: "#e11d48", weight: 4.5, opacity: 0.95 }).addTo(athleteRouteLeafletLayer);
+      L.circleMarker(latLngs[0], { radius: 8, color: "#ffffff", weight: 2.5, fillColor: "#10b981", fillOpacity: 1 })
+        .bindPopup("Partenza / Arrivo")
+        .addTo(athleteRouteLeafletLayer);
+      const fitNow = () => {
+        if (athleteRouteLeafletMap) {
+          athleteRouteLeafletMap.invalidateSize(true);
+          athleteRouteLeafletMap.fitBounds(poly.getBounds(), { padding: [24, 24] });
+        }
+      };
+      setTimeout(fitNow, 80);
+      setTimeout(fitNow, 350);
+    }
 
     function renderAthleteRouteFeasibility(res) {
       const card = document.getElementById("athlete-route-feasibility-card");
@@ -12789,24 +13113,58 @@
           altEl.innerHTML = "";
         }
       }
+      const loadingBanner = document.getElementById("route-loading-banner");
+      if (loadingBanner) loadingBanner.classList.add("hidden");
       const kLink = document.getElementById("route-komoot-link");
       if (kLink && rt.komoot_url) kLink.href = rt.komoot_url;
+      const actionsRow = document.getElementById("route-actions-row");
+      if (actionsRow) {
+        const hasReadyRoute = Boolean(rt && (rt.gpx_xml || (rt.komoot_url && rt.komoot_url !== "https://www.komoot.com/plan")));
+        actionsRow.classList.toggle("hidden", !hasReadyRoute);
+      }
+      if (rt && rt.route_shape) {
+        _updateRouteShapeButtons(rt.route_shape);
+      }
+      if (res && res.route_mode) {
+        _updateRouteModeButtons(res.route_mode);
+      }
+      const resStartEl = document.getElementById("route-resolved-start");
+      const startInp = document.getElementById("route-start-input");
+      if (resStartEl) {
+        const rs = res.resolved_start;
+        if (rs && rs.lat !== undefined && rs.lon !== undefined) {
+          resStartEl.classList.remove("hidden");
+          resStartEl.textContent = `📍 Partenza attuale: ${rs.label || "Coordinate"} (${Number(rs.lat).toFixed(4)}, ${Number(rs.lon).toFixed(4)})`;
+          if (startInp && !startInp.value.trim() && rs.label) {
+            startInp.value = rs.label;
+          }
+        } else {
+          resStartEl.classList.add("hidden");
+        }
+      }
+      renderAthleteRouteMapPreview(rt);
     }
 
     async function fetchAthleteRouteAndFeasibility(dateIso = null, forceRefresh = false, extraOpts = null) {
       const token = getAthleteToken();
       if (!token) return null;
+      const targetDate = dateIso || athleteCurrentRouteDateIso || (athleteLatestRouteData && athleteLatestRouteData.date_iso) || null;
+      if (targetDate) athleteCurrentRouteDateIso = targetDate;
       if (!forceRefresh && !extraOpts && athleteLatestRouteData && !dateIso) {
         renderAthleteRouteFeasibility(athleteLatestRouteData);
         return athleteLatestRouteData;
       }
+      _setRouteLoading(true);
       try {
         const payload = {
           action: "get_workout_route_and_feasibility",
           athlete_token: token,
+          route_shape: (extraOpts && extraOpts.route_shape) || athleteCurrentRouteShape || "loop",
+          route_mode: (extraOpts && extraOpts.route_mode) || athleteCurrentRouteMode || "discover",
+          variation_seed: (extraOpts && extraOpts.variation_seed !== undefined) ? extraOpts.variation_seed : athleteRouteVariationSeed,
           ...(extraOpts && typeof extraOpts === "object" ? extraOpts : {})
         };
-        if (dateIso) payload.date_iso = dateIso;
+        if (targetDate) payload.date_iso = targetDate;
         const resp = await fetch(GAS_API_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain" },
@@ -12817,10 +13175,45 @@
           renderAthleteRouteFeasibility(res);
           return res;
         }
+        const badgeEl = document.getElementById("route-feasibility-badge");
+        const sumEl = document.getElementById("route-feasibility-summary");
+        if (badgeEl) badgeEl.textContent = "⚠️ Non disponibile";
+        if (sumEl && res && res.message) sumEl.textContent = res.message;
+        if (res && res.message) {
+          showToast(`⚠️ ${escapeHtml(res.message)}`, "warning");
+        }
+        return res;
       } catch (e) {
-        // Silenzioso: non blocca la dashboard se offline
+        const badgeEl = document.getElementById("route-feasibility-badge");
+        const sumEl = document.getElementById("route-feasibility-summary");
+        if (badgeEl) badgeEl.textContent = "⚠️ Errore rete";
+        if (sumEl) sumEl.textContent = "Impossibile calcolare il percorso al momento. Riprova tra qualche secondo.";
+      } finally {
+        _setRouteLoading(false);
       }
       return null;
+    }
+
+    async function setAthleteRouteShape(shape) {
+      const targetShape = shape === "out_and_back" ? "out_and_back" : "loop";
+      _updateRouteShapeButtons(targetShape);
+      const dIso = athleteCurrentRouteDateIso || (athleteLatestRouteData && athleteLatestRouteData.date_iso) || null;
+      return fetchAthleteRouteAndFeasibility(dIso, true, { route_shape: targetShape });
+    }
+
+    async function setAthleteRouteMode(mode) {
+      const targetMode = mode === "known" ? "known" : "discover";
+      _updateRouteModeButtons(targetMode);
+      const dIso = athleteCurrentRouteDateIso || (athleteLatestRouteData && athleteLatestRouteData.date_iso) || null;
+      return fetchAthleteRouteAndFeasibility(dIso, true, { route_mode: targetMode });
+    }
+
+    async function refreshAthleteRouteVariant() {
+      if (athleteCurrentRouteMode === "discover") {
+        athleteRouteVariationSeed = (athleteRouteVariationSeed + 1) % 12;
+      }
+      const dIso = athleteCurrentRouteDateIso || (athleteLatestRouteData && athleteLatestRouteData.date_iso) || null;
+      return fetchAthleteRouteAndFeasibility(dIso, true, { variation_seed: athleteRouteVariationSeed });
     }
 
     async function applyAthleteRouteStartPoint(saveAsDefault = false) {
@@ -12891,7 +13284,185 @@
       }
     }
 
+    async function openWeekDayRoutePanel(dateIso, dateLabel = "") {
+      const card = document.getElementById("athlete-route-feasibility-card");
+      const titleEl = document.getElementById("route-panel-title");
+      athleteCurrentRouteDateIso = dateIso || null;
+      if (card) {
+        card.classList.remove("hidden");
+        card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      if (titleEl) {
+        titleEl.textContent = dateLabel
+          ? `🗺️ Percorso Komoot & Fattibilità — ${dateLabel}`
+          : `🗺️ Percorso Komoot & Fattibilità — ${dateIso || "Giorno"}`;
+      }
+      _setRouteLoading(true);
+      return fetchAthleteRouteAndFeasibility(dateIso, true);
+    }
+
+    function toggleWeekDayExpand(rowUid) {
+      const btn = document.querySelector(`[data-week-expand-btn="${rowUid}"]`);
+      const textEl = document.querySelector(`[data-week-workout-text="${rowUid}"]`);
+      const extraEl = document.querySelector(`[data-week-workout-extra="${rowUid}"]`);
+      const chevEl = document.querySelector(`[data-week-chevron="${rowUid}"]`);
+      if (!btn || !textEl) return;
+      const isExpanded = btn.getAttribute("aria-expanded") === "true";
+      const nextExpanded = !isExpanded;
+      btn.setAttribute("aria-expanded", nextExpanded ? "true" : "false");
+      if (nextExpanded) {
+        textEl.style.display = "block";
+        textEl.style.webkitLineClamp = "unset";
+        textEl.style.overflow = "visible";
+        textEl.classList.add("whitespace-pre-line");
+        if (extraEl && extraEl.innerHTML.trim()) extraEl.classList.remove("hidden");
+        if (chevEl) chevEl.style.transform = "rotate(180deg)";
+      } else {
+        textEl.style.display = "-webkit-box";
+        textEl.style.webkitLineClamp = "2";
+        textEl.style.overflow = "hidden";
+        textEl.classList.remove("whitespace-pre-line");
+        if (extraEl) extraEl.classList.add("hidden");
+        if (chevEl) chevEl.style.transform = "rotate(0deg)";
+      }
+    }
+
+    let athleteSchedulePeriods = [];
+    const _SP_DAYS = [
+      { key: "monday", label: "Lun" },
+      { key: "tuesday", label: "Mar" },
+      { key: "wednesday", label: "Mer" },
+      { key: "thursday", label: "Gio" },
+      { key: "friday", label: "Ven" },
+      { key: "saturday", label: "Sab" },
+      { key: "sunday", label: "Dom" }
+    ];
+
+    function renderAthleteSchedulePeriods(periods) {
+      athleteSchedulePeriods = Array.isArray(periods) ? periods : [];
+      const listEl = document.getElementById("schedule-periods-list");
+      if (!listEl) return;
+      if (!athleteSchedulePeriods.length) {
+        listEl.innerHTML = '<div class="p-2.5 rounded-xl bg-[#10151c]/70 border border-brand-border/60 text-slate-400">Nessun periodo stagionale configurato: viene usata la Settimana Tipo per tutto l\'anno.</div>';
+        return;
+      }
+      listEl.innerHTML = athleteSchedulePeriods.map((p, idx) => {
+        const ws = p.weekly_schedule || {};
+        let totMin = 0, maxDay = 0, activeCnt = 0;
+        const slots = [];
+        _SP_DAYS.forEach((d) => {
+          const cfg = ws[d.key];
+          if (cfg && cfg.enabled) {
+            const dm = Number(cfg.max_duration_min || 60);
+            totMin += dm;
+            if (dm > maxDay) maxDay = dm;
+            activeCnt += 1;
+            slots.push(`${d.label} ${escapeHtml(cfg.start_time || "18:00")} (${dm}m)`);
+          }
+        });
+        const hrs = (totMin / 60).toFixed(1).replace(".", ",");
+        return `<div class="p-3 rounded-xl bg-[#10151c]/80 border border-cyan-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="space-y-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-white">${escapeHtml(p.label || "Periodo")}</span>
+              <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">${escapeHtml(p.start_date)} → ${escapeHtml(p.end_date)}</span>
+              <span class="text-[11px] text-slate-300">${activeCnt} gg · ${hrs}h/sett · max ${maxDay}m</span>
+            </div>
+            <div class="text-[11px] text-slate-400 break-words">${slots.join(" · ")}</div>
+          </div>
+          <button type="button" onclick="deleteSchedulePeriod(${idx})" aria-label="Elimina periodo ${escapeHtml(p.label || "")}" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/35 text-xs shrink-0 transition">🗑️ Elimina</button>
+        </div>`;
+      }).join("");
+    }
+
+    function toggleSchedulePeriodForm(show) {
+      const form = document.getElementById("schedule-period-form");
+      if (!form) return;
+      if (!show) {
+        form.classList.add("hidden");
+        return;
+      }
+      const grid = document.getElementById("sp-days-grid");
+      if (grid) {
+        grid.innerHTML = _SP_DAYS.map((d) => {
+          const baseEnEl = document.getElementById(`sched-${d.key}-enabled`);
+          const baseTimeEl = document.getElementById(`sched-${d.key}-time`);
+          const baseDurEl = document.getElementById(`sched-${d.key}-duration`);
+          const en = baseEnEl ? baseEnEl.checked : (d.key !== "friday");
+          const tm = (baseTimeEl && baseTimeEl.value) ? baseTimeEl.value : (d.key === "saturday" || d.key === "sunday" ? "08:00" : "18:30");
+          const dur = (baseDurEl && baseDurEl.value) ? baseDurEl.value : (d.key === "saturday" || d.key === "sunday" ? "240" : "60");
+          return `<div class="flex items-center gap-2 p-2 rounded-lg bg-[#10151c] border border-brand-border/60">
+            <label class="flex items-center gap-1.5 w-14 shrink-0 cursor-pointer text-slate-200 font-semibold">
+              <input type="checkbox" id="sp-${d.key}-en" ${en ? "checked" : ""} class="w-4 h-4 rounded accent-[var(--ds-accent)]">
+              <span>${d.label}</span>
+            </label>
+            <input type="time" id="sp-${d.key}-time" value="${escapeHtml(tm)}" aria-label="Orario ${d.label}" class="auth-hud-input py-1 px-2 text-xs w-24">
+            <input type="number" id="sp-${d.key}-dur" value="${escapeHtml(String(dur))}" min="15" max="600" step="15" aria-label="Minuti ${d.label}" class="auth-hud-input py-1 px-2 text-xs w-20">
+            <span class="text-slate-400">m</span>
+          </div>`;
+        }).join("");
+      }
+      form.classList.remove("hidden");
+    }
+
+    async function _persistSchedulePeriods(nextList) {
+      const token = getAthleteToken();
+      if (!token) return;
+      try {
+        const resp = await fetch(GAS_API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "save_schedule_periods", athlete_token: token, schedule_periods: nextList })
+        });
+        const res = await resp.json();
+        if (res && res.status === "ok") {
+          renderAthleteSchedulePeriods(res.schedule_periods || []);
+          showToast("📅 Periodi di calendario salvati! Il piano e gli alert si aggiornano automaticamente.", "success");
+          if (typeof fetchAthleteData === "function") fetchAthleteData(false);
+        } else {
+          showToast((res && res.message) || "Errore salvataggio periodi.", "error");
+        }
+      } catch (e) {
+        showToast("Errore di rete durante il salvataggio dei periodi.", "error");
+      }
+    }
+
+    async function saveNewSchedulePeriod() {
+      const lbl = (document.getElementById("sp-label")?.value || "").trim() || "Periodo Stagionale";
+      const sd = (document.getElementById("sp-start-date")?.value || "").trim();
+      const ed = (document.getElementById("sp-end-date")?.value || "").trim();
+      if (!sd || !ed || sd > ed) {
+        showToast("Inserisci un intervallo di date valido (Da ≤ A).", "warning");
+        return;
+      }
+      const ws = {};
+      _SP_DAYS.forEach((d) => {
+        ws[d.key] = {
+          enabled: Boolean(document.getElementById(`sp-${d.key}-en`)?.checked),
+          start_time: (document.getElementById(`sp-${d.key}-time`)?.value || "18:30").trim(),
+          max_duration_min: Math.max(15, Math.min(600, parseInt(document.getElementById(`sp-${d.key}-dur`)?.value || "60", 10) || 60))
+        };
+      });
+      const next = [...athleteSchedulePeriods, { id: `sp_${Date.now()}`, label: lbl, start_date: sd, end_date: ed, weekly_schedule: ws }];
+      toggleSchedulePeriodForm(false);
+      await _persistSchedulePeriods(next);
+    }
+
+    async function deleteSchedulePeriod(idx) {
+      const next = athleteSchedulePeriods.filter((_, i) => i !== idx);
+      await _persistSchedulePeriods(next);
+    }
+
+    window.renderAthleteSchedulePeriods = renderAthleteSchedulePeriods;
+    window.toggleSchedulePeriodForm = toggleSchedulePeriodForm;
+    window.saveNewSchedulePeriod = saveNewSchedulePeriod;
+    window.deleteSchedulePeriod = deleteSchedulePeriod;
+    window.toggleWeekDayExpand = toggleWeekDayExpand;
+    window.openWeekDayRoutePanel = openWeekDayRoutePanel;
     window.fetchAthleteRouteAndFeasibility = fetchAthleteRouteAndFeasibility;
+    window.setAthleteRouteShape = setAthleteRouteShape;
+    window.setAthleteRouteMode = setAthleteRouteMode;
+    window.refreshAthleteRouteVariant = refreshAthleteRouteVariant;
     window.applyAthleteRouteStartPoint = applyAthleteRouteStartPoint;
     window.downloadAthleteRouteGpx = downloadAthleteRouteGpx;
     window.pushAthleteRouteToGarmin = pushAthleteRouteToGarmin;

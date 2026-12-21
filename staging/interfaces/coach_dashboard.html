@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="076681b89af8">
+  <meta name="build-sha" content="509410072064">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HYROX & UTMB Coach HQ | Coach</title>
@@ -1234,11 +1234,14 @@
 
     function initCoachMagicAuth() {
       const urlParams = new URLSearchParams(window.location.search || "");
-      const magicToken = urlParams.get("token") || urlParams.get("auth") || urlParams.get("coach_token");
+      const hashStr = String(window.location.hash || "").replace(/^#/, "");
+      const hashParams = new URLSearchParams(hashStr.includes("=") ? hashStr : "");
+      const magicToken = urlParams.get("token") || urlParams.get("auth") || urlParams.get("coach_token") || hashParams.get("coach_token") || hashParams.get("token");
       if (magicToken && String(magicToken).trim()) {
         setCoachToken(String(magicToken).trim());
         if (window.history && typeof window.history.replaceState === "function") {
-          const cleanUrl = (window.location.pathname || "/") + (window.location.hash || "");
+          const cleanHash = (hashStr && !/(?:^|&)(?:coach_token|token)=/.test(hashStr)) ? window.location.hash : "";
+          const cleanUrl = (window.location.pathname || "/") + cleanHash;
           window.history.replaceState({}, (typeof document !== "undefined" && document.title) ? document.title : "", cleanUrl);
         }
       } else {
@@ -4526,8 +4529,9 @@
     }
 
     function openCoachPlansViewer(athleteId = "", viewMode = "") {
-      if (CURRENT_TOKEN) {
-        setCoachToken(CURRENT_TOKEN);
+      const activeTok = (typeof CURRENT_TOKEN === "string" && CURRENT_TOKEN.trim()) ? CURRENT_TOKEN.trim() : getCoachToken();
+      if (activeTok) {
+        setCoachToken(activeTok);
       }
       const key = String(athleteId || "").trim();
       const view = String(viewMode || "").trim().toLowerCase();
@@ -4540,6 +4544,9 @@
       const qs = [];
       if (key) qs.push(`athlete=${encodeURIComponent(key)}`);
       if (view === "dossier" || view === "sheet" || view === "cycle") qs.push(`view=${encodeURIComponent(view)}`);
+      // Passa il token in querystring (non in #hash, che Telegram Mini App sovrascrive con #tgWebAppData=...)
+      // coach_plans.html lo salva subito e lo rimuove dall'URL con history.replaceState.
+      if (activeTok) qs.push(`coach_token=${encodeURIComponent(activeTok)}`);
       const targetUrl = qs.length ? `coach_plans.html?${qs.join("&")}` : "coach_plans.html";
       if (window.location && typeof window.location.assign === "function") {
         window.location.assign(targetUrl);

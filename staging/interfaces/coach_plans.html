@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="076681b89af8">
+  <meta name="build-sha" content="509410072064">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -91,7 +91,7 @@
     </div>
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <div class="flex items-start sm:items-center gap-3 flex-wrap">
-        <a href="coach_dashboard.html" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition" title="Torna alla Coach Dashboard">
+        <a href="coach_dashboard.html" onclick="if(typeof COACH_TOKEN==='string'&&COACH_TOKEN){this.href='coach_dashboard.html?coach_token='+encodeURIComponent(COACH_TOKEN);}" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition" title="Torna alla Coach Dashboard">
           <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
           <span>Dashboard Coach</span>
         </a>
@@ -592,6 +592,37 @@
         updateStatusCounter("");
       }
       return athletePlanDetails[key];
+    }
+
+    async function coachQuickEditRaceMetrics(athleteKey, raceId, raceName, curKm, curDp) {
+      const ath = rosterAthletes.find((a) => getAthleteKey(a) === athleteKey);
+      if (!ath || !raceId) return;
+      const kmIn = window.prompt(`Inserisci distanza (km) per "${raceName}"`, String(curKm || ""));
+      if (kmIn === null) return;
+      const dpIn = window.prompt(`Inserisci dislivello D+ (m) per "${raceName}"`, String(curDp || ""));
+      if (dpIn === null) return;
+      const payload = {
+        action: "coach_update_athlete_race",
+        coach_token: COACH_TOKEN,
+        race_id: Number(raceId),
+        distance_km: kmIn.trim(),
+        elevation_gain_m: dpIn.trim()
+      };
+      if (ath.chat_id) payload.chat_id = ath.chat_id;
+      if (ath.name) payload.athlete_name = ath.name;
+      try {
+        const res = await callCoachApi(payload);
+        if (res && res.ok) {
+          if (window.UIFeedback) {
+            UIFeedback.toast({ title: "Gara aggiornata", message: escapeHtml(res.message || "Dati salvati, ricalcolo piano..."), type: "success" });
+          }
+          await loadSingleAthletePlan(ath, true);
+        } else if (window.UIFeedback) {
+          UIFeedback.toast({ title: "Errore salvataggio", message: escapeHtml((res && res.message) || "Impossibile aggiornare la gara."), type: "error" });
+        }
+      } catch (err) {
+        if (window.UIFeedback) UIFeedback.toast({ title: "Errore rete", message: escapeHtml(err.message), type: "error" });
+      }
     }
 
     async function refreshRosterOrFocused() {
@@ -1634,12 +1665,30 @@
         bodyHtml = `<div class="rounded-xl bg-rose-950/40 border border-rose-500/40 p-3 text-xs text-rose-200">${escapeHtml(det.error || "Errore caricamento piano")}</div>`;
       } else {
         const valErrs = (det.validation && Array.isArray(det.validation.errors)) ? det.validation.errors : [];
-        const blocksHtml = (det.plan_blocked || valErrs.length > 0)
+        const dqAlerts = Array.isArray(det.data_quality_alerts) && det.data_quality_alerts.length
+          ? det.data_quality_alerts
+          : (plan && Array.isArray(plan.data_quality_alerts) ? plan.data_quality_alerts : []);
+        const dqHtml = dqAlerts.length > 0
+          ? `<div data-coach-dq-alerts="true" class="rounded-xl bg-amber-950/35 border border-amber-500/45 p-3 text-xs text-amber-100 space-y-2">
+              <div class="font-bold text-amber-300 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Alert Dati &amp; Fattibilità Piano (${dqAlerts.length})</div>
+              ${dqAlerts.map((al) => {
+                const isCrit = al.severity === "critical";
+                const editBtn = (al.code === "missing_race_metrics" && al.race_id)
+                  ? `<button type="button" onclick="coachQuickEditRaceMetrics('${escapeHtml(key)}', ${Number(al.race_id)}, '${escapeHtml(String(al.race_name || "Gara").replace(/'/g, ""))}', ${Number(al.distance_km || 0)}, ${Number(al.elevation_gain_m || 0)})" class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 text-amber-100 border border-amber-400/50 font-semibold shrink-0 transition">✏️ Inserisci km / D+</button>`
+                  : "";
+                return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 rounded-lg ${isCrit ? "bg-rose-950/50 border border-rose-500/45 text-rose-100" : "bg-slate-900/70 border border-amber-500/30 text-amber-100"}">
+                  <span class="break-words leading-snug">${isCrit ? "🚨 " : "⚠️ "}${escapeHtml(al.message || "")}</span>
+                  ${editBtn}
+                </div>`;
+              }).join("")}
+            </div>`
+          : "";
+        const blocksHtml = ((det.plan_blocked || valErrs.length > 0)
           ? `<div class="rounded-xl bg-rose-950/40 border border-rose-500/40 p-3 text-xs text-rose-200 space-y-1">
               ${det.plan_blocked ? `<div><strong>⛔ Stop clinico:</strong> ${escapeHtml((det.blocking_reasons || []).join(" · "))}</div>` : ""}
               ${valErrs.length > 0 ? `<div><strong>⚠️ Configurazione:</strong> ${escapeHtml(valErrs.join(" · "))}</div>` : ""}
             </div>`
-          : "";
+          : "") + dqHtml;
 
         const cardTabs = `<div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden flex-wrap">
@@ -1722,9 +1771,19 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       const params = new URLSearchParams(window.location.search || "");
-      const magicTok = params.get("token") || params.get("coach_token");
+      const hashRaw = String(window.location.hash || "").replace(/^#/, "");
+      const hashParams = new URLSearchParams(hashRaw.includes("=") ? hashRaw : "");
+      const magicTok = params.get("token") || params.get("coach_token") || hashParams.get("coach_token") || hashParams.get("token");
       if (magicTok && String(magicTok).trim()) {
         persistCoachToken(magicTok);
+        // Rimuovi il token dall'URL/hash subito dopo averlo memorizzato
+        if (window.history && typeof window.history.replaceState === "function") {
+          params.delete("token");
+          params.delete("coach_token");
+          const cleanQs = params.toString();
+          const cleanUrl = (window.location.pathname || "coach_plans.html") + (cleanQs ? `?${cleanQs}` : "");
+          window.history.replaceState({}, document.title || "", cleanUrl);
+        }
       } else {
         COACH_TOKEN = readStoredCoachToken();
       }
