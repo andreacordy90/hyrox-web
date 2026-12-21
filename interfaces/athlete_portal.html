@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="d8405a1a2908">
+  <meta name="build-sha" content="6bed7de2aeee">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -7644,9 +7644,25 @@
         const rawRaceUrl = String(race.url || "").trim();
         const safeRaceUrl = /^https?:\/\/[^\s]+$/i.test(rawRaceUrl) ? escapeHtml(rawRaceUrl) : "";
         const isHyroxRaceCard = /hyrox/i.test(String(race.discipline || "") + " " + String(race.name || ""));
-        const est = race.time_estimate && typeof race.time_estimate === "object" ? race.time_estimate : null;
+        const isCompletedRace = countdown.state === "completed";
+        const est = (!isCompletedRace && race.time_estimate && typeof race.time_estimate === "object") ? race.time_estimate : null;
+        const actual = (isCompletedRace && race.actual_result && typeof race.actual_result === "object") ? race.actual_result : null;
         let raceEstimateHtml = "";
-        if (est && est.formatted_time) {
+        if (actual) {
+          const isDnf = Boolean(actual.is_dnf);
+          const boxBorder = isDnf ? "border-amber-500/45 bg-amber-950/20" : "border-emerald-500/35 bg-emerald-950/15";
+          const titleCls = isDnf ? "text-amber-300" : "text-emerald-300";
+          const titleTxt = isDnf ? "DNF — Dati reali attività" : "Risultato reale Garmin";
+          const kmBit = Number(actual.distance_km || 0) > 0 ? `<span class="text-slate-200 font-mono">${escapeHtml(String(actual.distance_km))} km</span>` : "";
+          const elBit = Number(actual.elevation_m || 0) > 0 ? `<span class="text-slate-300 font-mono">+${escapeHtml(String(actual.elevation_m))} m D+</span>` : "";
+          const hrBit = actual.avg_hr ? `<span class="text-rose-300 font-mono">❤️ ${escapeHtml(String(actual.avg_hr))}${actual.max_hr ? `/${escapeHtml(String(actual.max_hr))}` : ""} bpm</span>` : "";
+          raceEstimateHtml = `<div class="rounded-xl border ${boxBorder} px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span class="inline-flex items-center gap-1.5 font-bold ${titleCls} font-mono"><i class="fa-solid ${isDnf ? "fa-flag" : "fa-check-double"}" aria-hidden="true"></i><span>${titleTxt}: ${escapeHtml(actual.duration_label || "—")}</span></span>
+              ${kmBit}${elBit}${hrBit}
+            </div>
+          </div>`;
+        } else if (est && est.formatted_time) {
           const estSrc = String(est.source || "derived");
           const estWin = est.window_label ? ` · ${escapeHtml(String(est.window_label))}` : "";
           const estBadgeCls = estSrc === "measured"
@@ -7699,7 +7715,7 @@
           safeNotes ? `<p class="text-xs text-slate-300 bg-[#10151c] border border-brand-border rounded-lg px-3 py-2 leading-relaxed">${safeNotes}</p>` : '',
           '</div>',
           '<div class="flex items-center gap-2 shrink-0 self-end sm:self-center flex-wrap">',
-          !isHyroxRaceCard ? `<button type="button" onclick="openRaceRoadbookModal(${rowIndex})" aria-label="Roadbook gara ${safeName}" title="Pianifica gara e carica GPX" class="btn-tactical btn-tactical--secondary px-3 py-2 text-xs text-cyan-200 border-cyan-500/40 hover:border-cyan-400 hover:bg-cyan-500/15"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>Roadbook</span></button>` : '',
+          (!isHyroxRaceCard && !isCompletedRace) ? `<button type="button" onclick="openRaceRoadbookModal(${rowIndex})" aria-label="Roadbook gara ${safeName}" title="Pianifica gara e carica GPX" class="btn-tactical btn-tactical--secondary px-3 py-2 text-xs text-cyan-200 border-cyan-500/40 hover:border-cyan-400 hover:bg-cyan-500/15"><i class="fa-solid fa-map-location-dot" aria-hidden="true"></i><span>Roadbook</span></button>` : '',
           `<button type="button" onclick="openRaceModal(${rowIndex})" aria-label="Modifica gara ${safeName}" title="Modifica gara" class="btn-tactical btn-tactical--secondary px-3 py-2 text-xs">`,
           '<i class="fa-solid fa-pen" aria-hidden="true"></i><span>Modifica</span></button>',
           `<button type="button" onclick="confirmDeleteRace(${rowIndex})" aria-label="Elimina gara ${safeName}" title="Elimina gara" class="btn-tactical btn-tactical--secondary px-3 py-2 text-xs text-red-300 border-red-500/35 hover:border-red-400/60 hover:bg-red-500/15">`,
@@ -14247,7 +14263,7 @@
       }
       const recent = Array.isArray(analysis.recent_races) ? analysis.recent_races : [];
       const listHtml = recent.length
-        ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">${recent.slice(0, 8).map((r) => `
+        ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1 max-h-72 overflow-y-auto pr-1">${recent.slice(0, 30).map((r) => `
             <div class="px-2.5 py-1.5 rounded-lg bg-[#101621] border border-slate-800 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="font-semibold text-slate-100 truncate">${escapeHtml(r.name || "Gara")}</div>
