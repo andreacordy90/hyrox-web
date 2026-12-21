@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="9912612b1b23">
+  <meta name="build-sha" content="b188a2572dae">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -7686,6 +7686,10 @@
       currentRoadbookRaceId = Number(raceId);
       const modal = document.getElementById("race-roadbook-modal");
       const tbody = document.getElementById("rb-segments-tbody");
+      const urlResetEl = document.getElementById("rb-import-url");
+      const cutResetEl = document.getElementById("rb-finish-cutoff");
+      if (urlResetEl) urlResetEl.value = "";
+      if (cutResetEl) cutResetEl.value = "";
       if (tbody) tbody.innerHTML = '<tr><td colspan="8" class="px-3 py-6 text-center text-slate-400">Calcolo Roadbook sulle tue soglie reali...</td></tr>';
       if (modal) {
         modal.classList.remove("hidden");
@@ -7786,9 +7790,14 @@
       const stEl = document.getElementById("rb-start-time");
       const aidEl = document.getElementById("rb-aid-stop");
       const urlEl = document.getElementById("rb-import-url");
+      const cutEl = document.getElementById("rb-finish-cutoff");
       if (stEl) stEl.value = rb.start_time || "06:00";
       if (aidEl) aidEl.value = String(rb.aid_stop_min != null ? rb.aid_stop_min : 5);
-      if (urlEl && !urlEl.value && race.url) urlEl.value = String(race.url);
+      if (urlEl) urlEl.value = race.url ? String(race.url) : "";
+      if (cutEl) {
+        const lastSeg = Array.isArray(rb.segments) && rb.segments.length ? rb.segments[rb.segments.length - 1] : null;
+        cutEl.value = (lastSeg && lastSeg.cutoff_time) ? String(lastSeg.cutoff_time) : "";
+      }
       currentRoadbookCheckpoints = Array.isArray(rb.checkpoints) ? rb.checkpoints.map((c) => ({ ...c })) : [];
       renderRoadbookCheckpointsEditor();
       renderRoadbookElevationSvg(rb.profile || []);
