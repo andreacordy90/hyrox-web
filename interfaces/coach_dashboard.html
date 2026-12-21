@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="1279e5674e02">
+  <meta name="build-sha" content="8478f181e6bb">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HYROX & UTMB Coach HQ | Coach</title>
@@ -4616,6 +4616,8 @@
       if (currRadio) currRadio.checked = true;
       if (nextRadio) nextRadio.checked = false;
       if (fullRadio) fullRadio.checked = false;
+      const resetCycleCb = document.getElementById("plan-reset-cycle-checkbox");
+      if (resetCycleCb) resetCycleCb.checked = false;
 
       const confirmBtn = document.getElementById("confirm-generate-plan-btn");
       if (confirmBtn) {
@@ -4702,10 +4704,13 @@
         showHudLoader("GENERAZIONE PIANO ATLETA...", mode === "full" ? "COMPILAZIONE MACROCICLO FINO A GARA TARGET" : "CALIBRAZIONE SETTIMANA CORRENTE");
       }
 
+      const resetCycleCb = document.getElementById("plan-reset-cycle-checkbox");
+      const resetCycle = Boolean(resetCycleCb && resetCycleCb.checked);
       const payload = {
         action: "generate_athlete_plan",
         coach_token: CURRENT_TOKEN,
-        mode: mode
+        mode: mode,
+        reset_cycle: resetCycle
       };
       if (currentPlanAthleteTarget.chatId) payload.chat_id = currentPlanAthleteTarget.chatId;
       if (currentPlanAthleteTarget.sheetId) payload.sheet_id = currentPlanAthleteTarget.sheetId;
@@ -6272,9 +6277,16 @@
                 <input id="plan-mode-full" type="radio" name="plan_generation_mode" value="full" onchange="updatePlanModeHints()" class="text-emerald-500 focus:ring-emerald-500 bg-slate-900 border-slate-700">
                 <span class="font-semibold text-xs text-slate-200">Piano Completo</span>
               </div>
-              <span class="text-xs text-slate-300">Piano Completo (Macrociclo fino a Gara A o 12 settimane)</span>
+              <span class="text-xs text-slate-300">Rigenera tutto il futuro fino a Gara A mantenendo il ciclo in corso</span>
             </label>
           </div>
+          <label class="mt-3 flex items-start gap-2.5 p-2.5 rounded-xl border border-amber-500/30 bg-amber-500/5 hover:bg-amber-500/10 cursor-pointer transition">
+            <input id="plan-reset-cycle-checkbox" type="checkbox" class="mt-0.5 rounded bg-slate-900 border-amber-500/50 text-amber-400 focus:ring-amber-400">
+            <span class="text-xs text-slate-300 leading-snug">
+              <strong class="text-amber-300">🔄 Ricomincia ciclo da Settimana 1 (reset W1)</strong><br>
+              Lascia spento per continuare dalla settimana reale del ciclo (scarichi e fasi preservati); attiva solo per iniziare un nuovo ciclo da capo.
+            </span>
+          </label>
           <div id="plan-variable-schedule-warning" class="hidden" role="status"></div>
           <div id="coach-feasibility-preview" class="hidden mt-3 p-3 rounded-xl bg-slate-950/80 border border-cyan-500/35 space-y-2 text-xs" aria-live="polite"></div>
         </div>

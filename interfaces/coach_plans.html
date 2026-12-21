@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="1279e5674e02">
+  <meta name="build-sha" content="8478f181e6bb">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -114,11 +114,11 @@
           <span id="plans-loading-status-text">Caricamento...</span>
         </span>
         <div class="inline-flex rounded-xl border border-slate-700 overflow-hidden" role="group" aria-label="Vista globale card">
-          <button type="button" id="btn-global-view-cycle" onclick="setGlobalPlanViewMode('cycle')" class="chip-btn is-active min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-cyan-600 text-white transition">
-            🔭 Proiezione Ciclo
+          <button type="button" id="btn-global-view-sheet" onclick="setGlobalPlanViewMode('sheet')" class="chip-btn is-active min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-cyan-600 text-white transition">
+            📋 Piano Salvato
           </button>
-          <button type="button" id="btn-global-view-sheet" onclick="setGlobalPlanViewMode('sheet')" class="chip-btn min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
-            📋 Foglio Reale
+          <button type="button" id="btn-global-view-cycle" onclick="setGlobalPlanViewMode('cycle')" class="chip-btn min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            🔭 Anteprima Motore
           </button>
           <button type="button" id="btn-global-view-dossier" onclick="setGlobalPlanViewMode('dossier')" class="chip-btn min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
             🗂️ Dossier Atleta
@@ -203,7 +203,7 @@
     const athleteGeneratingKeys = {};
     let rosterLoading = false;
     let loadingAllPlans = false;
-    let globalPlanViewMode = "cycle";
+    let globalPlanViewMode = "sheet";
     let plansRiskFilter = "all";
     let focusedAthleteParam = "";
     let allEvolutionExpanded = false;
@@ -275,8 +275,8 @@
 
     function normalizeViewMode(mode) {
       const clean = String(mode || "").trim().toLowerCase();
-      if (clean === "sheet" || clean === "dossier") return clean;
-      return "cycle";
+      if (clean === "cycle" || clean === "dossier") return clean;
+      return "sheet";
     }
 
     function setGlobalPlanViewMode(mode) {
@@ -1692,8 +1692,8 @@
 
         const cardTabs = `<div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden flex-wrap">
-            <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'cycle')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'cycle' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🔭 Proiezione Ciclo (${(plan && plan.total_weeks) || 0}w)</button>
             <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'sheet')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'sheet' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">📋 Piano Salvato (${(det.sheet_weeks || []).length} sett.)</button>
+            <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'cycle')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'cycle' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🔭 Anteprima Motore (${(plan && plan.total_weeks) || 0}w)</button>
             <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'dossier')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'dossier' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🗂️ Dossier (${racesCount}G · ${vacsCount}F · ${actsCount}A)</button>
           </div>
           <div class="flex items-center gap-2 flex-wrap">

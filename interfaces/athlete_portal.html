@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="1279e5674e02">
+  <meta name="build-sha" content="8478f181e6bb">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -9505,11 +9505,27 @@
           if (submitConnectBtn) submitConnectBtn.classList.remove("hidden");
           setGarminConnectLoading(false);
         } else if (connReq.status === "pending" || connReq.status === "mfa_pending") {
-          if (feedbackEl) feedbackEl.innerHTML = '<span class="text-cyan-300 font-semibold"><i class="fa-solid fa-spinner fa-spin"></i> Connessione a Garmin Connect in corso...</span>';
-          setGarminConnectLoading(true);
+          const reqTsMs = connReq.requested_at ? Date.parse(connReq.requested_at) : NaN;
+          const isStalePending = Number.isFinite(reqTsMs) && (Date.now() - reqTsMs > 180000);
+          if (isStalePending) {
+            stopGarminConnectPolling();
+            setGarminConnectLoading(false);
+            if (feedbackEl) {
+              feedbackEl.innerHTML = '<span class="text-amber-300 font-semibold"><i class="fa-solid fa-clock"></i> La richiesta precedente è scaduta. Inserisci di nuovo email e password per riprovare.</span>';
+            }
+          } else {
+            if (feedbackEl) feedbackEl.innerHTML = '<span class="text-cyan-300 font-semibold"><i class="fa-solid fa-spinner fa-spin"></i> Connessione a Garmin Connect in corso...</span>';
+            setGarminConnectLoading(true);
+            if (!garminConnectPollTimer) {
+              startGarminConnectPolling();
+            }
+          }
         }
       } else {
         stopGarminMfaCountdown();
+        if (!garminConnectPollTimer) {
+          setGarminConnectLoading(false);
+        }
         if (mfaContainer) mfaContainer.classList.add("hidden");
         if (credsForm) credsForm.classList.remove("hidden");
         if (submitConnectBtn) submitConnectBtn.classList.remove("hidden");
@@ -10139,6 +10155,12 @@
         if (!getAthleteToken() || attempts > maxAttempts) {
           stopGarminConnectPolling();
           setGarminConnectLoading(false);
+          if (attempts > maxAttempts) {
+            const feedbackEl = document.getElementById("garmin-connect-feedback");
+            if (feedbackEl) {
+              feedbackEl.innerHTML = '<span class="text-amber-300 font-semibold"><i class="fa-solid fa-clock"></i> La connessione sta impiegando più del previsto. Riprova a cliccare Collega Account Garmin oppure usa <code>/garmin</code> su Telegram.</span>';
+            }
+          }
           return;
         }
         await fetchAthleteGarminStatus(true);
