@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="279b0f515aa1">
+  <meta name="build-sha" content="fb23154dcbac">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -1263,29 +1263,47 @@
 
       return sections.map((sec, idx) => {
         const isCurr = idx === currentIdx;
+        const isPast = Boolean(!isCurr && sec.end_date && todayIso && sec.end_date < todayIso);
         const rowsHtml = (sec.rows || []).map((r) => {
-          const sem = String(r.readiness || "");
+          const intens = String(r.intensity || "").toUpperCase() || (/riposo|ferie|festivit/i.test(String(r.workout || "")) ? "REST" : "EASY");
+          const ist = INTENSITY_STYLES[intens] || INTENSITY_STYLES.EASY;
+          const ic = activityIconForDay(r);
+          const fat = (r.fatigue && typeof r.fatigue === "object") ? r.fatigue : {};
+          const fatStr = (fat.lower != null || fat.upper != null || fat.cardio != null)
+            ? `${fat.lower ?? "-"}/${fat.upper ?? "-"}/${fat.cardio ?? "-"}`
+            : "—";
+          const sem = String(r.readiness || "").trim();
           const semBadge = /ROSSO|🔴/i.test(sem)
-            ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-xs">${escapeHtml(sem)}</span>`
+            ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35 text-[11px] font-semibold">${escapeHtml(sem)}</span>`
             : (/GIALLO|🟡/i.test(sem)
-              ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs">${escapeHtml(sem)}</span>`
+              ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 text-[11px] font-semibold">${escapeHtml(sem)}</span>`
               : (/VERDE|🟢/i.test(sem)
-                ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs">${escapeHtml(sem)}</span>`
-                : escapeHtml(sem || "—")));
+                ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-[11px] font-semibold">${escapeHtml(sem)}</span>`
+                : ""));
+          const scoreBadge = r.score
+            ? `<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 border border-cyan-500/35 text-[11px] font-mono font-bold">★ ${escapeHtml(r.score)}</span>`
+            : "";
+          const metaRow = (semBadge || scoreBadge)
+            ? `<div class="mt-1 flex flex-wrap items-center gap-1.5">${semBadge}${scoreBadge}</div>`
+            : "";
           const isTodayRow = Boolean(todayIso && r.date_iso && r.date_iso === todayIso);
           return `<tr class="${isTodayRow ? 'bg-cyan-500/10' : ''}">
             <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${isTodayRow ? "▶ " : ""}${escapeHtml(r.day_label || "")}</td>
-            <td class="px-2 py-1 text-slate-100">${escapeHtml(r.workout || "")}</td>
-            <td class="px-2 py-1 whitespace-nowrap">${semBadge}</td>
+            <td class="px-2 py-1 text-center text-base whitespace-nowrap" title="${escapeHtml(ic.title)}">${ic.icon}</td>
+            <td class="px-2 py-1 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-xs font-bold ${ist.cls}">${escapeHtml(ist.label)}</span></td>
+            <td class="px-2 py-1 font-mono text-slate-400 whitespace-nowrap">${escapeHtml(fatStr)}</td>
+            <td class="px-2 py-1 text-slate-100">${escapeHtml(r.workout || "")}${metaRow}</td>
             <td class="px-2 py-1 text-slate-400">${escapeHtml(r.feedback || "—")}</td>
-            <td class="px-2 py-1 font-mono text-slate-200 whitespace-nowrap">${escapeHtml(r.score || "—")}</td>
           </tr>`;
         }).join("");
-        return `<details class="panel-sub rounded-xl bg-slate-950/60 border ${isCurr ? 'border-cyan-500/50' : 'border-slate-800'} p-2.5"${isCurr ? " open" : ""}>
-          <summary class="text-xs font-mono font-semibold ${isCurr ? 'text-cyan-300' : 'text-amber-300'}">${isCurr ? "▶ SETTIMANA CORRENTE · " : ""}${escapeHtml(sec.header || "Settimana")} (${(sec.rows || []).length} righe)</summary>
-          <div class="table-wrap overflow-x-auto mt-2 rounded-lg border border-slate-800">
+        const borderCls = isCurr ? "border-cyan-500/55 bg-cyan-950/15" : "border-slate-800 bg-slate-950/60";
+        const titleCls = isCurr ? "text-emerald-300" : (isPast ? "text-slate-400" : "text-amber-300");
+        const prefix = isCurr ? "▶ SETTIMANA CORRENTE · " : (isPast ? "📜 " : "📅 ");
+        return `<details class="panel-sub rounded-xl border ${borderCls} p-2.5"${isCurr ? " open" : ""}>
+          <summary class="text-xs font-mono font-semibold ${titleCls}">${prefix}${escapeHtml(sec.header || "Settimana")} (${(sec.rows || []).length} gg)</summary>
+          <div class="table-wrap overflow-x-auto mt-2 rounded-xl border border-slate-800">
             <table>
-              <thead><tr><th>Giorno</th><th>Seduta Salvata</th><th>Semaforo</th><th>Note / Adattamenti</th><th>Voto</th></tr></thead>
+              <thead><tr><th>Giorno</th><th class="text-center">Tipo</th><th>Int</th><th>Fatica L/U/C</th><th>Seduta Salvata</th><th>Note</th></tr></thead>
               <tbody>${rowsHtml}</tbody>
             </table>
           </div>
