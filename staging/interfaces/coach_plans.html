@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="509410072064">
+  <meta name="build-sha" content="e9bed1970442">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -114,11 +114,11 @@
           <span id="plans-loading-status-text">Caricamento...</span>
         </span>
         <div class="inline-flex rounded-xl border border-slate-700 overflow-hidden" role="group" aria-label="Vista globale card">
-          <button type="button" id="btn-global-view-cycle" onclick="setGlobalPlanViewMode('cycle')" class="chip-btn is-active min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-cyan-600 text-white transition">
-            🔭 Proiezione Ciclo
+          <button type="button" id="btn-global-view-sheet" onclick="setGlobalPlanViewMode('sheet')" class="chip-btn is-active min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-cyan-600 text-white transition">
+            📋 Piano Salvato
           </button>
-          <button type="button" id="btn-global-view-sheet" onclick="setGlobalPlanViewMode('sheet')" class="chip-btn min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
-            📋 Foglio Reale
+          <button type="button" id="btn-global-view-cycle" onclick="setGlobalPlanViewMode('cycle')" class="chip-btn min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
+            🔭 Anteprima Motore
           </button>
           <button type="button" id="btn-global-view-dossier" onclick="setGlobalPlanViewMode('dossier')" class="chip-btn min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">
             🗂️ Dossier Atleta
@@ -203,7 +203,7 @@
     const athleteGeneratingKeys = {};
     let rosterLoading = false;
     let loadingAllPlans = false;
-    let globalPlanViewMode = "cycle";
+    let globalPlanViewMode = "sheet";
     let plansRiskFilter = "all";
     let focusedAthleteParam = "";
     let allEvolutionExpanded = false;
@@ -275,8 +275,8 @@
 
     function normalizeViewMode(mode) {
       const clean = String(mode || "").trim().toLowerCase();
-      if (clean === "sheet" || clean === "dossier") return clean;
-      return "cycle";
+      if (clean === "cycle" || clean === "dossier") return clean;
+      return "sheet";
     }
 
     function setGlobalPlanViewMode(mode) {
@@ -676,7 +676,12 @@
     async function quickSyncGarminAthlete(key) {
       const ath = rosterAthletes.find(x => String(x.chat_id || x.user_id || x.sheet_id || x.name || "") === key);
       if (!ath) return;
-      const payload = { action: "coach_request_garmin_sync", coach_token: COACH_TOKEN };
+      const payload = {
+        action: "coach_request_garmin_sync",
+        coach_token: COACH_TOKEN,
+        sync_workouts: true,
+        force_workouts: true,
+      };
       if (ath.chat_id) payload.chat_id = String(ath.chat_id);
       if (ath.sheet_id) payload.sheet_id = String(ath.sheet_id);
       if (ath.name) payload.name = String(ath.name);
@@ -971,7 +976,7 @@
           const hasRealSheet = Boolean(d.sheet_workout);
           const shownWorkout = hasRealSheet ? d.sheet_workout : (d.workout || "");
           const metaBits = [];
-          if (hasRealSheet) metaBits.push("📜 Da Foglio");
+          if (hasRealSheet) metaBits.push("📜 Storico salvato");
           if (d.sheet_readiness) metaBits.push(d.sheet_readiness);
           if (d.sheet_score) metaBits.push(`Voto ${d.sheet_score}`);
           const pastMetaHtml = metaBits.length
@@ -989,18 +994,24 @@
         const hasDiffRow = Boolean(d.sheet_workout && d.matches_sheet === false);
         const sheetDiffLine = hasDiffRow
           ? `<div class="mt-1 px-2 py-1 rounded bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-200"><span class="font-semibold">💾 Salvato:</span> ${escapeHtml(d.sheet_workout)}${d.sheet_readiness ? ` · ${escapeHtml(d.sheet_readiness)}` : ""}${d.sheet_score ? ` · Voto ${escapeHtml(d.sheet_score)}` : ""}</div>`
-          : (d.sheet_workout && d.sheet_score ? `<div class="mt-0.5 text-xs text-emerald-300">✅ Allineato al foglio · Voto ${escapeHtml(d.sheet_score)}</div>` : "");
+          : (d.sheet_workout && d.sheet_score ? `<div class="mt-0.5 text-xs text-emerald-300">✅ Allineato al piano · Voto ${escapeHtml(d.sheet_score)}</div>` : "");
+        const goalLine = (d.session_goal && intens !== "REST")
+          ? `<div class="mt-0.5 text-[11px] text-slate-400">🎯 ${escapeHtml(d.session_goal)}</div>`
+          : "";
         return `<tr>
           <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(d.day_name || "")} ${escapeHtml(d.dd_mm || "")}</td>
           <td class="px-2 py-1 text-center text-base whitespace-nowrap" title="${escapeHtml(ic.title)}">${ic.icon}</td>
           <td class="px-2 py-1 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-xs font-bold ${ist.cls}">${escapeHtml(ist.label)}</span></td>
           <td class="px-2 py-1 font-mono text-slate-400 whitespace-nowrap">${escapeHtml(fatStr)}</td>
-          <td class="px-2 py-1 text-slate-100">${escapeHtml(d.workout || "")}${sheetDiffLine}</td>
+          <td class="px-2 py-1 text-slate-100">${escapeHtml(d.workout || "")}${goalLine}${sheetDiffLine}</td>
           <td class="px-2 py-1 text-slate-400">${escapeHtml(d.note || "")}</td>
         </tr>`;
       }).join("");
+      const adherenceBannerHtml = (weekObj && weekObj.adherence_guard_note)
+        ? `<div class="mt-2 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/35 text-xs text-amber-200">${escapeHtml(weekObj.adherence_guard_note)}</div>`
+        : "";
       const colHeader = role === "past" ? "Seduta Registrata" : "Seduta (Nuovo Piano Motore)";
-      return `${syncNoticeHtml}<div class="table-wrap overflow-x-auto rounded-xl border border-slate-800 mt-2">
+      return `${syncNoticeHtml}${adherenceBannerHtml}<div class="table-wrap overflow-x-auto rounded-xl border border-slate-800 mt-2">
         <table>
           <caption class="sr-only">${escapeHtml(captionText || "Dettaglio settimanale")}</caption>
           <thead><tr><th>Giorno</th><th class="text-center">Tipo</th><th>Int</th><th>Fatica L/U/C</th><th>${colHeader}</th><th>Note</th></tr></thead>
@@ -1257,29 +1268,47 @@
 
       return sections.map((sec, idx) => {
         const isCurr = idx === currentIdx;
+        const isPast = Boolean(!isCurr && sec.end_date && todayIso && sec.end_date < todayIso);
         const rowsHtml = (sec.rows || []).map((r) => {
-          const sem = String(r.readiness || "");
+          const intens = String(r.intensity || "").toUpperCase() || (/riposo|ferie|festivit/i.test(String(r.workout || "")) ? "REST" : "EASY");
+          const ist = INTENSITY_STYLES[intens] || INTENSITY_STYLES.EASY;
+          const ic = activityIconForDay(r);
+          const fat = (r.fatigue && typeof r.fatigue === "object") ? r.fatigue : {};
+          const fatStr = (fat.lower != null || fat.upper != null || fat.cardio != null)
+            ? `${fat.lower ?? "-"}/${fat.upper ?? "-"}/${fat.cardio ?? "-"}`
+            : "—";
+          const sem = String(r.readiness || "").trim();
           const semBadge = /ROSSO|🔴/i.test(sem)
-            ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-xs">${escapeHtml(sem)}</span>`
+            ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35 text-[11px] font-semibold">${escapeHtml(sem)}</span>`
             : (/GIALLO|🟡/i.test(sem)
-              ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-xs">${escapeHtml(sem)}</span>`
+              ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 text-[11px] font-semibold">${escapeHtml(sem)}</span>`
               : (/VERDE|🟢/i.test(sem)
-                ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-xs">${escapeHtml(sem)}</span>`
-                : escapeHtml(sem || "—")));
+                ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-[11px] font-semibold">${escapeHtml(sem)}</span>`
+                : ""));
+          const scoreBadge = r.score
+            ? `<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 border border-cyan-500/35 text-[11px] font-mono font-bold">★ ${escapeHtml(r.score)}</span>`
+            : "";
+          const metaRow = (semBadge || scoreBadge)
+            ? `<div class="mt-1 flex flex-wrap items-center gap-1.5">${semBadge}${scoreBadge}</div>`
+            : "";
           const isTodayRow = Boolean(todayIso && r.date_iso && r.date_iso === todayIso);
           return `<tr class="${isTodayRow ? 'bg-cyan-500/10' : ''}">
             <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${isTodayRow ? "▶ " : ""}${escapeHtml(r.day_label || "")}</td>
-            <td class="px-2 py-1 text-slate-100">${escapeHtml(r.workout || "")}</td>
-            <td class="px-2 py-1 whitespace-nowrap">${semBadge}</td>
+            <td class="px-2 py-1 text-center text-base whitespace-nowrap" title="${escapeHtml(ic.title)}">${ic.icon}</td>
+            <td class="px-2 py-1 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-xs font-bold ${ist.cls}">${escapeHtml(ist.label)}</span></td>
+            <td class="px-2 py-1 font-mono text-slate-400 whitespace-nowrap">${escapeHtml(fatStr)}</td>
+            <td class="px-2 py-1 text-slate-100">${escapeHtml(r.workout || "")}${metaRow}</td>
             <td class="px-2 py-1 text-slate-400">${escapeHtml(r.feedback || "—")}</td>
-            <td class="px-2 py-1 font-mono text-slate-200 whitespace-nowrap">${escapeHtml(r.score || "—")}</td>
           </tr>`;
         }).join("");
-        return `<details class="panel-sub rounded-xl bg-slate-950/60 border ${isCurr ? 'border-cyan-500/50' : 'border-slate-800'} p-2.5"${isCurr ? " open" : ""}>
-          <summary class="text-xs font-mono font-semibold ${isCurr ? 'text-cyan-300' : 'text-amber-300'}">${isCurr ? "▶ SETTIMANA CORRENTE · " : ""}${escapeHtml(sec.header || "Settimana")} (${(sec.rows || []).length} righe)</summary>
-          <div class="table-wrap overflow-x-auto mt-2 rounded-lg border border-slate-800">
+        const borderCls = isCurr ? "border-cyan-500/55 bg-cyan-950/15" : "border-slate-800 bg-slate-950/60";
+        const titleCls = isCurr ? "text-emerald-300" : (isPast ? "text-slate-400" : "text-amber-300");
+        const prefix = isCurr ? "▶ SETTIMANA CORRENTE · " : (isPast ? "📜 " : "📅 ");
+        return `<details class="panel-sub rounded-xl border ${borderCls} p-2.5"${isCurr ? " open" : ""}>
+          <summary class="text-xs font-mono font-semibold ${titleCls}">${prefix}${escapeHtml(sec.header || "Settimana")} (${(sec.rows || []).length} gg)</summary>
+          <div class="table-wrap overflow-x-auto mt-2 rounded-xl border border-slate-800">
             <table>
-              <thead><tr><th>Giorno</th><th>Seduta Salvata</th><th>Semaforo</th><th>Note / Adattamenti</th><th>Voto</th></tr></thead>
+              <thead><tr><th>Giorno</th><th class="text-center">Tipo</th><th>Int</th><th>Fatica L/U/C</th><th>Seduta Salvata</th><th>Note</th></tr></thead>
               <tbody>${rowsHtml}</tbody>
             </table>
           </div>
@@ -1620,7 +1649,6 @@
         </div>
       `;
 
-      const safeSheetUrl = (det && det.spreadsheet_url) || (ath.sheet_id ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(ath.sheet_id)}/edit` : "");
       const phaseCls = plan && PHASE_STYLES[plan.current_phase] ? PHASE_STYLES[plan.current_phase] : "bg-slate-800 text-slate-300 border-slate-700";
       const garminDriftCount = Number((det && det.garmin_drift_count != null ? det.garmin_drift_count : ath.garmin_drift_count) || 0);
       const isGarminOutOfSync = garminDriftCount > 0 || Boolean(det && det.plan_generation_id && det.garmin_aligned === false);
@@ -1692,8 +1720,8 @@
 
         const cardTabs = `<div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden flex-wrap">
-            <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'cycle')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'cycle' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🔭 Proiezione Ciclo (${(plan && plan.total_weeks) || 0}w)</button>
             <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'sheet')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'sheet' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">📋 Piano Salvato (${(det.sheet_weeks || []).length} sett.)</button>
+            <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'cycle')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'cycle' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🔭 Anteprima Motore (${(plan && plan.total_weeks) || 0}w)</button>
             <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'dossier')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'dossier' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🗂️ Dossier (${racesCount}G · ${vacsCount}F · ${actsCount}A)</button>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -1718,8 +1746,8 @@
             const isCurr = role === "current";
             const syncSum = wk.sheet_sync_summary || {};
             const diffBadge = (role !== "past" && Number(syncSum.diff_days || 0) > 0)
-              ? ` · ⚠️ ${syncSum.diff_days} diff. foglio`
-              : (role === "past" && Number(syncSum.sheet_days || 0) > 0 ? " · 📜 Da Foglio" : "");
+              ? ` · ⚠️ ${syncSum.diff_days} diff. piano`
+              : (role === "past" && Number(syncSum.sheet_days || 0) > 0 ? " · 📜 Salvato" : "");
             const raceTag = (wk.cycle_target_race && wk.cycle_target_race.name) ? ` · 🎯 ${wk.cycle_target_race.name}` : "";
             const prefix = isCurr ? "▶ SETTIMANA CORRENTE · " : (role === "past" ? "📜 " : "📅 ");
             const borderCls = isCurr ? "border-cyan-500/55 bg-cyan-950/15" : "border-slate-800 bg-slate-950/60";

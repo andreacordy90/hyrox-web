@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" class="dark" data-theme="dark">
 <head>
-  <meta name="build-sha" content="509410072064">
+  <meta name="build-sha" content="e9bed1970442">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -16,6 +16,10 @@
     })();
   </script>
   <title>Candidatura Atleta | Hybrid Performance Hub</title>
+  <meta name="description" content="Invia la tua candidatura per il percorso di preparazione atletica ibrida HYROX, Corsa su Strada e Trail Running UTMB.">
+  <meta property="og:title" content="Candidatura Atleta | Hybrid Performance Hub">
+  <meta property="og:description" content="Compila il modulo di candidatura per accedere al Portale Atleta e alla preparazione personalizzata.">
+  <meta property="og:type" content="website">
   <link rel="stylesheet" href="assets/tailwind.min.css">
   <style>:root{--brand-surface:#161c24;--brand-card:#161c24;}</style>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -423,12 +427,21 @@
       };
 
       try {
-        await fetch(WEBHOOK_URL, {
+        const resp = await fetch(WEBHOOK_URL, {
           method: "POST",
-          mode: "no-cors",
+          mode: "cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         });
+        let resJson = null;
+        try {
+          resJson = await resp.json();
+        } catch (_parseErr) {
+          resJson = null;
+        }
+        if (!resp.ok || (resJson && (resJson.ok === false || resJson.status === "error"))) {
+          throw new Error((resJson && resJson.message) || `Errore server (HTTP ${resp.status})`);
+        }
       } catch (err) {
         console.warn("Errore invio candidatura:", err);
         hideOnboardingHudLoader();

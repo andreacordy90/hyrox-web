@@ -4,8 +4,8 @@
   "description": "Portale Coach & Athlete HQ per preparazione Hyrox e Ultratrail UTMB",
   "start_url": "/interfaces/coach_dashboard.html",
   "display": "standalone",
-  "background_color": "#0B0F19",
-  "theme_color": "#FFDD00",
+  "background_color": "#12171e",
+  "theme_color": "#12171e",
   "orientation": "any",
   "icons": [
     {

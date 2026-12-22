@@ -1,9 +1,13 @@
-const CACHE_NAME = 'coach-hq-v1';
+const CACHE_NAME = 'coach-hq-v2';
 const ASSETS_TO_CACHE = [
+  './athlete_portal.html',
   './coach_dashboard.html',
   './manifest.json',
   './assets/tailwind.min.css',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+  './assets/theme.css',
+  './assets/ui-feedback.css',
+  './assets/ui-feedback.js',
+  './assets/portal-common.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -29,20 +33,41 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Strategia Cache-First con Network Fallback
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(event.request).then((networkResponse) => {
-        return networkResponse;
-      }).catch(() => {
-        // Fallback offline di base
-        if (event.request.mode === 'navigate') {
-          return caches.match('./coach_dashboard.html');
-        }
-      });
-    })
-  );
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
+
+  if (isHtml) {
+    // Network-First per HTML: garantisce UI sempre aggiornata post-deploy, con fallback cache offline
+    event.respondWith(
+      fetch(req)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.ok && url.origin === self.location.origin) {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return networkResponse;
+        })
+        .catch(() => caches.match(req).then((cached) => cached || caches.match('./athlete_portal.html')))
+    );
+    return;
+  }
+
+  // Stale-While-Revalidate per asset statici same-origin
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(req).then((cachedResponse) => {
+        const fetchPromise = fetch(req).then((networkResponse) => {
+          if (networkResponse && networkResponse.ok) {
+            const copy = networkResponse.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return networkResponse;
+        }).catch(() => cachedResponse);
+        return cachedResponse || fetchPromise;
+      })
+    );
+  }
 });
