@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="fe298c1be4f3">
+  <meta name="build-sha" content="5144ac4f45c7">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -3939,12 +3939,31 @@
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h4 class="text-sm font-bold text-white">📊 Curva Fitness / Fatica / Forma (PMC)</h4>
-              <p class="text-xs text-slate-400">CTL (Fitness 42gg), ATL (Fatica 7gg) e TSB (Forma) con proiezione fino alla prossima gara.</p>
+              <p class="text-xs text-slate-400">Mostra come cresce la tua condizione nel tempo rispetto alla fatica recente, fino alla prossima gara.</p>
             </div>
             <div id="stats-pmc-badges" class="flex flex-wrap gap-1.5 text-xs font-mono"></div>
           </div>
           <div id="stats-pmc-chart" class="w-full overflow-x-auto"></div>
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-300 pt-1">
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5 bg-cyan-400"></span><strong class="text-cyan-300">Fitness (CTL)</strong>: forma 42gg <span class="text-slate-400">(tratteggiata = proiezione)</span></span>
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5 bg-amber-400"></span><strong class="text-amber-300">Fatica (ATL)</strong>: carico ultimi 7gg</span>
+            <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5 bg-emerald-400"></span><strong class="text-emerald-300">Forma (TSB)</strong>: freschezza (Fitness − Fatica)</span>
+          </div>
           <div id="stats-pmc-race-proj" class="text-xs text-slate-300"></div>
+          <details class="rounded-lg bg-black/25 border border-white/10 px-3 py-2 text-xs text-slate-300">
+            <summary class="cursor-pointer font-semibold text-slate-200 select-none">ℹ️ Come leggere il grafico in 10 secondi</summary>
+            <div class="mt-2 space-y-1.5 leading-relaxed">
+              <p>• <strong class="text-cyan-300">Fitness (CTL)</strong>: è il tuo “motore” costruito nelle ultime 6 settimane. Più sale in modo graduale, più sei allenato.</p>
+              <p>• <strong class="text-amber-300">Fatica (ATL)</strong>: è quanto ti sei stancato negli ultimi 7 giorni. Sale nei blocchi di carico e scende negli scarichi.</p>
+              <p>• <strong class="text-emerald-300">Forma / Freschezza (TSB = CTL − ATL)</strong>: indica come arrivano le gambe oggi:</p>
+              <ul class="pl-4 space-y-0.5 text-[11px] text-slate-300">
+                <li><span class="font-mono text-emerald-300">+15 o più</span> → <strong>Picco Gara</strong> (gambe brillanti dopo il Taper, ideale il giorno della gara A).</li>
+                <li><span class="font-mono text-cyan-300">+2 / +14</span> → <strong>Fresco / Recupero</strong> (scarico riuscito, pronto a ripartire).</li>
+                <li><span class="font-mono text-amber-300">-10 / -25</span> → <strong>Carico Ottimale</strong> (zona produttiva in cui il motore cresce).</li>
+                <li><span class="font-mono text-rose-300">sotto -25</span> → <strong>Fatica Elevata</strong> (carico molto alto: attenzione al recupero o scarico vicino).</li>
+              </ul>
+            </div>
+          </details>
         </div>
 
         <!-- A2 + A3: Personal Record (Corsa/Trail + 1RM Forza) & Decoupling Aerobico -->
@@ -4332,77 +4351,94 @@
       <!-- KPI Riepilogo -->
       <div id="rb-summary-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
 
-      <!-- Barra Controlli: Import Link UTMB/GPX, Orario partenza, Sosta ristori, Upload GPX -->
-      <div class="rounded-xl bg-[#0b1017] border border-brand-border/80 p-3.5 space-y-3">
-        <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center pb-2.5 border-b border-slate-800/80">
-          <div class="flex-1 min-w-0">
-            <input type="url" id="rb-import-url" placeholder="Link gara UTMB o .gpx (es. https://tenerife.utmb.world/races/tbt-100K)" aria-label="Link gara UTMB o GPX" class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-lg">
-          </div>
-          <button type="button" id="rb-import-url-btn" onclick="importRoadbookFromUrl()" class="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/45 font-semibold text-xs transition inline-flex items-center justify-center gap-1.5 shrink-0">
-            <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Importa da Link (UTMB / GPX)</span>
-          </button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end text-xs">
-          <div class="space-y-1">
-            <label for="rb-start-time" class="block text-[11px] font-semibold text-slate-400">Orario Partenza</label>
-            <input type="time" id="rb-start-time" value="06:00" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
-          </div>
-          <div class="space-y-1">
-            <label for="rb-aid-stop" class="block text-[11px] font-semibold text-slate-400">Sosta media ristori (min)</label>
-            <input type="number" id="rb-aid-stop" min="0" max="60" step="1" value="5" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
-          </div>
-          <div class="space-y-1">
-            <label for="rb-finish-cutoff" class="block text-[11px] font-semibold text-slate-400">Cancello Traguardo (opz.)</label>
-            <input type="time" id="rb-finish-cutoff" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
-          </div>
-          <div class="flex items-center gap-1.5">
-            <input type="file" id="rb-gpx-file" accept=".gpx,application/gpx+xml,text/xml" class="hidden" onchange="onRoadbookGpxFileSelected(this)">
-            <button type="button" onclick="document.getElementById('rb-gpx-file')?.click()" class="min-h-[36px] flex-1 px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-500/45 font-semibold text-xs transition inline-flex items-center justify-center gap-1.5">
-              <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i><span>Carica .gpx</span>
-            </button>
-            <button type="button" id="rb-clear-gpx-btn" onclick="clearRoadbookGpx()" title="Rimuovi GPX" class="hidden min-h-[36px] px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/35 text-xs transition">
-              <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
-            </button>
-          </div>
-        </div>
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
-          <button type="button" onclick="addRoadbookCheckpointRow()" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5">
-            <i class="fa-solid fa-plus text-cyan-400" aria-hidden="true"></i><span>Aggiungi Ristoro / Cancello</span>
-          </button>
-          <button type="button" id="rb-save-btn" onclick="saveRaceRoadbookConfig()" class="min-h-[34px] px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition inline-flex items-center gap-1.5">
-            <i class="fa-solid fa-calculator" aria-hidden="true"></i><span>Ricalcola &amp; Salva Roadbook</span>
-          </button>
-        </div>
-        <div id="rb-checkpoints-editor" class="space-y-1.5"></div>
-      </div>
-
       <!-- Grafico Profilo Altimetrico SVG (se presente GPX) -->
-      <div id="rb-elevation-chart-wrap" class="hidden rounded-xl bg-[#0b1017] border border-brand-border/80 p-3 space-y-1.5">
-        <div class="flex items-center justify-between text-[11px] text-slate-400 font-mono">
-          <span>Profilo Altimetrico GPX</span>
-          <span id="rb-elevation-chart-meta"></span>
+      <div id="rb-elevation-chart-wrap" class="hidden rounded-xl bg-[#0b1017] border border-brand-border/80 p-3.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 font-mono">
+          <span class="font-bold text-white">⛰️ Profilo Altimetrico &amp; Ristori</span>
+          <span id="rb-elevation-chart-meta" class="text-slate-400"></span>
         </div>
-        <div id="rb-elevation-chart" class="w-full h-28"></div>
+        <div id="rb-elevation-chart" class="w-full h-32"></div>
       </div>
 
-      <!-- Tabella Roadbook tratto per tratto -->
-      <div class="overflow-x-auto rounded-xl border border-slate-800 bg-[#0b1017]">
+      <!-- Azioni rapide Roadbook -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-semibold text-slate-300">📍 Piano di Passaggio Tratto per Tratto</span>
+        <button type="button" onclick="copyRoadbookSummary()" class="min-h-[34px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5">
+          <i class="fa-regular fa-copy text-cyan-300" aria-hidden="true"></i><span>Copia Roadbook</span>
+        </button>
+      </div>
+
+      <!-- Vista Mobile: Card per tratto (zero scroll orizzontale) -->
+      <div id="rb-segments-cards" class="sm:hidden space-y-2.5"></div>
+
+      <!-- Vista Desktop: Tabella Roadbook ariosa e leggibile -->
+      <div class="hidden sm:block overflow-x-auto rounded-xl border border-slate-800 bg-[#0b1017]">
         <table class="w-full text-left text-xs">
-          <thead class="bg-slate-900/90 text-[10px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+          <thead class="bg-slate-900/95 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
             <tr>
-              <th class="px-2.5 py-2">Tratto / Ristoro</th>
-              <th class="px-2 py-2 font-mono">km</th>
-              <th class="px-2 py-2 font-mono">D+ / D-</th>
-              <th class="px-2 py-2">Fascia</th>
-              <th class="px-2 py-2 font-mono">Durata</th>
-              <th class="px-2 py-2 font-mono">Passaggio</th>
-              <th class="px-2 py-2 font-mono">Cancello</th>
-              <th class="px-2 py-2">Nutrizione</th>
+              <th class="px-3 py-2.5">Tratto / Ristoro</th>
+              <th class="px-2.5 py-2.5 font-mono">Distanza</th>
+              <th class="px-2.5 py-2.5 font-mono">Dislivello</th>
+              <th class="px-2.5 py-2.5">Terreno</th>
+              <th class="px-2.5 py-2.5 font-mono">Durata &amp; Passo</th>
+              <th class="px-2.5 py-2.5 font-mono">Passaggio</th>
+              <th class="px-2.5 py-2.5 font-mono">Cancello</th>
+              <th class="px-3 py-2.5">Rifornimento</th>
             </tr>
           </thead>
           <tbody id="rb-segments-tbody" class="divide-y divide-slate-800/70"></tbody>
         </table>
       </div>
+
+      <!-- Pannello Configurazione richiudibile (aperto solo se servono modifiche) -->
+      <details id="rb-config-panel" class="rounded-xl bg-[#0b1017] border border-brand-border/80 p-3.5">
+        <summary class="cursor-pointer text-xs font-bold text-slate-200 flex items-center justify-between select-none">
+          <span>⚙️ Modifica Orario Partenza, GPX, Link UTMB &amp; Ristori</span>
+          <span class="text-[11px] font-normal text-slate-400">Tocca per aprire / chiudere</span>
+        </summary>
+        <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center pb-2.5 border-b border-slate-800/80">
+            <div class="flex-1 min-w-0">
+              <input type="url" id="rb-import-url" placeholder="Link gara UTMB o .gpx (es. https://tenerife.utmb.world/races/tbt-100K)" aria-label="Link gara UTMB o GPX" class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-lg">
+            </div>
+            <button type="button" id="rb-import-url-btn" onclick="importRoadbookFromUrl()" class="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 text-indigo-200 border border-indigo-400/45 font-semibold text-xs transition inline-flex items-center justify-center gap-1.5 shrink-0">
+              <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>Importa da Link (UTMB / GPX)</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end text-xs">
+            <div class="space-y-1">
+              <label for="rb-start-time" class="block text-[11px] font-semibold text-slate-400">Orario Partenza</label>
+              <input type="time" id="rb-start-time" value="06:00" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
+            </div>
+            <div class="space-y-1">
+              <label for="rb-aid-stop" class="block text-[11px] font-semibold text-slate-400">Sosta media ristori (min)</label>
+              <input type="number" id="rb-aid-stop" min="0" max="60" step="1" value="5" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
+            </div>
+            <div class="space-y-1">
+              <label for="rb-finish-cutoff" class="block text-[11px] font-semibold text-slate-400">Cancello Traguardo (opz.)</label>
+              <input type="time" id="rb-finish-cutoff" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input type="file" id="rb-gpx-file" accept=".gpx,application/gpx+xml,text/xml" class="hidden" onchange="onRoadbookGpxFileSelected(this)">
+              <button type="button" onclick="document.getElementById('rb-gpx-file')?.click()" class="min-h-[36px] flex-1 px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-500/45 font-semibold text-xs transition inline-flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i><span>Carica .gpx</span>
+              </button>
+              <button type="button" id="rb-clear-gpx-btn" onclick="clearRoadbookGpx()" title="Rimuovi GPX" class="hidden min-h-[36px] px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/35 text-xs transition">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+            <button type="button" onclick="addRoadbookCheckpointRow()" class="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-plus text-cyan-400" aria-hidden="true"></i><span>Aggiungi Ristoro / Cancello</span>
+            </button>
+            <button type="button" id="rb-save-btn" onclick="saveRaceRoadbookConfig()" class="min-h-[34px] px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition inline-flex items-center gap-1.5">
+              <i class="fa-solid fa-calculator" aria-hidden="true"></i><span>Ricalcola &amp; Salva Roadbook</span>
+            </button>
+          </div>
+          <div id="rb-checkpoints-editor" class="space-y-1.5"></div>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -8078,7 +8114,7 @@
       renderRoadbookCheckpointsEditor();
     }
 
-    function renderRoadbookElevationSvg(profilePts) {
+    function renderRoadbookElevationSvg(profilePts, segments) {
       const wrap = document.getElementById("rb-elevation-chart-wrap");
       const chart = document.getElementById("rb-elevation-chart");
       const meta = document.getElementById("rb-elevation-chart-meta");
@@ -8089,30 +8125,72 @@
       }
       wrap.classList.remove("hidden");
       const maxKm = Math.max(1, Number(profilePts[profilePts.length - 1].km || 1));
-      const eles = profilePts.map((p) => Number(p.ele || 0));
+      const eles = [];
+      for (let i = 0; i < profilePts.length; i++) eles.push(Number(profilePts[i].ele || 0));
       const minE = Math.min(...eles);
       const maxE = Math.max(...eles);
       const spanE = Math.max(50, maxE - minE);
-      if (meta) meta.textContent = `Min ${Math.round(minE)}m · Max ${Math.round(maxE)}m`;
-      const W = 600, H = 100;
-      const ptsStr = profilePts.map((p) => {
-        const x = ((Number(p.km || 0) / maxKm) * W).toFixed(1);
-        const y = (H - 8 - ((Number(p.ele || 0) - minE) / spanE) * (H - 16)).toFixed(1);
-        return `${x},${y}`;
-      }).join(" ");
-      const areaStr = `0,${H} ${ptsStr} ${W},${H}`;
-      chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="w-full h-full">
+      if (meta) meta.textContent = `Min ${Math.round(minE)}m · Max ${Math.round(maxE)}m · ${maxKm.toFixed(1)} km`;
+      const W = 640, H = 118, padB = 18;
+      const ptsArr = [];
+      for (let j = 0; j < profilePts.length; j++) {
+        const pt = profilePts[j];
+        const x = ((Number(pt.km || 0) / maxKm) * W).toFixed(1);
+        const y = (H - padB - ((Number(pt.ele || 0) - minE) / spanE) * (H - padB - 10)).toFixed(1);
+        ptsArr.push(`${x},${y}`);
+      }
+      const ptsStr = ptsArr.join(" ");
+      const areaStr = `0,${H - padB} ${ptsStr} ${W},${H - padB}`;
+      let markersSvg = "";
+      if (Array.isArray(segments) && segments.length > 1) {
+        for (let k = 0; k < segments.length - 1; k++) {
+          const seg = segments[k];
+          const kmVal = Number(seg.to_km || 0);
+          if (kmVal > 0 && kmVal < maxKm) {
+            const mx = ((kmVal / maxKm) * W).toFixed(1);
+            markersSvg += `<line x1="${mx}" y1="6" x2="${mx}" y2="${H - padB}" stroke="rgba(251,191,36,0.45)" stroke-dasharray="3,3" stroke-width="1"/>`;
+            markersSvg += `<text x="${mx}" y="${H - 4}" fill="#fbbf24" font-size="9" text-anchor="middle">${Math.round(kmVal)}k</text>`;
+          }
+        }
+      }
+      chart.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-full">
         <polygon points="${areaStr}" fill="rgba(34,211,238,0.16)"></polygon>
         <polyline points="${ptsStr}" fill="none" stroke="#22d3ee" stroke-width="2"></polyline>
+        ${markersSvg}
       </svg>`;
     }
 
+    function copyRoadbookSummary() {
+      const cached = window.__lastRoadbookCache;
+      if (!cached || !cached.rb || !Array.isArray(cached.rb.segments)) return;
+      const race = cached.race || {};
+      const rb = cached.rb;
+      const s = rb.summary || {};
+      const lines = [
+        `⛰️ ROADBOOK — ${race.name || "Gara"} (${rb.total_km || 0} km · +${rb.total_d_plus || 0}m D+)`,
+        `Partenza: ${rb.start_time || "06:00"} | Arrivo stimato: ${s.finish_clock || "--"} (${s.formatted_time || "--"})`,
+        `Nutrizione totale: ${s.total_cho_g || 0}g CHO · ${s.total_water_l || 0}L acqua`,
+        "",
+      ];
+      for (let i = 0; i < rb.segments.length; i++) {
+        const seg = rb.segments[i];
+        const cut = seg.cutoff_time ? ` | Cancello ${seg.cutoff_time} (${seg.cutoff_margin_min >= 0 ? "+" : ""}${seg.cutoff_margin_min}m)` : "";
+        lines.push(`${i + 1}. ${seg.name} (km ${seg.to_km}, +${seg.seg_d_plus}m) → ${seg.eta_clock}${seg.is_night ? " 🔦" : ""} [${seg.seg_duration_label}]${cut} · ${seg.cho_g}g CHO / ${seg.water_l}L`);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lines.join("\n")).then(() => showToast("📋 Roadbook copiato negli appunti!", "success"));
+      }
+    }
+
     function renderRaceRoadbookContent(race, rb) {
+      window.__lastRoadbookCache = { race, rb };
       const titleEl = document.getElementById("rb-modal-title");
       const badgeEl = document.getElementById("rb-gpx-badge");
       const clearBtn = document.getElementById("rb-clear-gpx-btn");
       const sumEl = document.getElementById("rb-summary-grid");
       const tbody = document.getElementById("rb-segments-tbody");
+      const cardsEl = document.getElementById("rb-segments-cards");
+      const cfgPanel = document.getElementById("rb-config-panel");
       if (titleEl) titleEl.textContent = `${race.name || "Gara"} (${rb.total_km || 0} km · +${rb.total_d_plus || 0}m D+)`;
       if (badgeEl) {
         badgeEl.textContent = rb.has_gpx ? "GPX Reale Caricato" : "Da km/D+ (carica .gpx per profilo reale)";
@@ -8134,9 +8212,12 @@
       }
       currentRoadbookCheckpoints = Array.isArray(rb.checkpoints) ? rb.checkpoints.map((c) => ({ ...c })) : [];
       renderRoadbookCheckpointsEditor();
-      renderRoadbookElevationSvg(rb.profile || []);
+      renderRoadbookElevationSvg(rb.profile || [], rb.segments || []);
 
       const s = rb.summary;
+      if (cfgPanel) {
+        cfgPanel.open = !s || !Array.isArray(rb.segments) || !rb.segments.length;
+      }
       if (sumEl) {
         if (!s) {
           sumEl.innerHTML = '<div class="col-span-full text-xs text-amber-300 p-2">Imposta prima km e D+ della gara o carica il file .gpx per generare il Roadbook.</div>';
@@ -8165,29 +8246,79 @@
         }
       }
 
+      const segs = Array.isArray(rb.segments) ? rb.segments : [];
       if (tbody) {
-        const segs = Array.isArray(rb.segments) ? rb.segments : [];
         if (!segs.length) {
           tbody.innerHTML = '<tr><td colspan="8" class="px-3 py-4 text-center text-slate-400">Nessun segmento calcolabile.</td></tr>';
         } else {
-          tbody.innerHTML = segs.map((seg) => {
-            const cutCls = seg.cutoff_status === "VERDE"
-              ? "text-emerald-300"
-              : (seg.cutoff_status === "GIALLO" ? "text-amber-300" : (seg.cutoff_status === "ROSSO" ? "text-rose-400 font-bold" : "text-slate-500"));
-            const cutTxt = seg.cutoff_time
-              ? `${escapeHtml(seg.cutoff_time)} (${seg.cutoff_margin_min >= 0 ? "+" : ""}${seg.cutoff_margin_min}m)`
-              : "—";
-            return `<tr>
-              <td class="px-2.5 py-2 font-semibold text-white">${escapeHtml(seg.name)}${seg.stop_min > 0 ? `<span class="ml-1 text-[10px] text-slate-400 font-mono">(+${seg.stop_min}m)</span>` : ""}</td>
-              <td class="px-2 py-2 font-mono text-slate-300 whitespace-nowrap">${seg.to_km} <span class="text-slate-500">(+${seg.seg_km})</span></td>
-              <td class="px-2 py-2 font-mono text-slate-300 whitespace-nowrap">+${seg.seg_d_plus} / -${seg.seg_d_minus}</td>
-              <td class="px-2 py-2 text-[11px] text-slate-300">${escapeHtml(seg.band_label)}</td>
-              <td class="px-2 py-2 font-mono text-cyan-200 whitespace-nowrap">${escapeHtml(seg.seg_duration_label)} <span class="text-slate-500">${escapeHtml(seg.seg_pace_label)}</span></td>
-              <td class="px-2 py-2 font-mono font-bold text-white whitespace-nowrap">${escapeHtml(seg.eta_clock)}${seg.is_night ? ' <span title="Tratto notturno: frontale">🔦</span>' : ""}</td>
-              <td class="px-2 py-2 font-mono whitespace-nowrap ${cutCls}">${cutTxt}</td>
-              <td class="px-2 py-2 font-mono text-[11px] text-emerald-300 whitespace-nowrap">${seg.cho_g}g · ${seg.water_l}L</td>
-            </tr>`;
-          }).join("");
+          const rowsHtml = [];
+          for (let idx = 0; idx < segs.length; idx++) {
+            const seg = segs[idx];
+            const isFinish = idx === segs.length - 1;
+            const rowBg = isFinish ? "bg-cyan-500/10" : (idx % 2 === 1 ? "bg-white/[0.02]" : "");
+            const cutBadge = seg.cutoff_time
+              ? (seg.cutoff_status === "VERDE"
+                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">🟢 ${escapeHtml(seg.cutoff_time)} (+${seg.cutoff_margin_min}m)</span>`
+                : (seg.cutoff_status === "GIALLO"
+                  ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35">🟡 ${escapeHtml(seg.cutoff_time)} (+${seg.cutoff_margin_min}m)</span>`
+                  : `<span class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/45 font-bold">🔴 ${escapeHtml(seg.cutoff_time)} (${seg.cutoff_margin_min}m)</span>`))
+              : '<span class="text-slate-500">—</span>';
+            rowsHtml.push(`<tr class="${rowBg}">
+              <td class="px-3 py-2.5 font-semibold text-white">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${isFinish ? "🏁" : (idx + 1)}</span>
+                  <span>${escapeHtml(seg.name)}</span>
+                </div>
+                ${seg.stop_min > 0 ? `<div class="text-[10px] text-amber-300/90 font-mono mt-0.5">Sosta prevista: +${seg.stop_min} min</div>` : ""}
+              </td>
+              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-white font-bold">${seg.to_km} km</div><div class="text-[10px] text-slate-400">+${seg.seg_km} km</div></td>
+              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-amber-300">+${seg.seg_d_plus}m</div><div class="text-[10px] text-slate-400">-${seg.seg_d_minus}m</div></td>
+              <td class="px-2.5 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-[11px] text-slate-200 whitespace-nowrap">${escapeHtml(seg.band_label)}</span></td>
+              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-cyan-200 font-semibold">${escapeHtml(seg.seg_duration_label)}</div><div class="text-[10px] text-slate-400">${escapeHtml(seg.seg_pace_label)}</div></td>
+              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><span class="text-sm font-extrabold text-white">${escapeHtml(seg.eta_clock)}</span>${seg.is_night ? ' <span title="Tratto notturno: frontale">🔦</span>' : ""}</td>
+              <td class="px-2.5 py-2.5 font-mono text-[11px] whitespace-nowrap">${cutBadge}</td>
+              <td class="px-3 py-2.5 font-mono text-[11px] whitespace-nowrap"><div class="text-emerald-300 font-semibold">🍬 ${seg.cho_g}g CHO</div><div class="text-cyan-300/90">💧 ${seg.water_l} L</div></td>
+            </tr>`);
+          }
+          tbody.innerHTML = rowsHtml.join("");
+        }
+      }
+
+      if (cardsEl) {
+        if (!segs.length) {
+          cardsEl.innerHTML = '<div class="rounded-xl border border-slate-800 bg-[#0b1017] p-4 text-center text-xs text-slate-400">Nessun segmento calcolabile.</div>';
+        } else {
+          const cardsHtml = [];
+          for (let ci = 0; ci < segs.length; ci++) {
+            const seg = segs[ci];
+            const isFinish = ci === segs.length - 1;
+            const borderCls = isFinish ? "border-cyan-500/50 bg-cyan-500/10" : "border-slate-800 bg-[#0b1017]";
+            const cutLine = seg.cutoff_time
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono ${seg.cutoff_status === "VERDE" ? "bg-emerald-500/15 text-emerald-300" : (seg.cutoff_status === "GIALLO" ? "bg-amber-500/15 text-amber-300" : "bg-rose-500/20 text-rose-300 font-bold")}">Cancello ${escapeHtml(seg.cutoff_time)} (${seg.cutoff_margin_min >= 0 ? "+" : ""}${seg.cutoff_margin_min}m)</span>`
+              : "";
+            cardsHtml.push(`<div class="rounded-xl border ${borderCls} p-3 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${isFinish ? "🏁" : (ci + 1)}</span>
+                    <span class="text-sm font-bold text-white truncate">${escapeHtml(seg.name)}</span>
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(seg.band_label)}${seg.stop_min > 0 ? ` · Sosta +${seg.stop_min}m` : ""}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="text-base font-extrabold font-mono text-white">${escapeHtml(seg.eta_clock)}${seg.is_night ? " 🔦" : ""}</div>
+                  <div class="text-[10px] font-mono text-cyan-300">${escapeHtml(seg.seg_duration_label)}</div>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
+                <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-200">km ${seg.to_km} (+${seg.seg_km})</span>
+                <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-300">+${seg.seg_d_plus}m / -${seg.seg_d_minus}m</span>
+                <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-emerald-300">🍬 ${seg.cho_g}g · 💧 ${seg.water_l}L</span>
+                ${cutLine}
+              </div>
+            </div>`);
+          }
+          cardsEl.innerHTML = cardsHtml.join("");
         }
       }
     }
@@ -11612,9 +11743,9 @@
         const cur = pmc.current || {};
         if (pmcBadgesEl) {
           pmcBadgesEl.innerHTML = `
-            <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">CTL ${cur.ctl ?? 0}</span>
-            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">ATL ${cur.atl ?? 0}</span>
-            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">TSB ${cur.tsb ?? 0} · ${escapeHtml(cur.form_label || "")}</span>`;
+            <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35" title="Condizione costruita negli ultimi 42 giorni">Fitness (CTL) ${cur.ctl ?? 0}</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35" title="Fatica accumulata negli ultimi 7 giorni">Fatica (ATL) ${cur.atl ?? 0}</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35" title="Freschezza attuale = Fitness meno Fatica">Forma (TSB) ${cur.tsb ?? 0} · ${escapeHtml(cur.form_label || "")}</span>`;
         }
         const pts = pmc.series;
         const W = 680, H = 190, padL = 34, padR = 14, padT = 14, padB = 24;
