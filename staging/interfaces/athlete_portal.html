@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="c9aa6aa90b2b">
+  <meta name="build-sha" content="a314b4189bd9">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1222,6 +1222,66 @@
       color: #f1f5f9;
     }
 
+    /* Brand Watermark & Logo Badge (sincronizzati con la palette HUD scelta) */
+    .brand-watermark {
+      position: absolute;
+      top: 50%;
+      right: -38px;
+      width: 230px;
+      height: 230px;
+      transform: translateY(-50%);
+      border-radius: 50%;
+      background-image: url("assets/logo/00.jpeg");
+      background-size: 118%;
+      background-position: center;
+      opacity: 0.075;
+      filter: saturate(1.15);
+      -webkit-mask-image: radial-gradient(circle, #000 38%, transparent 70%);
+      mask-image: radial-gradient(circle, #000 38%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .brand-watermark--sm {
+      width: 150px;
+      height: 150px;
+      right: -24px;
+      opacity: 0.09;
+    }
+    .brand-logo-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background-image: url("assets/logo/00.jpeg");
+      background-size: 118%;
+      background-position: center;
+      border: 1px solid rgba(var(--ds-accent-rgb), 0.55);
+      box-shadow: 0 0 10px rgba(var(--ds-accent-rgb), 0.25);
+      flex-shrink: 0;
+    }
+    [data-hud-palette="10"] .brand-watermark, [data-hud-palette="10"] .brand-logo-badge { background-image: url("assets/logo/10.jpeg"); }
+    [data-hud-palette="20"] .brand-watermark, [data-hud-palette="20"] .brand-logo-badge { background-image: url("assets/logo/20.jpeg"); }
+    [data-hud-palette="30"] .brand-watermark, [data-hud-palette="30"] .brand-logo-badge { background-image: url("assets/logo/30.jpeg"); }
+    .brand-layer-content {
+      position: relative;
+      z-index: 1;
+    }
+    #today-workout-card > *:not(.brand-watermark),
+    #athlete-race-day-hud > *:not(.brand-watermark),
+    #stats-monthly-wrapped-panel > *:not(.brand-watermark) {
+      position: relative;
+      z-index: 1;
+    }
+    #header-brand-logo-btn {
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease !important;
+    }
+    #header-brand-logo-btn:hover {
+      transform: translateY(-1px) scale(1.06);
+      box-shadow: 0 0 0 3px rgba(var(--ds-accent-rgb), 0.18), 0 0 22px rgba(var(--ds-accent-rgb), 0.45);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #header-brand-logo-btn, #header-brand-logo-btn:hover { transition: none !important; transform: none !important; }
+    }
+
     .today-rings-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1800,6 +1860,7 @@
 
       <!-- TODAY GLANCE CARD -->
       <div id="today-workout-card" class="glass-card glass-card--themed rounded-2xl p-6 border border-[var(--ds-border-subtle)] border-l-4 border-l-[var(--ds-accent)] shadow-[var(--ds-glow-soft)] relative overflow-hidden">
+        <div class="brand-watermark" aria-hidden="true"></div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
           <div>
             <span id="today-date" class="text-xs text-slate-400 uppercase tracking-wider font-semibold">Oggi • --</span>
@@ -1816,7 +1877,7 @@
         </div>
 
         <!-- RACE DAY HUD (visibile il giorno della gara A/B o alla vigilia) -->
-        <div id="athlete-race-day-hud" class="hidden mb-4 rounded-xl bg-gradient-to-br from-amber-500/15 via-[#10151c] to-emerald-500/10 border border-amber-400/45 p-4 space-y-3"></div>
+        <div id="athlete-race-day-hud" class="hidden relative overflow-hidden mb-4 rounded-xl bg-gradient-to-br from-amber-500/15 via-[#10151c] to-emerald-500/10 border border-amber-400/45 p-4 space-y-3"></div>
 
         <div class="bg-[#10151c]/80 p-4 rounded-xl border border-brand-border mb-4">
           <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
@@ -4152,15 +4213,19 @@
         </div>
 
         <!-- B3: Report Mensile (Monthly Wrapped) -->
-        <div id="stats-monthly-wrapped-panel" class="rounded-xl bg-gradient-to-br from-[rgba(var(--ds-accent-rgb),0.12)] via-[#10151c] to-cyan-500/10 border border-[rgba(var(--ds-accent-rgb),0.35)] p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
+        <div id="stats-monthly-wrapped-panel" class="relative overflow-hidden rounded-xl bg-gradient-to-br from-[rgba(var(--ds-accent-rgb),0.12)] via-[#10151c] to-cyan-500/10 border border-[rgba(var(--ds-accent-rgb),0.35)] p-4 space-y-3">
+          <div class="brand-watermark brand-watermark--sm" aria-hidden="true"></div>
+          <div class="brand-layer-content flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="brand-logo-badge" aria-hidden="true"></span>
+              <div>
               <h4 id="stats-wrapped-title" class="text-sm font-bold text-white">🗓️ Monthly Wrapped</h4>
               <p class="text-xs text-slate-300">Bilancio del mese appena concluso (volumi, aderenza, CTL e record).</p>
+              </div>
             </div>
             <button type="button" onclick="copyMonthlyWrappedSummary()" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">📋 Copia riepilogo</button>
           </div>
-          <div id="stats-wrapped-content" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+          <div id="stats-wrapped-content" class="brand-layer-content grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
         </div>
       </div>
     </section>
@@ -10163,9 +10228,10 @@
            </div>`
         : "";
       box.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="brand-watermark brand-watermark--sm" aria-hidden="true"></div>
+        <div class="brand-layer-content flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="flex items-center gap-2 mb-1">${badge}</div>
+            <div class="flex items-center gap-2 mb-1"><span class="brand-logo-badge" aria-hidden="true"></span>${badge}</div>
             <h3 class="text-base font-extrabold text-white">${escapeHtml(raceDay.name)}</h3>
             <p class="text-xs text-slate-300 font-mono">${escapeHtml(meta)}</p>
           </div>
