@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="c1603c2e8a62">
+  <meta name="build-sha" content="279b0f515aa1">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1979,6 +1979,10 @@
           <p id="athlete-weekly-range" class="text-xs text-slate-300">Settimana attiva: --</p>
         </div>
         <div class="flex items-center flex-wrap gap-2">
+          <button type="button" id="btn-toggle-week-schedule-cal" onclick="toggleWeekScheduleCalendar()" aria-expanded="false" aria-controls="week-schedule-calendar-wrap" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs font-semibold shrink-0 text-cyan-300 border-cyan-500/40 hover:border-cyan-400">
+            <i class="fa-regular fa-calendar-days" aria-hidden="true"></i>
+            <span>📅 Calendario &amp; Ripetizioni</span>
+          </button>
           <button type="button" id="btn-export-athlete-ics" onclick="downloadAthleteCalendarIcs()" aria-label="Esporta calendario allenamenti in formato iCalendar .ics" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs font-semibold shrink-0">
             <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>
             <span>📆 Esporta .ics</span>
@@ -2043,6 +2047,11 @@
           <button type="button" id="route-download-gpx-btn" onclick="downloadAthleteRouteGpx()" aria-label="Scarica traccia GPX" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs">📥 Scarica GPX</button>
           <button type="button" id="route-push-garmin-btn" onclick="pushAthleteRouteToGarmin()" aria-label="Invia percorso GPX ai Percorsi Garmin Connect" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs">⌚ Invia a Garmin</button>
         </div>
+      </div>
+
+      <!-- CALENDARIO & RIPETIZIONI CONDIVISO (STESSO COMPONENTE DEL QUESTIONARIO) -->
+      <div id="week-schedule-calendar-wrap" class="hidden pt-4 border-t border-brand-border/70">
+        <div id="schedule-periods-slot-week"></div>
       </div>
 
       <!-- BANNER SETTIMANE FUTURE RISERVATE -->
@@ -2921,7 +2930,8 @@
               <input type="checkbox" id="q-variable-schedule" onchange="toggleQuestionnaireVariableSchedule(this.checked)" class="w-5 h-5 rounded accent-[var(--ds-accent)] shrink-0 cursor-pointer">
             </div>
 
-            <!-- CALENDARIO VISIVO CON RIPETIZIONE (STAGIONI & ECCEZIONI) -->
+            <!-- CALENDARIO VISIVO CON RIPETIZIONE (STAGIONI & ECCEZIONI — CONDIVISO ANCHE IN TAB SETTIMANA) -->
+            <div id="schedule-periods-slot-questionnaire">
             <div class="pt-5 border-t border-brand-border/70 space-y-3.5 mt-5" id="schedule-periods-section">
               <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div class="space-y-0.5">
@@ -3037,6 +3047,7 @@
 
               <!-- Regole / Periodi attivi -->
               <div id="schedule-periods-list" class="space-y-2 text-xs"></div>
+            </div>
             </div>
 
             <!-- AZIONE RAPIDA: SALVA ORARI SUBITO (SENZA DOVER SCORRERE FINO ALLA FINE) -->
@@ -9430,6 +9441,15 @@
         }
       });
 
+      if (targetTab === "questionnaire" && typeof mountScheduleCalendarIn === "function") {
+        mountScheduleCalendarIn("questionnaire");
+      } else if (targetTab === "week" && typeof mountScheduleCalendarIn === "function") {
+        const weekCalWrap = document.getElementById("week-schedule-calendar-wrap");
+        if (weekCalWrap && !weekCalWrap.classList.contains("hidden")) {
+          mountScheduleCalendarIn("week");
+        }
+      }
+
       closePortalDrawer();
 
       if (options.updateHash !== false && window.history && typeof window.history.replaceState === "function") {
@@ -14309,6 +14329,41 @@
       gridEl.innerHTML = cells.join("");
     }
 
+    function mountScheduleCalendarIn(target) {
+      const sec = document.getElementById("schedule-periods-section");
+      const slot = document.getElementById(target === "week" ? "schedule-periods-slot-week" : "schedule-periods-slot-questionnaire");
+      if (!sec || !slot) return;
+      if (sec.parentElement !== slot) {
+        slot.appendChild(sec);
+      }
+      if (target === "week") {
+        sec.classList.remove("pt-5", "border-t", "border-brand-border/70", "mt-5");
+      } else {
+        sec.classList.add("pt-5", "border-t", "border-brand-border/70", "mt-5");
+      }
+      renderScheduleCalendarMonth();
+      if (typeof renderSchedulePeriods === "function") renderSchedulePeriods();
+    }
+
+    function toggleWeekScheduleCalendar() {
+      const wrap = document.getElementById("week-schedule-calendar-wrap");
+      const btn = document.getElementById("btn-toggle-week-schedule-cal");
+      if (!wrap) return;
+      const willOpen = wrap.classList.contains("hidden");
+      if (willOpen) {
+        mountScheduleCalendarIn("week");
+        wrap.classList.remove("hidden");
+        if (btn) btn.setAttribute("aria-expanded", "true");
+        if (typeof wrap.scrollIntoView === "function") {
+          wrap.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      } else {
+        wrap.classList.add("hidden");
+        if (btn) btn.setAttribute("aria-expanded", "false");
+        closeScheduleCalendarEditor();
+      }
+    }
+
     function jumpScheduleCalendarToday() {
       const now = new Date();
       spCalYear = now.getFullYear();
@@ -14418,7 +14473,14 @@
         if (lkLblEl) lkLblEl.value = fixedLbl;
         updateQuestionnaireDaySchedule(dayKey);
         closeScheduleCalendarEditor();
-        showToast(`✅ Regola base aggiornata per tutti i ${effInfo.dayLabel}. Clicca "Salva Orari e Chiudi" per confermare.`, "success");
+        if (activePortalTab === "week" && typeof saveAthleteQuestionnaire === "function") {
+          await saveAthleteQuestionnaire();
+          renderScheduleCalendarMonth();
+          showToast(`✅ Regola base aggiornata e salvata per tutti i ${effInfo.dayLabel}.`, "success");
+        } else {
+          renderScheduleCalendarMonth();
+          showToast(`✅ Regola base aggiornata per tutti i ${effInfo.dayLabel}. Clicca "Salva Orari e Chiudi" per confermare.`, "success");
+        }
         return;
       }
 
@@ -14731,6 +14793,8 @@
     window.confirmWeekDayMove = confirmWeekDayMove;
     window.moveAthleteWorkout = moveAthleteWorkout;
     window.renderScheduleCalendarMonth = renderScheduleCalendarMonth;
+    window.mountScheduleCalendarIn = mountScheduleCalendarIn;
+    window.toggleWeekScheduleCalendar = toggleWeekScheduleCalendar;
     window.shiftScheduleCalendarMonth = shiftScheduleCalendarMonth;
     window.openScheduleCalendarDay = openScheduleCalendarDay;
     window.closeScheduleCalendarEditor = closeScheduleCalendarEditor;
