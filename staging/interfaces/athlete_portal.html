@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="9666d5431224">
+  <meta name="build-sha" content="0227773d144d">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1218,8 +1218,51 @@
        UI REFINEMENT v1.22.2 — Clean Apple/Strava Dark + Mobile-First
        ===================================================================== */
     body {
-      background: #0a0e14 !important;
+      background: #06090e !important;
       color: #f1f5f9;
+    }
+
+    .today-rings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .today-ring-card {
+      background: linear-gradient(160deg, #151e2b 0%, #0e141d 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .today-ring-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .today-ring-svg {
+      width: 72px;
+      height: 72px;
+    }
+
+    @media (min-width: 640px) {
+      .today-rings-grid {
+        gap: 14px;
+      }
+      .today-ring-card {
+        padding: 18px 14px;
+      }
+      .today-ring-svg {
+        width: 84px;
+        height: 84px;
+      }
     }
 
     header.hud-header-themed {
@@ -1612,7 +1655,7 @@
         </div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[rgba(var(--ds-accent-rgb),0.1)] border border-[rgba(var(--ds-accent-rgb),0.3)] text-[var(--ds-accent)] text-xs font-mono font-bold uppercase tracking-widest">
           <span class="w-2 h-2 rounded-full bg-[var(--ds-accent)] animate-pulse" aria-hidden="true"></span>
-          <span>AUTH HUD // 2FA TELEGRAM</span>
+          <span>Accesso Sicuro 2FA</span>
         </div>
         <h2 id="auth-modal-title" class="text-xl font-bold tracking-tight text-white">Accesso Portale Atleta</h2>
         <p class="text-xs text-slate-300">Autenticazione sicura a due fattori tramite bot Telegram ufficiale.</p>
@@ -1723,6 +1766,37 @@
 
       <!-- ALERT QUALITA DATI (GARE SENZA KM/D+ O BUDGET INSUFFICIENTE) -->
       <div id="athlete-data-quality-banner" class="hidden rounded-2xl p-4 bg-amber-500/10 border border-amber-500/40 text-xs text-amber-100 space-y-2" role="alert"></div>
+
+      <!-- ANELLI CIRCOLARI OGGI (WHOOP / APPLE FITNESS DARK) -->
+      <div id="today-visual-rings" class="today-rings-grid" aria-label="Riepilogo rapido prontezza, idratazione e forma">
+        <div class="today-ring-card">
+          <svg class="today-ring-svg" viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"></circle>
+            <circle id="ring-readiness-arc" cx="40" cy="40" r="32" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="40" transform="rotate(-90 40 40)"></circle>
+            <text id="ring-readiness-val" x="40" y="44" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">--</text>
+          </svg>
+          <div class="text-[11px] font-bold text-white uppercase tracking-wide">Prontezza</div>
+          <div id="ring-readiness-sub" class="text-[11px] text-slate-400 truncate w-full">Semaforo oggi</div>
+        </div>
+        <div class="today-ring-card">
+          <svg class="today-ring-svg" viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"></circle>
+            <circle id="ring-water-arc" cx="40" cy="40" r="32" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)"></circle>
+            <text id="ring-water-val" x="40" y="44" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">0%</text>
+          </svg>
+          <div class="text-[11px] font-bold text-white uppercase tracking-wide">Idratazione</div>
+          <div id="ring-water-sub" class="text-[11px] text-slate-400 truncate w-full">0.0 / 2.5 L</div>
+        </div>
+        <button type="button" onclick="switchPortalTab('stats')" class="today-ring-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-accent)]">
+          <svg class="today-ring-svg" viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"></circle>
+            <circle id="ring-pmc-arc" cx="40" cy="40" r="32" fill="none" stroke="#a855f7" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="100" transform="rotate(-90 40 40)"></circle>
+            <text id="ring-pmc-val" x="40" y="44" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">--</text>
+          </svg>
+          <div class="text-[11px] font-bold text-white uppercase tracking-wide">Fitness</div>
+          <div id="ring-pmc-sub" class="text-[11px] text-slate-400 truncate w-full">Curva PMC →</div>
+        </button>
+      </div>
 
       <!-- TODAY GLANCE CARD -->
       <div id="today-workout-card" class="glass-card glass-card--themed rounded-2xl p-6 border border-[var(--ds-border-subtle)] border-l-4 border-l-[var(--ds-accent)] shadow-[var(--ds-glow-soft)] relative overflow-hidden">
@@ -3996,7 +4070,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
           <div>
             <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[rgba(var(--ds-accent-rgb),0.15)] border border-[rgba(var(--ds-accent-rgb),0.4)] text-[var(--ds-accent)] text-xs font-mono font-bold uppercase tracking-wider mb-1.5">
-              <span>PERFORMANCE REPORT // /report</span>
+              <span>Performance &amp; Carichi</span>
             </div>
             <h3 class="text-lg font-bold text-white flex items-center gap-2">
               <span aria-hidden="true">📈</span>
@@ -4097,7 +4171,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
           <div>
             <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[rgba(var(--ds-accent-rgb),0.15)] border border-[rgba(var(--ds-accent-rgb),0.4)] text-[var(--ds-accent)] text-xs font-mono font-bold uppercase tracking-wider mb-1.5">
-              <span>COMMS PREFERENCES // /notifiche</span>
+              <span>Preferenze Notifiche</span>
             </div>
             <h3 class="text-lg font-bold text-white flex items-center gap-2">
               <span aria-hidden="true">🔔</span>
@@ -6321,6 +6395,9 @@
       }
       if (typeof renderAdvancedPerformancePanels === "function") {
         renderAdvancedPerformancePanels(data);
+      }
+      if (typeof renderTodayVisualRings === "function") {
+        renderTodayVisualRings(data);
       }
       if (workoutEl) {
         workoutEl.textContent = data.today_workout || "Riposo o sessione libera";
@@ -11849,6 +11926,62 @@
         }
       }
       renderAdvancedPerformancePanels(typeof lastDashboardData !== "undefined" ? lastDashboardData : (window.__lastAthleteData || null));
+    }
+
+    function renderTodayVisualRings(dash) {
+      if (!dash || typeof dash !== "object") return;
+      const CIRC = 201.06;
+      // 1) Anello Prontezza / Semaforo
+      const rd = dash.readiness || {};
+      const gm = dash.garmin_metrics || {};
+      const rArc = document.getElementById("ring-readiness-arc");
+      const rVal = document.getElementById("ring-readiness-val");
+      const rSub = document.getElementById("ring-readiness-sub");
+      const semStr = String(rd.semaforo || rd.status || "VERDE").toUpperCase();
+      const isRed = semStr.indexOf("ROSS") >= 0;
+      const isYel = semStr.indexOf("GIALL") >= 0;
+      const rScore = rd.readiness_score != null ? Number(rd.readiness_score) : (gm.training_readiness != null ? Number(gm.training_readiness) : (isRed ? 35 : (isYel ? 65 : 88)));
+      const rPct = Math.max(8, Math.min(100, Number.isFinite(rScore) ? rScore : 85));
+      if (rArc) {
+        rArc.setAttribute("stroke", isRed ? "#f43f5e" : (isYel ? "#f59e0b" : "#10b981"));
+        rArc.setAttribute("stroke-dashoffset", (CIRC * (1 - rPct / 100)).toFixed(1));
+      }
+      if (rVal) rVal.textContent = Number.isFinite(rScore) ? String(Math.round(rScore)) : (isRed ? "ROSSO" : (isYel ? "GIALLO" : "OK"));
+      if (rSub) rSub.textContent = isRed ? "Recupero 🔴" : (isYel ? "Prudenza 🟡" : "Pronto 🟢");
+
+      // 2) Anello Idratazione
+      const hyd = dash.hydration || {};
+      const wArc = document.getElementById("ring-water-arc");
+      const wVal = document.getElementById("ring-water-val");
+      const wSub = document.getElementById("ring-water-sub");
+      const wPct = Math.max(0, Math.min(100, Number(hyd.percentage || 0)));
+      if (wArc) {
+        wArc.setAttribute("stroke", wPct >= 95 ? "#10b981" : "#22d3ee");
+        wArc.setAttribute("stroke-dashoffset", (CIRC * (1 - wPct / 100)).toFixed(1));
+      }
+      if (wVal) wVal.textContent = `${Math.round(wPct)}%`;
+      if (wSub) {
+        const cL = Number(hyd.current_liters || 0).toFixed(1);
+        const tL = Number(hyd.target_liters || hyd.target_l || 2.5).toFixed(1);
+        wSub.textContent = `${cL} / ${tL} L`;
+      }
+
+      // 3) Anello Fitness (PMC)
+      const pmcCur = (dash.pmc && dash.pmc.current) ? dash.pmc.current : null;
+      const pArc = document.getElementById("ring-pmc-arc");
+      const pVal = document.getElementById("ring-pmc-val");
+      const pSub = document.getElementById("ring-pmc-sub");
+      if (pmcCur && dash.pmc && dash.pmc.has_data) {
+        const ctl = Number(pmcCur.ctl || 0);
+        const tsb = Number(pmcCur.tsb || 0);
+        const pPct = Math.max(12, Math.min(100, Math.round(ctl * 1.25)));
+        if (pArc) {
+          pArc.setAttribute("stroke", tsb >= 2 ? "#10b981" : (tsb < -25 ? "#f43f5e" : "#a855f7"));
+          pArc.setAttribute("stroke-dashoffset", (CIRC * (1 - pPct / 100)).toFixed(1));
+        }
+        if (pVal) pVal.textContent = String(Math.round(ctl));
+        if (pSub) pSub.textContent = `TSB ${tsb >= 0 ? "+" : ""}${Math.round(tsb)} · ${pmcCur.form_label || "PMC"}`;
+      }
     }
 
     function renderAdvancedPerformancePanels(dash) {
