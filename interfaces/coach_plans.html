@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="a29cdb607280">
+  <meta name="build-sha" content="c1603c2e8a62">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -971,7 +971,7 @@
           const hasRealSheet = Boolean(d.sheet_workout);
           const shownWorkout = hasRealSheet ? d.sheet_workout : (d.workout || "");
           const metaBits = [];
-          if (hasRealSheet) metaBits.push("📜 Da Foglio");
+          if (hasRealSheet) metaBits.push("📜 Storico salvato");
           if (d.sheet_readiness) metaBits.push(d.sheet_readiness);
           if (d.sheet_score) metaBits.push(`Voto ${d.sheet_score}`);
           const pastMetaHtml = metaBits.length
@@ -989,7 +989,7 @@
         const hasDiffRow = Boolean(d.sheet_workout && d.matches_sheet === false);
         const sheetDiffLine = hasDiffRow
           ? `<div class="mt-1 px-2 py-1 rounded bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-200"><span class="font-semibold">💾 Salvato:</span> ${escapeHtml(d.sheet_workout)}${d.sheet_readiness ? ` · ${escapeHtml(d.sheet_readiness)}` : ""}${d.sheet_score ? ` · Voto ${escapeHtml(d.sheet_score)}` : ""}</div>`
-          : (d.sheet_workout && d.sheet_score ? `<div class="mt-0.5 text-xs text-emerald-300">✅ Allineato al foglio · Voto ${escapeHtml(d.sheet_score)}</div>` : "");
+          : (d.sheet_workout && d.sheet_score ? `<div class="mt-0.5 text-xs text-emerald-300">✅ Allineato al piano · Voto ${escapeHtml(d.sheet_score)}</div>` : "");
         const goalLine = (d.session_goal && intens !== "REST")
           ? `<div class="mt-0.5 text-[11px] text-slate-400">🎯 ${escapeHtml(d.session_goal)}</div>`
           : "";
@@ -1626,7 +1626,6 @@
         </div>
       `;
 
-      const safeSheetUrl = (det && det.spreadsheet_url) || (ath.sheet_id ? `https://docs.google.com/spreadsheets/d/${encodeURIComponent(ath.sheet_id)}/edit` : "");
       const phaseCls = plan && PHASE_STYLES[plan.current_phase] ? PHASE_STYLES[plan.current_phase] : "bg-slate-800 text-slate-300 border-slate-700";
       const garminDriftCount = Number((det && det.garmin_drift_count != null ? det.garmin_drift_count : ath.garmin_drift_count) || 0);
       const isGarminOutOfSync = garminDriftCount > 0 || Boolean(det && det.plan_generation_id && det.garmin_aligned === false);
@@ -1724,8 +1723,8 @@
             const isCurr = role === "current";
             const syncSum = wk.sheet_sync_summary || {};
             const diffBadge = (role !== "past" && Number(syncSum.diff_days || 0) > 0)
-              ? ` · ⚠️ ${syncSum.diff_days} diff. foglio`
-              : (role === "past" && Number(syncSum.sheet_days || 0) > 0 ? " · 📜 Da Foglio" : "");
+              ? ` · ⚠️ ${syncSum.diff_days} diff. piano`
+              : (role === "past" && Number(syncSum.sheet_days || 0) > 0 ? " · 📜 Salvato" : "");
             const raceTag = (wk.cycle_target_race && wk.cycle_target_race.name) ? ` · 🎯 ${wk.cycle_target_race.name}` : "";
             const prefix = isCurr ? "▶ SETTIMANA CORRENTE · " : (role === "past" ? "📜 " : "📅 ");
             const borderCls = isCurr ? "border-cyan-500/55 bg-cyan-950/15" : "border-slate-800 bg-slate-950/60";

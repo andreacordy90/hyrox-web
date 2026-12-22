@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="a29cdb607280">
+  <meta name="build-sha" content="c1603c2e8a62">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1065,6 +1065,154 @@
       background: linear-gradient(90deg, var(--ds-accent), var(--ds-accent-bright));
       box-shadow: 0 0 14px rgba(var(--ds-accent-rgb), 0.7);
       transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Calendario Mensile Interattivo (indipendente dal purge Tailwind: 7 colonne garantite) */
+    .sp-cal-board {
+      border-radius: 1rem;
+      background: #0b1017;
+      border: 1px solid rgba(51, 65, 85, 0.75);
+      padding: 0.75rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+    @media (min-width: 640px) {
+      .sp-cal-board { padding: 1rem; }
+    }
+    .sp-cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #94a3b8;
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+    }
+    .sp-cal-weekdays .is-weekend { color: rgba(34, 211, 238, 0.85); }
+    .sp-cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .sp-cal-pad {
+      min-height: 58px;
+      border-radius: 0.75rem;
+      background: rgba(15, 23, 42, 0.28);
+      border: 1px dashed rgba(30, 41, 59, 0.45);
+    }
+    .sp-cal-cell {
+      position: relative;
+      min-height: 58px;
+      padding: 6px 4px;
+      border-radius: 0.75rem;
+      border: 1px solid rgba(30, 41, 59, 0.85);
+      background: #0d121a;
+      color: #64748b;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    @media (min-width: 640px) {
+      .sp-cal-pad, .sp-cal-cell { min-height: 68px; padding: 7px 6px; }
+    }
+    .sp-cal-cell:hover {
+      border-color: rgba(100, 116, 139, 0.7);
+      transform: translateY(-1px);
+    }
+    .sp-cal-cell.is-active {
+      border-color: rgba(16, 185, 129, 0.30);
+      background: rgba(6, 78, 59, 0.18);
+      color: #f1f5f9;
+    }
+    .sp-cal-cell.is-active:hover {
+      border-color: rgba(52, 211, 153, 0.6);
+      background: rgba(6, 78, 59, 0.32);
+    }
+    .sp-cal-cell.is-override {
+      border-color: rgba(6, 182, 212, 0.55);
+      background: rgba(8, 51, 68, 0.45);
+      color: #ffffff;
+    }
+    .sp-cal-cell.is-override:hover {
+      background: rgba(14, 116, 144, 0.45);
+    }
+    .sp-cal-cell.is-today {
+      border-color: rgba(251, 191, 36, 0.75);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35);
+    }
+    .sp-cal-cell.is-selected {
+      border-color: #22d3ee;
+      background: rgba(6, 182, 212, 0.24);
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.55);
+    }
+    .sp-cal-day-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+    .sp-cal-daynum {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .sp-cal-cell.is-today .sp-cal-daynum { color: #fcd34d; }
+    .sp-cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      flex-shrink: 0;
+    }
+    .sp-cal-dot.dot-today { background: #fbbf24; }
+    .sp-cal-dot.dot-override { background: #22d3ee; }
+    .sp-cal-dot.dot-active { background: #34d399; }
+    .sp-cal-sub {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 22px;
+      line-height: 1.15;
+    }
+    .sp-cal-pill {
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      padding: 1px 4px;
+      border-radius: 5px;
+    }
+    .sp-cal-pill.pill-active { color: #a7f3d0; background: rgba(16, 185, 129, 0.14); }
+    .sp-cal-pill.pill-override { color: #a5f3fc; background: rgba(6, 182, 212, 0.2); }
+    .sp-cal-pill.pill-fixed { color: #fde68a; background: rgba(245, 158, 11, 0.18); }
+    .sp-cal-pill.pill-rest { color: #64748b; font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .sp-cal-time {
+      font-size: 9px;
+      color: #94a3b8;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      margin-top: 1px;
+    }
+    .sp-rep-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    @media (min-width: 640px) {
+      .sp-rep-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -2800,11 +2948,11 @@
               </div>
 
               <!-- Griglia mensile interattiva -->
-              <div class="rounded-2xl bg-[#0b1017] border border-brand-border/80 p-3 sm:p-4 space-y-2.5 shadow-inner">
-                <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] font-bold uppercase tracking-wider text-slate-400 pb-1 border-b border-slate-800/80">
-                  <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span class="text-cyan-400/80">Sab</span><span class="text-cyan-400/80">Dom</span>
+              <div class="sp-cal-board space-y-2.5">
+                <div class="sp-cal-weekdays">
+                  <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span class="is-weekend">Sab</span><span class="is-weekend">Dom</span>
                 </div>
-                <div id="sp-cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+                <div id="sp-cal-grid" class="sp-cal-grid"></div>
                 <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t border-slate-800/70 text-[11px] text-slate-400">
                   <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Settimana Tipo</span>
                   <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Eccezione / Stagione</span>
@@ -2870,7 +3018,7 @@
                     <option value="single">Solo questa data</option>
                     <option value="always">Sempre (Settimana Tipo)</option>
                   </select>
-                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5" id="sp-cal-repeat-pills">
+                  <div class="sp-rep-grid" id="sp-cal-repeat-pills">
                     <button type="button" data-repeat="single" onclick="selectScheduleCalendarRepeat('single')" class="sp-rep-pill px-3 py-2 rounded-xl border text-xs font-semibold text-center transition">Solo questa data</button>
                     <button type="button" data-repeat="weekly_until" onclick="selectScheduleCalendarRepeat('weekly_until')" class="sp-rep-pill px-3 py-2 rounded-xl border text-xs font-semibold text-center transition">Ogni settimana fino al...</button>
                     <button type="button" data-repeat="always" onclick="selectScheduleCalendarRepeat('always')" class="sp-rep-pill px-3 py-2 rounded-xl border text-xs font-semibold text-center transition">Sempre (Settimana Tipo)</button>
@@ -3516,7 +3664,7 @@
         </div>
 
         <div class="pt-1 space-y-2.5">
-          <span class="text-xs font-semibold text-slate-300 block uppercase tracking-wider">Registra Peso Rapido (sincronizzato con Foglio &amp; Bot):</span>
+          <span class="text-xs font-semibold text-slate-300 block uppercase tracking-wider">Registra Peso Rapido (sincronizzato con Portale &amp; Bot):</span>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
             <button type="button" onclick="logAthleteWeight(-0.5, false)" aria-label="Registra variazione peso meno 0.5 kg" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2.5 text-xs">
               <span>➖ 0.5 kg</span>
@@ -3714,7 +3862,7 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-brand-border">
           <div class="hud-summary-tile space-y-2">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#2dd4bf]">Sincronizzazione Automatica Foglio &amp; Bot</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-[#2dd4bf]">Sincronizzazione Automatica Portale &amp; Bot</div>
             <p class="text-xs text-slate-300 leading-relaxed">Ogni periodo aggiunto o modificato in questa pagina aggiorna subito il tuo calendario <strong>Ferie</strong>: durante le pause i check-in mattutini e gli alert pre-workout vengono sospesi o adattati senza penalizzare la tua aderenza.</p>
           </div>
           <div class="hud-summary-tile space-y-2 flex flex-col justify-between">
@@ -6895,7 +7043,7 @@
             athleteLatestData.last_weight_kg = finalKg;
             athleteLatestData.last_weight_date = finalDate;
           }
-          showToast(`⚖️ <strong>Peso registrato: ${finalKg.toFixed(1)} kg!</strong><br><span class="text-xs text-slate-200">Sincronizzato con il foglio e il bot Telegram.</span>`, "success");
+          showToast(`⚖️ <strong>Peso registrato: ${finalKg.toFixed(1)} kg!</strong><br><span class="text-xs text-slate-200">Sincronizzato con il portale e il bot Telegram.</span>`, "success");
         } else if (res.status === "unauthorized") {
           logoutAthlete();
         } else {
@@ -7123,7 +7271,7 @@
             subdetailEl.textContent = `Feedback: ${detailVal}`;
           }
           closeAthleteCheckinModal();
-          showToast(`🩺 <strong>Check-in registrato: Semaforo ${semaforoVal}</strong><br><span class="text-xs text-slate-200">${escapeHtml(detailVal || "Sincronizzato con bot e foglio atleta.")}</span>`, "success");
+          showToast(`🩺 <strong>Check-in registrato: Semaforo ${semaforoVal}</strong><br><span class="text-xs text-slate-200">${escapeHtml(detailVal || "Sincronizzato con il bot Telegram.")}</span>`, "success");
         } else if (res.status === "unauthorized") {
           closeAthleteCheckinModal();
           logoutAthlete();
@@ -11193,7 +11341,7 @@
           closeAthleteSelfOffboardModal();
           logoutAthlete();
           setAuthStatus("Account chiuso e revocato con successo. Grazie per esserti allenato con noi!", "success");
-          showToast("👋 <strong>Account disattivato.</strong><br><span class=\"text-xs text-slate-200\">Accessi portale e Telegram revocati. I tuoi fogli Google restano salvati per il Coach.</span>", "info");
+          showToast("👋 <strong>Account disattivato.</strong><br><span class=\"text-xs text-slate-200\">Accessi portale e Telegram revocati. Lo storico resta archiviato per il Coach.</span>", "info");
         } else if (errEl) {
           errEl.textContent = (data && data.message) || "Impossibile completare la disiscrizione.";
           errEl.classList.remove("hidden");
@@ -11223,7 +11371,7 @@
       const weekly = filterCurrentWeekProgram(rawWeekly, getCurrentWeekBoundsIso());
       if (calList) {
         if (weekly.length === 0) {
-          calList.innerHTML = '<div class="race-card-surface rounded-xl p-4 text-xs text-slate-300 text-center">Il calendario settimanale verrà visualizzato qui non appena i dati del foglio atleta saranno disponibili.</div>';
+          calList.innerHTML = '<div class="race-card-surface rounded-xl p-4 text-xs text-slate-300 text-center">Il calendario settimanale verrà visualizzato qui non appena il piano sarà disponibile.</div>';
         } else {
           const todayWorkout = athleteLatestData ? athleteLatestData.today_workout : "";
           calList.innerHTML = weekly.map((item) => {
@@ -14116,7 +14264,7 @@
       const todayIso = new Date().toISOString().slice(0, 10);
       const cells = [];
       for (let i = 0; i < startPad; i++) {
-        cells.push('<div class="min-h-[52px] sm:min-h-[58px] rounded-xl bg-slate-900/20"></div>');
+        cells.push('<div class="sp-cal-pad" aria-hidden="true"></div>');
       }
       for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
         const iso = `${spCalYear}-${String(spCalMonth + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
@@ -14127,34 +14275,34 @@
         let subHtml = "";
         if (c.enabled) {
           const durTxt = `${Number(c.max_duration_min || 60)}m`;
+          const timeTxt = c.start_time ? `<span class="sp-cal-time">${escapeHtml(c.start_time)}</span>` : "";
           if (c.fixed_label) {
-            subHtml = `<span class="text-[10px] font-semibold text-amber-200 truncate max-w-full px-1">📌 ${escapeHtml(c.fixed_label.slice(0, 6))}</span>`;
+            subHtml = `<span class="sp-cal-pill pill-fixed">📌 ${escapeHtml(c.fixed_label.slice(0, 7))}</span>${timeTxt}`;
           } else if (c.only_discipline && _SP_DISC_ICONS[c.only_discipline]) {
-            subHtml = `<span class="text-[10px] font-mono text-cyan-200">${_SP_DISC_ICONS[c.only_discipline]} ${durTxt}</span>`;
+            subHtml = `<span class="sp-cal-pill ${effInfo.hasOverride ? "pill-override" : "pill-active"}">${_SP_DISC_ICONS[c.only_discipline]} ${durTxt}</span>${timeTxt}`;
           } else {
-            subHtml = `<span class="inline-flex items-center gap-1 text-[10px] font-mono ${effInfo.hasOverride ? "text-cyan-200" : "text-emerald-300/90"}"><span class="w-1.5 h-1.5 rounded-full ${effInfo.hasOverride ? "bg-cyan-400" : "bg-emerald-400"}"></span>${durTxt}</span>`;
+            subHtml = `<span class="sp-cal-pill ${effInfo.hasOverride ? "pill-override" : "pill-active"}">${durTxt}</span>${timeTxt}`;
           }
-        } else if (effInfo.hasOverride) {
-          subHtml = '<span class="text-[9px] font-semibold uppercase tracking-wide text-cyan-300/80">Riposo</span>';
+        } else {
+          subHtml = '<span class="sp-cal-pill pill-rest">Off</span>';
         }
-        const cls = isSel
-          ? "border-cyan-400 bg-cyan-500/25 text-white ring-2 ring-cyan-400/60"
+        const clsParts = ["sp-cal-cell"];
+        if (isSel) clsParts.push("is-selected");
+        else if (effInfo.hasOverride) clsParts.push("is-override");
+        else if (c.enabled) clsParts.push("is-active");
+        if (isToday) clsParts.push("is-today");
+        const dotHtml = isToday
+          ? '<span class="sp-cal-dot dot-today" title="Oggi"></span>'
           : (effInfo.hasOverride
-            ? "border-cyan-500/50 bg-cyan-950/35 text-white hover:bg-cyan-900/45"
-            : (c.enabled
-              ? "border-emerald-500/20 bg-emerald-950/15 text-slate-100 hover:border-emerald-400/45 hover:bg-emerald-950/30"
-              : "border-slate-800/70 bg-[#0d121a] text-slate-500 hover:border-slate-700 hover:text-slate-300"));
-        const todayDot = isToday
-          ? '<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-amber-400" title="Oggi"></span>'
-          : (effInfo.hasOverride ? '<span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-cyan-400"></span>' : "");
+            ? '<span class="sp-cal-dot dot-override" title="Eccezione / Stagione"></span>'
+            : (c.enabled ? '<span class="sp-cal-dot dot-active" title="Attivo"></span>' : '<span></span>'));
         const titleTxt = c.enabled
           ? `${iso}: ${c.fixed_label || c.only_discipline || "Auto"} ${c.start_time} (${c.max_duration_min}m)`
           : `${iso}: Riposo`;
         cells.push(
-          `<button type="button" onclick="openScheduleCalendarDay('${iso}')" title="${escapeHtml(titleTxt)}" class="relative min-h-[52px] sm:min-h-[58px] px-1 py-1.5 rounded-xl border flex flex-col items-center justify-between transition ${cls}">`
-          + todayDot
-          + `<span class="text-xs font-bold leading-none ${isToday ? "text-amber-300" : ""}">${dayNum}</span>`
-          + `<div class="w-full flex items-center justify-center min-h-[16px]">${subHtml}</div>`
+          `<button type="button" onclick="openScheduleCalendarDay('${iso}')" title="${escapeHtml(titleTxt)}" class="${clsParts.join(" ")}">`
+          + `<div class="sp-cal-day-top"><span class="sp-cal-daynum">${dayNum}</span>${dotHtml}</div>`
+          + `<div class="sp-cal-sub">${subHtml}</div>`
           + `</button>`
         );
       }
