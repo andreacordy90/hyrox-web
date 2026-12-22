@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="0e4c2153d67e">
+  <meta name="build-sha" content="388010bb4e8e">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -676,7 +676,12 @@
     async function quickSyncGarminAthlete(key) {
       const ath = rosterAthletes.find(x => String(x.chat_id || x.user_id || x.sheet_id || x.name || "") === key);
       if (!ath) return;
-      const payload = { action: "coach_request_garmin_sync", coach_token: COACH_TOKEN };
+      const payload = {
+        action: "coach_request_garmin_sync",
+        coach_token: COACH_TOKEN,
+        sync_workouts: true,
+        force_workouts: true,
+      };
       if (ath.chat_id) payload.chat_id = String(ath.chat_id);
       if (ath.sheet_id) payload.sheet_id = String(ath.sheet_id);
       if (ath.name) payload.name = String(ath.name);
