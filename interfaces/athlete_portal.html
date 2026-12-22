@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="388010bb4e8e">
+  <meta name="build-sha" content="fe298c1be4f3">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1642,6 +1642,9 @@
             </span>
           </div>
         </div>
+
+        <!-- RACE DAY HUD (visibile il giorno della gara A/B o alla vigilia) -->
+        <div id="athlete-race-day-hud" class="hidden mb-4 rounded-xl bg-gradient-to-br from-amber-500/15 via-[#10151c] to-emerald-500/10 border border-amber-400/45 p-4 space-y-3"></div>
 
         <div class="bg-[#10151c]/80 p-4 rounded-xl border border-brand-border mb-4">
           <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
@@ -3930,6 +3933,44 @@
             <p id="stats-next-race-countdown" class="text-xs text-slate-300">Nessuna gara pianificata</p>
           </div>
         </div>
+
+        <!-- A1: Curva Fitness / Fatica / Forma (PMC: CTL / ATL / TSB) -->
+        <div id="stats-pmc-panel" class="rounded-xl bg-[#10151c] border border-brand-border p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-bold text-white">📊 Curva Fitness / Fatica / Forma (PMC)</h4>
+              <p class="text-xs text-slate-400">CTL (Fitness 42gg), ATL (Fatica 7gg) e TSB (Forma) con proiezione fino alla prossima gara.</p>
+            </div>
+            <div id="stats-pmc-badges" class="flex flex-wrap gap-1.5 text-xs font-mono"></div>
+          </div>
+          <div id="stats-pmc-chart" class="w-full overflow-x-auto"></div>
+          <div id="stats-pmc-race-proj" class="text-xs text-slate-300"></div>
+        </div>
+
+        <!-- A2 + A3: Personal Record (Corsa/Trail + 1RM Forza) & Decoupling Aerobico -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div id="stats-pr-panel" class="rounded-xl bg-[#10151c] border border-brand-border p-4 space-y-3">
+            <h4 class="text-sm font-bold text-white">🏆 Personal Record &amp; 1RM Stimato</h4>
+            <div id="stats-pr-content" class="space-y-2 text-xs text-slate-300">Nessun record rilevato ancora.</div>
+          </div>
+          <div id="stats-decoupling-panel" class="rounded-xl bg-[#10151c] border border-brand-border p-4 space-y-3">
+            <h4 class="text-sm font-bold text-white">📉 Stabilità Aerobica (Decoupling Pa:Hr)</h4>
+            <p class="text-xs text-slate-400">Deriva cardiaca sui lunghi ≥ 40 min (&lt; 5% = ottima base aerobica Z2).</p>
+            <div id="stats-decoupling-content" class="space-y-2 text-xs text-slate-300">Nessun lungo endurance analizzabile ancora.</div>
+          </div>
+        </div>
+
+        <!-- B3: Report Mensile (Monthly Wrapped) -->
+        <div id="stats-monthly-wrapped-panel" class="rounded-xl bg-gradient-to-br from-[rgba(var(--ds-accent-rgb),0.12)] via-[#10151c] to-cyan-500/10 border border-[rgba(var(--ds-accent-rgb),0.35)] p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 id="stats-wrapped-title" class="text-sm font-bold text-white">🗓️ Monthly Wrapped</h4>
+              <p class="text-xs text-slate-300">Bilancio del mese appena concluso (volumi, aderenza, CTL e record).</p>
+            </div>
+            <button type="button" onclick="copyMonthlyWrappedSummary()" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">📋 Copia riepilogo</button>
+          </div>
+          <div id="stats-wrapped-content" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+        </div>
       </div>
     </section>
 
@@ -4025,6 +4066,10 @@
                 <button type="button" data-reminder-time="22:00" onclick="selectEveningReminderTime('22:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-xs font-mono font-bold">22:00</button>
                 <button type="button" data-reminder-time="23:00" onclick="selectEveningReminderTime('23:00')" aria-pressed="false" class="btn-tactical btn-tactical--secondary min-h-[44px] text-xs font-mono font-bold">23:00</button>
               </div>
+              <label for="notif-chk-evening-skip-rest" class="flex items-center gap-2.5 pt-2 cursor-pointer text-xs text-slate-300">
+                <input type="checkbox" id="notif-chk-evening-skip-rest" onchange="toggleEveningSkipRest(this.checked)" class="w-4 h-4 accent-[var(--ds-accent)] rounded cursor-pointer">
+                <span>Salta il promemoria serale nei giorni di Riposo / Ferie</span>
+              </label>
             </div>
           </div>
 
@@ -5353,6 +5398,9 @@
       const todayEl = document.getElementById("today-date");
       if (todayEl) todayEl.textContent = "Oggi • --";
       const workoutEl = document.getElementById("athlete-today-workout");
+      if (typeof renderRaceDayHud === "function") {
+        renderRaceDayHud(null);
+      }
       if (workoutEl) {
         workoutEl.innerHTML = '<span class="skeleton skeleton-text w-3/4 h-5 inline-block align-middle mb-0" aria-hidden="true"></span><span class="sr-only">In attesa dati allenamento...</span>';
       }
@@ -6113,6 +6161,13 @@
 
       // 3. Allenamento Odierno e sottodettaglio
       const workoutEl = document.getElementById("athlete-today-workout");
+      window.__lastAthleteData = data;
+      if (typeof renderRaceDayHud === "function") {
+        renderRaceDayHud(data && data.race_day ? data.race_day : null);
+      }
+      if (typeof renderAdvancedPerformancePanels === "function") {
+        renderAdvancedPerformancePanels(data);
+      }
       if (workoutEl) {
         workoutEl.textContent = data.today_workout || "Riposo o sessione libera";
       }
@@ -9743,9 +9798,83 @@
       renderNotificationSettingsUI();
     }
 
+    function renderRaceDayHud(raceDay) {
+      const box = document.getElementById("athlete-race-day-hud");
+      if (!box) return;
+      if (!raceDay || !raceDay.name) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const rid = String(raceDay.race_id || raceDay.name);
+      const storageKey = `hyrox_raceday_chk_${rid}`;
+      let savedChecks = {};
+      try { savedChecks = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch (_) {}
+      const badge = raceDay.is_today
+        ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-400 text-slate-950">🏁 RACE DAY — OGGI</span>'
+        : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">⏳ VIGILIA GARA — DOMANI</span>';
+      const meta = [
+        raceDay.discipline || "",
+        raceDay.distance_km ? `${Number(raceDay.distance_km).toFixed(1).replace(/\.0$/, "")} km` : "",
+        raceDay.elevation_gain_m ? `+${raceDay.elevation_gain_m}m D+` : "",
+        `Priorità ${raceDay.priority || "B"}`
+      ].filter(Boolean).join(" · ");
+      const nut = raceDay.nutrition || {};
+      const checklistHtml = (Array.isArray(raceDay.checklist_items) ? raceDay.checklist_items : []).map((item, idx) => {
+        const checked = Boolean(savedChecks[idx]);
+        return `<label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer select-none">
+          <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleRaceDayChecklistItem('${escapeHtml(rid)}', ${idx}, this.checked)" class="w-4 h-4 accent-amber-400 rounded cursor-pointer">
+          <span class="${checked ? "line-through text-slate-400" : ""}">${escapeHtml(item)}</span>
+        </label>`;
+      }).join("");
+      const aidHtml = (Array.isArray(raceDay.aid_stations) && raceDay.aid_stations.length)
+        ? `<div class="pt-2 border-t border-white/10">
+             <div class="text-[11px] font-mono font-bold uppercase text-emerald-300 mb-1.5">⛰️ Ristori &amp; Passaggi Roadbook</div>
+             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+               ${raceDay.aid_stations.slice(0, 8).map(st => `<div class="px-2.5 py-1.5 rounded bg-black/30 border border-white/10 flex justify-between gap-2"><span class="text-white font-semibold truncate">${escapeHtml(st.name || "Ristoro")}</span><span class="font-mono text-slate-300 shrink-0">${st.km != null ? `${st.km} km` : ""}${st.eta ? ` · ${escapeHtml(st.eta)}` : ""}</span></div>`).join("")}
+             </div>
+           </div>`
+        : "";
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 mb-1">${badge}</div>
+            <h3 class="text-base font-extrabold text-white">${escapeHtml(raceDay.name)}</h3>
+            <p class="text-xs text-slate-300 font-mono">${escapeHtml(meta)}</p>
+          </div>
+          <button type="button" onclick="switchPortalTab('races')" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">Apri Roadbook / Gare</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Carboidrati</div><div class="text-amber-300 font-bold mt-0.5">${escapeHtml(nut.cho_g_per_h || "--")}</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Idratazione</div><div class="text-cyan-300 font-bold mt-0.5">${escapeHtml(nut.fluid_ml_per_h || "--")}</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Sodio / Sali</div><div class="text-emerald-300 font-bold mt-0.5">${escapeHtml(nut.sodium_mg_per_h || "--")}</div></div>
+        </div>
+        ${nut.tip ? `<p class="text-xs text-slate-200 bg-black/25 rounded-lg px-3 py-2 border border-white/10">💡 ${escapeHtml(nut.tip)}</p>` : ""}
+        ${aidHtml}
+        <div class="pt-2 border-t border-white/10 space-y-1.5">
+          <div class="text-[11px] font-mono font-bold uppercase text-amber-300">🎒 Checklist Borsa Gara</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${checklistHtml}</div>
+        </div>`;
+      box.classList.remove("hidden");
+    }
+
+    function toggleRaceDayChecklistItem(rid, idx, checked) {
+      const storageKey = `hyrox_raceday_chk_${rid}`;
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch (_) {}
+      saved[idx] = Boolean(checked);
+      try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {}
+    }
+
     function toggleEveningReminderEnabled(explicitVal) {
       athleteNotificationSettings.evening_reminder_enabled = explicitVal !== undefined ? Boolean(explicitVal) : !athleteNotificationSettings.evening_reminder_enabled;
       renderNotificationSettingsUI();
+    }
+
+    function toggleEveningSkipRest(explicitVal) {
+      athleteNotificationSettings.skip_evening_on_rest_days = explicitVal !== undefined ? Boolean(explicitVal) : !athleteNotificationSettings.skip_evening_on_rest_days;
+      const el = document.getElementById("notif-chk-evening-skip-rest");
+      if (el) el.checked = Boolean(athleteNotificationSettings.skip_evening_on_rest_days);
     }
 
     function togglePostWorkoutAnalysisEnabled(explicitVal) {
@@ -9791,6 +9920,7 @@
             morning_checkin_detail: athleteNotificationSettings.morning_checkin_detail,
             evening_reminder_enabled: athleteNotificationSettings.evening_reminder_enabled,
             evening_reminder_time: athleteNotificationSettings.evening_reminder_time,
+            skip_evening_on_rest_days: Boolean(athleteNotificationSettings.skip_evening_on_rest_days),
             post_workout_analysis_enabled: athleteNotificationSettings.post_workout_analysis_enabled,
             weekly_report_enabled: athleteNotificationSettings.weekly_report_enabled
           })
@@ -11467,6 +11597,122 @@
           nextRaceEl.textContent = "--";
           nextRaceCdEl.textContent = "Nessuna gara imminente";
         }
+      }
+      renderAdvancedPerformancePanels(typeof lastDashboardData !== "undefined" ? lastDashboardData : (window.__lastAthleteData || null));
+    }
+
+    function renderAdvancedPerformancePanels(dash) {
+      if (!dash || typeof dash !== "object") return;
+      // 1) PMC SVG (A1)
+      const pmcChartEl = document.getElementById("stats-pmc-chart");
+      const pmcBadgesEl = document.getElementById("stats-pmc-badges");
+      const pmcProjEl = document.getElementById("stats-pmc-race-proj");
+      const pmc = dash.pmc;
+      if (pmcChartEl && pmc && Array.isArray(pmc.series) && pmc.series.length > 2 && pmc.has_data) {
+        const cur = pmc.current || {};
+        if (pmcBadgesEl) {
+          pmcBadgesEl.innerHTML = `
+            <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">CTL ${cur.ctl ?? 0}</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/35">ATL ${cur.atl ?? 0}</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35">TSB ${cur.tsb ?? 0} · ${escapeHtml(cur.form_label || "")}</span>`;
+        }
+        const pts = pmc.series;
+        const W = 680, H = 190, padL = 34, padR = 14, padT = 14, padB = 24;
+        const vals = [];
+        for (let vi = 0; vi < pts.length; vi++) {
+          const pv = pts[vi];
+          vals.push(Number(pv.ctl || 0), Number(pv.atl || 0), Number(pv.tsb || 0));
+        }
+        const minV = Math.min(-25, ...vals);
+        const maxV = Math.max(40, ...vals);
+        const spanV = Math.max(1, maxV - minV);
+        const xAt = function(i) { return padL + (i / Math.max(1, pts.length - 1)) * (W - padL - padR); };
+        const yAt = function(v) { return padT + ((maxV - v) / spanV) * (H - padT - padB); };
+        const buildPoly = function(key, wantProj) {
+          const out = [];
+          for (let i = 0; i < pts.length; i++) {
+            const row = pts[i];
+            const ok = wantProj ? (row.is_projected || row.date_iso === cur.date_iso) : !row.is_projected;
+            if (ok) out.push(`${xAt(i).toFixed(1)},${yAt(Number(row[key] || 0)).toFixed(1)}`);
+          }
+          return out.join(" ");
+        };
+        const yZero = yAt(0).toFixed(1);
+        let todayIdx = -1;
+        for (let ti = 0; ti < pts.length; ti++) {
+          if (pts[ti].date_iso === cur.date_iso) { todayIdx = ti; break; }
+        }
+        const todayLine = todayIdx >= 0 ? `<line x1="${xAt(todayIdx).toFixed(1)}" y1="${padT}" x2="${xAt(todayIdx).toFixed(1)}" y2="${H - padB}" stroke="#94a3b8" stroke-dasharray="3,3" stroke-width="1"/>` : "";
+        const ctlRealPts = buildPoly("ctl", false);
+        const ctlProjPts = buildPoly("ctl", true);
+        const atlRealPts = buildPoly("atl", false);
+        const tsbRealPts = buildPoly("tsb", false);
+        pmcChartEl.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-44 min-w-[320px]" role="img" aria-label="Grafico PMC Fitness Fatica Forma">
+          <line x1="${padL}" y1="${yZero}" x2="${W - padR}" y2="${yZero}" stroke="#334155" stroke-width="1"/>
+          ${todayLine}
+          <polyline fill="none" stroke="#22d3ee" stroke-width="2" points="${ctlRealPts}"/>
+          <polyline fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="4,4" points="${ctlProjPts}"/>
+          <polyline fill="none" stroke="#f59e0b" stroke-width="1.8" points="${atlRealPts}"/>
+          <polyline fill="none" stroke="#10b981" stroke-width="1.5" opacity="0.85" points="${tsbRealPts}"/>
+          <text x="${padL}" y="${H - 6}" fill="#94a3b8" font-size="10">${escapeHtml(pts[0].date_iso.slice(5))}</text>
+          <text x="${W - padR - 36}" y="${H - 6}" fill="#94a3b8" font-size="10">${escapeHtml(pts[pts.length - 1].date_iso.slice(5))}</text>
+        </svg>`;
+        if (pmcProjEl) {
+          const rp = pmc.race_day_projection;
+          pmcProjEl.innerHTML = rp
+            ? `🎯 Proiezione <strong>${escapeHtml(rp.race_name)}</strong> (${escapeHtml(rp.race_date)}): <span class="font-mono text-cyan-300">CTL ${rp.ctl}</span> · <span class="font-mono text-emerald-300">TSB ${rp.tsb} (${escapeHtml(rp.form_label)})</span>`
+            : "Aggiungi una Gara Obiettivo per vedere la proiezione di freschezza (TSB) al via.";
+        }
+      } else if (pmcChartEl) {
+        pmcChartEl.innerHTML = '<p class="text-xs text-slate-400">Sincronizza almeno alcune attività Garmin per generare la curva Fitness/Fatica.</p>';
+      }
+
+      // 2) PR & 1RM (A2)
+      const prEl = document.getElementById("stats-pr-content");
+      const prs = dash.personal_records;
+      if (prEl && prs) {
+        const rows = [];
+        const end = prs.endurance || {};
+        (end.pace_prs || []).forEach(p => rows.push(`<div class="flex justify-between py-1 border-b border-white/5"><span class="text-slate-300">🏃 ${escapeHtml(p.label)}</span><span class="font-mono font-bold text-white">${escapeHtml(p.pace_str)} <span class="text-slate-400">(${escapeHtml(p.date_iso)})</span></span></div>`));
+        if (end.longest_run) rows.push(`<div class="flex justify-between py-1 border-b border-white/5"><span class="text-slate-300">📏 Lungo max</span><span class="font-mono font-bold text-cyan-300">${end.longest_run.distance_km} km</span></div>`);
+        if (end.max_elevation) rows.push(`<div class="flex justify-between py-1 border-b border-white/5"><span class="text-slate-300">⛰️ Dislivello max</span><span class="font-mono font-bold text-emerald-300">+${end.max_elevation.elevation_m}m D+</span></div>`);
+        if (end.best_vam) rows.push(`<div class="flex justify-between py-1 border-b border-white/5"><span class="text-slate-300">⚡ Miglior VAM</span><span class="font-mono font-bold text-amber-300">${end.best_vam.vam_m_h} m/h</span></div>`);
+        (prs.strength_1rm || []).slice(0, 4).forEach(s => rows.push(`<div class="flex justify-between py-1 border-b border-white/5"><span class="text-slate-300">🏋️ ${escapeHtml(s.exercise)}</span><span class="font-mono font-bold text-purple-300">1RM ~${s.est_1rm_kg} kg</span></div>`));
+        prEl.innerHTML = rows.length ? rows.join("") : "Nessun record rilevato ancora.";
+      }
+
+      // 3) Decoupling Aerobico (A3)
+      const decEl = document.getElementById("stats-decoupling-content");
+      const decList = Array.isArray(dash.aerobic_decoupling_recent) ? dash.aerobic_decoupling_recent : [];
+      if (decEl) {
+        decEl.innerHTML = decList.length
+          ? decList.map(d => `<div class="p-2 rounded bg-black/25 border border-white/5 flex flex-col gap-0.5"><div class="flex justify-between"><span class="font-semibold text-white truncate">${escapeHtml(d.title)}</span><span class="font-mono text-slate-400">${escapeHtml(d.date_iso)}</span></div><div class="text-slate-300">${escapeHtml(d.label)}</div></div>`).join("")
+          : "Nessun lungo endurance ≥ 40 min con frequenza cardiaca analizzato ancora.";
+      }
+
+      // 4) Monthly Wrapped (B3)
+      const wrapTitle = document.getElementById("stats-wrapped-title");
+      const wrapContent = document.getElementById("stats-wrapped-content");
+      const mr = dash.monthly_report;
+      window.__lastMonthlyReport = mr || null;
+      if (wrapTitle && wrapContent && mr) {
+        wrapTitle.textContent = `🗓️ Monthly Wrapped — ${mr.month_label || mr.month_ym}`;
+        const ctlSign = (mr.ctl_delta || 0) > 0 ? "+" : "";
+        wrapContent.innerHTML = `
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Sedute / Ore</div><div class="text-white font-bold font-mono text-sm">${mr.sessions_count || 0} · ${mr.total_hours || 0}h</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Corsa / D+</div><div class="text-cyan-300 font-bold font-mono text-sm">${mr.run_km || 0} km · +${mr.total_elevation_m || 0}m</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Aderenza Piano</div><div class="text-emerald-300 font-bold font-mono text-sm">${mr.adherence_pct != null ? `${mr.adherence_pct}%` : "--"}</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Fitness (CTL)</div><div class="text-amber-300 font-bold font-mono text-sm">${mr.ctl_end || 0} (${ctlSign}${mr.ctl_delta || 0})</div></div>`;
+      }
+    }
+
+    function copyMonthlyWrappedSummary() {
+      const mr = window.__lastMonthlyReport;
+      if (!mr) return;
+      const ctlSign = (mr.ctl_delta || 0) > 0 ? "+" : "";
+      const txt = `🏆 Monthly Wrapped ${mr.month_label}\n• Sedute: ${mr.sessions_count} (${mr.total_hours}h)\n• Corsa/Trail: ${mr.run_km} km (+${mr.total_elevation_m}m D+)\n• Aderenza: ${mr.adherence_pct != null ? mr.adherence_pct + "%" : "N/D"}\n• CTL: ${mr.ctl_end} (${ctlSign}${mr.ctl_delta})${mr.new_prs && mr.new_prs.length ? "\n• PR: " + mr.new_prs.join(" | ") : ""}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast("📋 Riepilogo mensile copiato!", "success"));
       }
     }
 
