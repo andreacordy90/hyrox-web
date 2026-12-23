@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="07efe07d5cb0">
+  <meta name="build-sha" content="762df95da885">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1439,7 +1439,27 @@
         border-radius: 18px !important;
       }
     }
-  </style>
+  
+    /* Secondo giro mobile */
+    .m-fold-btn { display: none; }
+    @media (max-width: 639px) {
+      .m-scroll-row { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .m-scroll-row::-webkit-scrollbar { display: none; }
+      .m-scroll-row > * { flex: 0 0 auto; white-space: nowrap; }
+      #week-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      #week-actions > button { justify-content: center; }
+      #btn-open-weekly-planning-modal { grid-column: 1 / -1; order: -1; }
+      #weekly-plan-badge { display: none; }
+      .m-fold-btn { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: #10151c; color: #e2e8f0; font-size: 13px; font-weight: 600; }
+      .m-fold-btn::after { content: "+"; font-size: 18px; }
+      .m-fold-btn[aria-expanded="true"]::after { content: "−"; }
+      .m-fold-btn[aria-expanded="false"] + [data-m-fold] { display: none !important; }
+      #garmin-metrics-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      #garmin-metrics-grid > * { padding: 12px; min-width: 0; }
+      #athlete-notif-live-summary > div.rounded-xl { padding: 12px; }
+    }
+    @media (min-width: 640px) { #water-more > summary { justify-content: flex-start; } }
+</style>
 </head>
 <body class="bg-brand-dark text-slate-100 min-h-screen flex flex-col antialiased">
 
@@ -2061,9 +2081,6 @@
             <button type="button" onclick="logWater(200)" aria-label="Registra 200 millilitri d'acqua (Bicchiere)" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs">
               <span>🥛</span> <span>+200 ml (Bicchiere)</span>
             </button>
-            <button type="button" onclick="logWater(350)" aria-label="Registra 350 millilitri d'acqua" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs">
-              <span>🥤</span> <span>+350 ml</span>
-            </button>
             <button type="button" onclick="logWater(500)" aria-label="Registra 500 millilitri d'acqua (Bottiglietta)" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs">
               <span>🍼</span> <span>+500 ml (Bottiglietta)</span>
             </button>
@@ -2073,13 +2090,21 @@
             <button type="button" onclick="logWater(0, true)" aria-label="Registra una tazzina di caffè" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs text-[#f3d87a] border-[#d4af37]/40">
               <span>☕</span> <span>+1 Caffè</span>
             </button>
+          </div>
+          <details id="water-more" class="m-fold-native mt-2">
+            <summary class="min-h-[44px] flex items-center justify-center text-xs font-semibold text-slate-300 cursor-pointer">Altro (350 ml, quantità libera, azzera)</summary>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="logWater(350)" aria-label="Registra 350 millilitri d'acqua" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs">
+              <span>🥤</span> <span>+350 ml</span>
+            </button>
             <button type="button" onclick="openCustomWaterModal()" aria-label="Inserisci quantitativo personalizzato d'acqua in millilitri" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs text-[#2dd4bf] border-[#2dd4bf]/40">
               <span>✍️</span> <span>Scrivi ml</span>
             </button>
-            <button type="button" onclick="resetWater()" aria-label="Azzera idratazione odierna" class="btn-tactical btn-tactical--secondary min-h-[44px] col-span-2 sm:col-span-2 px-2 py-2.5 text-xs text-red-300 border-red-500/35 hover:border-red-400/60">
+            <button type="button" onclick="resetWater()" aria-label="Azzera idratazione odierna" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs text-red-300 border-red-500/35 hover:border-red-400/60">
               <span>🔄</span> <span>Reset</span>
             </button>
-          </div>
+            </div>
+          </details>
         </div>
 
         <!-- IMPOSTAZIONI ACQUA, TARGET DINAMICO & ORARI PROMEMORIA -->
@@ -2237,10 +2262,10 @@
           </h3>
           <p id="athlete-weekly-range" class="text-xs text-slate-300">Settimana attiva: --</p>
         </div>
-        <div class="flex items-center flex-wrap gap-2">
+        <div id="week-actions" class="flex items-center flex-wrap gap-2">
           <button type="button" id="btn-toggle-week-schedule-cal" onclick="toggleWeekScheduleCalendar()" aria-expanded="false" aria-controls="week-schedule-calendar-wrap" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs font-semibold shrink-0 text-cyan-300 border-cyan-500/40 hover:border-cyan-400">
             <i class="fa-regular fa-calendar-days" aria-hidden="true"></i>
-            <span>Calendario &amp; Ripetizioni</span>
+            <span>Calendario</span>
           </button>
           <button type="button" id="btn-export-athlete-ics" onclick="downloadAthleteCalendarIcs()" aria-label="Esporta calendario allenamenti in formato iCalendar .ics" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs font-semibold shrink-0">
             <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>
@@ -2248,7 +2273,7 @@
           </button>
           <button type="button" id="btn-open-weekly-planning-modal" onclick="openWeeklyPlanningModal()" class="btn-tactical btn-tactical--primary min-h-[44px] px-4 py-2 text-xs font-bold shrink-0">
             <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
-            <span>Pianifica Settimana Entrante &amp; Dolori</span>
+            <span>Pianifica settimana e dolori</span>
           </button>
           <span id="weekly-plan-badge" class="px-2.5 py-1 text-xs font-semibold bg-[rgba(var(--ds-accent-rgb),0.1)] text-[var(--ds-accent)] border border-[rgba(var(--ds-accent-rgb),0.3)] rounded-lg">
             Settimana --
@@ -2344,7 +2369,7 @@
         </button>
       </div>
 
-      <div id="athlete-races-filters" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtra gare per stato">
+      <div id="athlete-races-filters" class="m-scroll-row flex flex-wrap items-center gap-2" role="group" aria-label="Filtra gare per stato">
         <button type="button" data-race-filter="all" onclick="setRaceFilter('all')" aria-pressed="true" class="filter-chip btn-tactical btn-tactical--primary min-h-[44px] px-3 py-2 text-xs">
           <span>Tutte</span>
         </button>
@@ -2359,7 +2384,7 @@
         </button>
       </div>
 
-      <div id="athlete-races-type-filters" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtra gare per tipologia">
+      <div id="athlete-races-type-filters" class="m-scroll-row flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtra gare per tipologia">
         <!-- Popolato dinamicamente da renderRaceTypeFilters -->
       </div>
 
@@ -3979,7 +4004,7 @@
         <div id="nut-sec-trail-box" class="hidden p-4 rounded-xl bg-teal-500/10 border border-teal-400/35 text-xs text-teal-100 space-y-2"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <form onsubmit="submitNutritionTargetForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
+          <form data-m-fold="Obiettivo e intolleranze" onsubmit="submitNutritionTargetForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
             <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Obiettivo, Intolleranze &amp; Carboidrati Trail</h3>
             <div class="grid grid-cols-2 gap-2 text-xs">
               <label class="space-y-1">
@@ -4008,7 +4033,7 @@
             <button type="submit" class="btn-tactical btn-tactical--primary px-4 py-2 text-xs min-h-[44px]">Salva Impostazioni Dieta</button>
           </form>
 
-          <form onsubmit="submitManualFoodForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
+          <form data-m-fold="Aggiungi un pasto" onsubmit="submitManualFoodForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
             <h3 class="text-xs font-bold uppercase tracking-wider text-teal-300">Aggiungi Pasto Manuale (o usa 🎙️ /dieta su Telegram)</h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
               <select id="food-meal-type" aria-label="Tipo di pasto" class="auth-hud-input py-1.5 px-2 text-xs">
@@ -4037,7 +4062,7 @@
           <div id="nut-weekly-plan-meals" class="space-y-3 text-xs"></div>
         </div>
 
-        <div class="space-y-3 p-4 rounded-xl bg-[#10151c] border border-brand-border">
+        <div data-m-fold="Lista della spesa" class="space-y-3 p-4 rounded-xl bg-[#10151c] border border-brand-border">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-xs font-bold uppercase tracking-wider text-teal-300">🛒 Lista della Spesa Settimanale</h3>
@@ -4114,7 +4139,7 @@
           </div>
         </div>
 
-        <div id="athlete-vacations-filters" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtra periodi di ferie per stato">
+        <div id="athlete-vacations-filters" class="m-scroll-row flex flex-wrap items-center gap-2" role="group" aria-label="Filtra periodi di ferie per stato">
           <button type="button" data-vacation-filter="all" onclick="setVacationFilter('all')" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] px-3 py-2 text-xs">
             <span>Tutte</span>
           </button>
@@ -15596,5 +15621,17 @@
       <span>Menu</span>
     </button>
   </nav>
+  <script>
+    // Telefono: le sezioni [data-m-fold] partono chiuse, con un pulsante per aprirle.
+    document.querySelectorAll("[data-m-fold]").forEach((el) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "m-fold-btn";
+      btn.textContent = el.getAttribute("data-m-fold");
+      btn.setAttribute("aria-expanded", "false");
+      btn.addEventListener("click", () => btn.setAttribute("aria-expanded", String(btn.getAttribute("aria-expanded") !== "true")));
+      el.before(btn);
+    });
+  </script>
 </body>
 </html>
