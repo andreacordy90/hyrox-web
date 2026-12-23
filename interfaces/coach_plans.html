@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="5144ac4f45c7">
+  <meta name="build-sha" content="e95c6812a086">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -79,6 +79,18 @@
     }
     @media (min-width: 1024px) {
       .plans-top-header { position: sticky; top: 0.5rem; }
+    }
+    body {
+      background: #06090e;
+    }
+    .glass-card {
+      background: #131922;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+    details[open] > div {
+      animation: uiFadeSlideUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
     }
   </style>
 </head>
@@ -925,14 +937,14 @@
           else if (intens === "REST") cellCls = "bg-slate-950/50 text-slate-500 border-slate-800/70";
           const tip = `${d.day_name || ""} ${d.dd_mm || ""} · ${ic.title}: ${shownW}`;
           return `<td class="p-1 text-center align-middle">
-            <div class="rounded-md border px-1 py-0.5 text-[11px] leading-tight ${cellCls}" title="${escapeHtml(tip)}">
+            <div class="rounded-md border px-1 py-0.5 text-xs leading-tight ${cellCls}" title="${escapeHtml(tip)}">
               <div>${ic.icon}</div>
-              <div class="font-mono text-[10px] truncate">${escapeHtml(sub)}</div>
+              <div class="font-mono text-xs truncate">${escapeHtml(sub)}</div>
             </div>
           </td>`;
         }).join("");
         return `<tr class="${isCurr ? 'bg-cyan-500/10' : ''}">
-          <td class="px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-200">${isCurr ? "▶ " : ""}W${wk.week_number} <span class="text-slate-400 text-[10px]">${escapeHtml(ph)}${wk.is_deload ? "·DL" : ""}</span></td>
+          <td class="px-2 py-1 font-mono text-xs whitespace-nowrap text-slate-200">${isCurr ? "▶ " : ""}W${wk.week_number} <span class="text-slate-400 text-xs">${escapeHtml(ph)}${wk.is_deload ? "·DL" : ""}</span></td>
           ${cellsHtml}
         </tr>`;
       }).join("");
@@ -996,7 +1008,7 @@
           ? `<div class="mt-1 px-2 py-1 rounded bg-cyan-500/10 border border-cyan-500/30 text-xs text-cyan-200"><span class="font-semibold">💾 Salvato:</span> ${escapeHtml(d.sheet_workout)}${d.sheet_readiness ? ` · ${escapeHtml(d.sheet_readiness)}` : ""}${d.sheet_score ? ` · Voto ${escapeHtml(d.sheet_score)}` : ""}</div>`
           : (d.sheet_workout && d.sheet_score ? `<div class="mt-0.5 text-xs text-emerald-300">✅ Allineato al piano · Voto ${escapeHtml(d.sheet_score)}</div>` : "");
         const goalLine = (d.session_goal && intens !== "REST")
-          ? `<div class="mt-0.5 text-[11px] text-slate-400">🎯 ${escapeHtml(d.session_goal)}</div>`
+          ? `<div class="mt-0.5 text-xs text-slate-400">🎯 ${escapeHtml(d.session_goal)}</div>`
           : "";
         return `<tr>
           <td class="px-2 py-1 font-mono text-slate-300 whitespace-nowrap">${escapeHtml(d.day_name || "")} ${escapeHtml(d.dd_mm || "")}</td>
@@ -1279,14 +1291,14 @@
             : "—";
           const sem = String(r.readiness || "").trim();
           const semBadge = /ROSSO|🔴/i.test(sem)
-            ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35 text-[11px] font-semibold">${escapeHtml(sem)}</span>`
+            ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35 text-xs font-semibold">${escapeHtml(sem)}</span>`
             : (/GIALLO|🟡/i.test(sem)
-              ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 text-[11px] font-semibold">${escapeHtml(sem)}</span>`
+              ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/35 text-xs font-semibold">${escapeHtml(sem)}</span>`
               : (/VERDE|🟢/i.test(sem)
-                ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-[11px] font-semibold">${escapeHtml(sem)}</span>`
+                ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35 text-xs font-semibold">${escapeHtml(sem)}</span>`
                 : ""));
           const scoreBadge = r.score
-            ? `<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 border border-cyan-500/35 text-[11px] font-mono font-bold">★ ${escapeHtml(r.score)}</span>`
+            ? `<span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-200 border border-cyan-500/35 text-xs font-mono font-bold">★ ${escapeHtml(r.score)}</span>`
             : "";
           const metaRow = (semBadge || scoreBadge)
             ? `<div class="mt-1 flex flex-wrap items-center gap-1.5">${semBadge}${scoreBadge}</div>`

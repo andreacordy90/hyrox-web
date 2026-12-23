@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="5144ac4f45c7">
+  <meta name="build-sha" content="e95c6812a086">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -636,7 +636,7 @@
           <span class="font-bold text-white" id="staging-verify-summary">Esito Verifica Staging</span>
           <span class="text-slate-300 font-mono" id="staging-verify-timestamp"></span>
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div id="staging-check-vps" class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
             <div class="font-semibold text-slate-200">🤖 VPS Staging</div>
             <div class="text-slate-300 mt-0.5" id="staging-check-vps-detail">-</div>
@@ -644,10 +644,6 @@
           <div id="staging-check-web" class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
             <div class="font-semibold text-slate-200">🌐 Web Staging</div>
             <div class="text-slate-300 mt-0.5" id="staging-check-web-detail">-</div>
-          </div>
-          <div id="staging-check-gas" class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
-            <div class="font-semibold text-slate-200">⚙️ GAS Staging</div>
-            <div class="text-slate-300 mt-0.5" id="staging-check-gas-detail">-</div>
           </div>
         </div>
         <pre id="staging-verify-raw" class="hidden text-xs font-mono text-slate-300 bg-slate-900/90 border border-slate-800 rounded-lg p-2.5 overflow-x-auto whitespace-pre-wrap"></pre>
@@ -837,12 +833,8 @@
       </div>
 
       <div id="release-layers-status" role="status" aria-live="polite" class="hidden p-3.5 rounded-xl bg-slate-900/70 border border-slate-800 text-xs space-y-2">
-        <div class="font-bold text-white" id="release-layers-summary">Esito Release Atomica (3 Layer)</div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <div id="release-layer-gas" class="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
-            <div class="font-semibold text-slate-200">⚙️ GAS Produzione</div>
-            <div class="text-slate-300 mt-0.5" id="release-layer-gas-detail">-</div>
-          </div>
+        <div class="font-bold text-white" id="release-layers-summary">Esito Release Atomica (2 Layer)</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
           <div id="release-layer-web" class="p-2.5 rounded-lg bg-slate-950/70 border border-slate-800">
             <div class="font-semibold text-slate-200">🌐 Web Produzione</div>
             <div class="text-slate-300 mt-0.5" id="release-layer-web-detail">-</div>
@@ -1039,8 +1031,7 @@
       const checks = data.checks || {};
       const mappings = [
         ['vps', 'staging-check-vps', 'staging-check-vps-detail'],
-        ['web', 'staging-check-web', 'staging-check-web-detail'],
-        ['gas', 'staging-check-gas', 'staging-check-gas-detail']
+        ['web', 'staging-check-web', 'staging-check-web-detail']
       ];
       for (const [key, cardId, detailId] of mappings) {
         const c = checks[key] || {};
@@ -1397,12 +1388,11 @@
 
       const summaryEl = document.getElementById('release-layers-summary');
       if (summaryEl) {
-        summaryEl.textContent = res.message || (res.status === 'ok' ? 'Release completata su tutti i 3 layer.' : 'Release fallita con rollback automatico.');
+        summaryEl.textContent = res.message || (res.status === 'ok' ? 'Release completata su tutti i 2 layer.' : 'Release fallita con rollback automatico.');
         summaryEl.className = res.status === 'ok' ? 'font-bold text-emerald-400' : 'font-bold text-rose-400';
       }
 
       const mappings = [
-        ['gas', 'release-layer-gas', 'release-layer-gas-detail'],
         ['web', 'release-layer-web', 'release-layer-web-detail'],
         ['vps', 'release-layer-vps', 'release-layer-vps-detail']
       ];

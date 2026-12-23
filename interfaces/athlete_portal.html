@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="5144ac4f45c7">
+  <meta name="build-sha" content="e95c6812a086">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1083,7 +1083,7 @@
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 6px;
       text-align: center;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -1186,7 +1186,7 @@
       line-height: 1.15;
     }
     .sp-cal-pill {
-      font-size: 10px;
+      font-size: 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-weight: 600;
       white-space: nowrap;
@@ -1199,9 +1199,9 @@
     .sp-cal-pill.pill-active { color: #a7f3d0; background: rgba(16, 185, 129, 0.14); }
     .sp-cal-pill.pill-override { color: #a5f3fc; background: rgba(6, 182, 212, 0.2); }
     .sp-cal-pill.pill-fixed { color: #fde68a; background: rgba(245, 158, 11, 0.18); }
-    .sp-cal-pill.pill-rest { color: #64748b; font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .sp-cal-pill.pill-rest { color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
     .sp-cal-time {
-      font-size: 9px;
+      font-size: 12px;
       color: #94a3b8;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       margin-top: 1px;
@@ -1214,7 +1214,252 @@
     @media (min-width: 640px) {
       .sp-rep-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
-  </style>
+    /* =====================================================================
+       UI REFINEMENT v1.22.2 — Clean Apple/Strava Dark + Mobile-First
+       ===================================================================== */
+    body {
+      background: #06090e !important;
+      color: #f1f5f9;
+    }
+
+    /* Brand Watermark & Logo Badge (sincronizzati con la palette HUD scelta) */
+    .brand-watermark {
+      position: absolute;
+      top: 50%;
+      right: -38px;
+      width: 230px;
+      height: 230px;
+      transform: translateY(-50%);
+      border-radius: 50%;
+      background-image: url("assets/logo/00.jpeg");
+      background-size: 118%;
+      background-position: center;
+      opacity: 0.075;
+      filter: saturate(1.15);
+      -webkit-mask-image: radial-gradient(circle, #000 38%, transparent 70%);
+      mask-image: radial-gradient(circle, #000 38%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .brand-watermark--sm {
+      width: 150px;
+      height: 150px;
+      right: -24px;
+      opacity: 0.09;
+    }
+    .brand-logo-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background-image: url("assets/logo/00.jpeg");
+      background-size: 118%;
+      background-position: center;
+      border: 1px solid rgba(var(--ds-accent-rgb), 0.55);
+      box-shadow: 0 0 10px rgba(var(--ds-accent-rgb), 0.25);
+      flex-shrink: 0;
+    }
+    [data-hud-palette="10"] .brand-watermark, [data-hud-palette="10"] .brand-logo-badge { background-image: url("assets/logo/10.jpeg"); }
+    [data-hud-palette="20"] .brand-watermark, [data-hud-palette="20"] .brand-logo-badge { background-image: url("assets/logo/20.jpeg"); }
+    [data-hud-palette="30"] .brand-watermark, [data-hud-palette="30"] .brand-logo-badge { background-image: url("assets/logo/30.jpeg"); }
+    .brand-layer-content {
+      position: relative;
+      z-index: 1;
+    }
+    #athlete-race-day-hud > *:not(.brand-watermark) {
+      position: relative;
+      z-index: 1;
+    }
+    #header-brand-logo-btn {
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 260ms ease !important;
+    }
+    #header-brand-logo-btn:hover {
+      transform: translateY(-1px) scale(1.06);
+      box-shadow: 0 0 0 3px rgba(var(--ds-accent-rgb), 0.18), 0 0 22px rgba(var(--ds-accent-rgb), 0.45);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #header-brand-logo-btn, #header-brand-logo-btn:hover { transition: none !important; transform: none !important; }
+    }
+
+    /* Oggi/Settimana: blocchi seduta, striscia giorni, avviso richiudibile */
+    .wk-title { display: block; }
+    .wk-blocks { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+    .wk-block { --wk-c: #64748b; border-left: 4px solid var(--wk-c); border-radius: 8px; padding: 8px 10px; background: rgba(255,255,255,0.04); font-size: 0.875rem; font-weight: 600; line-height: 1.35; color: #e2e8f0; letter-spacing: 0; animation: wkIn 380ms cubic-bezier(0.22,1,0.36,1) both; animation-delay: calc(var(--wk-i, 0) * 70ms); }
+    .wk-z1 { --wk-c: #38bdf8; } .wk-z2 { --wk-c: #34d399; } .wk-z3 { --wk-c: #facc15; } .wk-z4 { --wk-c: #fb923c; } .wk-z5 { --wk-c: #f43f5e; }
+    @keyframes wkIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
+    [data-week-workout-body] .wk-blocks { display: none; }
+    [data-week-workout-body]:has([data-week-workout-extra]:not(.hidden)) .wk-blocks { display: grid; }
+    .wk-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
+    .wk-day { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 10px; border: 1px solid var(--ds-border-subtle); font-size: 12px; font-weight: 700; color: #e2e8f0; }
+    .wk-day.is-past { opacity: 0.5; }
+    .wk-day.is-today { background: var(--ds-accent); border-color: var(--ds-accent); color: var(--ds-accent-contrast); }
+    .dq-summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; gap: 6px; }
+    #ring-water-arc, #ring-readiness-arc, #ring-pmc-arc { transition: stroke-dashoffset 700ms cubic-bezier(0.22,1,0.36,1); }
+    @media (min-width: 1024px) {
+      #athlete-dashboard-section:not(.hidden) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+      #athlete-dashboard-section > * { grid-column: 1 / -1; margin-top: 0 !important; }
+      #athlete-dashboard-section > #today-health-card, #athlete-dashboard-section > #athlete-hydration-card { grid-column: span 1; }
+      #today-health-card .grid { grid-template-columns: minmax(0, 1fr); }
+      #athlete-hydration-card .grid.grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wk-block { animation: none; }
+      #ring-water-arc, #ring-readiness-arc, #ring-pmc-arc { transition: none; }
+    }
+
+    .today-rings-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .today-ring-card {
+      background: linear-gradient(160deg, #151e2b 0%, #0e141d 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32);
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .today-ring-card:hover {
+      border-color: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    .today-ring-svg {
+      width: 72px;
+      height: 72px;
+    }
+
+    @media (min-width: 640px) {
+      .today-rings-grid {
+        gap: 14px;
+      }
+      .today-ring-card {
+        padding: 18px 14px;
+      }
+      .today-ring-svg {
+        width: 84px;
+        height: 84px;
+      }
+    }
+
+    header.hud-header-themed {
+      background: rgba(10, 14, 20, 0.86) !important;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+      box-shadow: none !important;
+    }
+
+    /* Card ariose, meno bordi rigidi e meno effetto cockpit/neon */
+    .glass-card,
+    .hud-wizard-shell {
+      background: #131922 !important;
+      background-image: none !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 20px !important;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28) !important;
+    }
+
+    .garmin-metric-card {
+      background: rgba(255, 255, 255, 0.03) !important;
+      border: 1px solid rgba(255, 255, 255, 0.07) !important;
+      border-radius: 16px !important;
+      padding: 16px !important;
+      box-shadow: none !important;
+    }
+
+    .garmin-metric-card:hover {
+      border-color: rgba(255, 255, 255, 0.14) !important;
+      background: rgba(255, 255, 255, 0.045) !important;
+    }
+
+    /* Segmented Pill Navigation Bar su Desktop */
+    .portal-nav-tabs {
+      background: #111720 !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 16px !important;
+      padding: 5px !important;
+      gap: 4px !important;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.22) !important;
+    }
+
+    .portal-tab-btn {
+      border-radius: 11px !important;
+      border: 1px solid transparent !important;
+      font-weight: 600 !important;
+      letter-spacing: -0.01em !important;
+      color: #94a3b8 !important;
+      background: transparent !important;
+    }
+
+    .portal-tab-btn:hover {
+      color: #f8fafc !important;
+      background: rgba(255, 255, 255, 0.05) !important;
+    }
+
+    .portal-tab-btn.is-active {
+      background: var(--ds-accent) !important;
+      color: #0b0f14 !important;
+      border-color: transparent !important;
+      box-shadow: 0 2px 10px rgba(var(--ds-accent-rgb), 0.28) !important;
+    }
+
+    /* Gerarchia tipografica più netta sul titolo allenamento di Oggi */
+    #athlete-today-workout {
+      font-size: 1.25rem !important;
+      line-height: 1.35 !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.02em !important;
+      color: #ffffff !important;
+    }
+
+    /* Mobile-First (<= 639px): header snello, niente tab bar doppia in alto */
+    @media (max-width: 639px) {
+      #portal-nav-tabs {
+        display: none !important;
+      }
+      header.hud-header-themed > div {
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+      }
+      #athlete-main-content {
+        padding-top: 14px !important;
+        gap: 14px !important;
+      }
+      .glass-card,
+      .hud-wizard-shell {
+        padding: 16px !important;
+        border-radius: 18px !important;
+      }
+    }
+  
+    /* Secondo giro mobile */
+    .m-fold-btn { display: none; }
+    @media (max-width: 639px) {
+      .m-scroll-row { flex-wrap: nowrap !important; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .m-scroll-row::-webkit-scrollbar { display: none; }
+      .m-scroll-row > * { flex: 0 0 auto; white-space: nowrap; }
+      #week-actions { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+      #week-actions > button { justify-content: center; }
+      #btn-open-weekly-planning-modal { grid-column: 1 / -1; order: -1; }
+      #weekly-plan-badge { display: none; }
+      .m-fold-btn { display: flex; width: 100%; min-height: 48px; align-items: center; justify-content: space-between; gap: 8px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(148,163,184,.22); background: #10151c; color: #e2e8f0; font-size: 13px; font-weight: 600; }
+      .m-fold-btn::after { content: "+"; font-size: 18px; }
+      .m-fold-btn[aria-expanded="true"]::after { content: "−"; }
+      .m-fold-btn[aria-expanded="false"] + [data-m-fold] { display: none !important; }
+      #garmin-metrics-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+      #garmin-metrics-grid > * { padding: 12px; min-width: 0; overflow: hidden; overflow-wrap: anywhere; }
+      #athlete-notif-live-summary > div.rounded-xl { padding: 12px; }
+    }
+    @media (min-width: 640px) { #water-more > summary { justify-content: flex-start; } }
+</style>
 </head>
 <body class="bg-brand-dark text-slate-100 min-h-screen flex flex-col antialiased">
 
@@ -1373,7 +1618,7 @@
 
       <nav class="flex-1 py-4 space-y-5" aria-label="Menu completo comandi atleta">
         <div class="space-y-1.5">
-          <div class="hud-drawer-group-title">01 // Allenamento &amp; Gare</div>
+          <div class="hud-drawer-group-title">Allenamento &amp; Gare</div>
           <button type="button" data-drawer-tab="dashboard" onclick="navigateFromDrawer('dashboard')" class="hud-drawer-item is-active">
             <span class="flex items-center gap-2.5 min-w-0">
               <span aria-hidden="true">⚡</span>
@@ -1401,7 +1646,7 @@
         </div>
 
         <div class="space-y-1.5">
-          <div class="hud-drawer-group-title">02 // Telemetria &amp; Profilo</div>
+          <div class="hud-drawer-group-title">Telemetria &amp; Profilo</div>
           <button type="button" data-drawer-tab="garmin" onclick="navigateFromDrawer('garmin')" class="hud-drawer-item">
             <span class="flex items-center gap-2.5 min-w-0">
               <span aria-hidden="true">⌚</span>
@@ -1450,7 +1695,7 @@
         </div>
 
         <div class="space-y-1.5">
-          <div class="hud-drawer-group-title">03 // Stagione, Carichi &amp; Impostazioni</div>
+          <div class="hud-drawer-group-title">Stagione, Carichi &amp; Impostazioni</div>
           <button type="button" data-drawer-tab="vacations" onclick="navigateFromDrawer('vacations')" class="hud-drawer-item">
             <span class="flex items-center gap-2.5 min-w-0">
               <span aria-hidden="true">🏖️</span>
@@ -1514,7 +1759,7 @@
         </div>
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[rgba(var(--ds-accent-rgb),0.1)] border border-[rgba(var(--ds-accent-rgb),0.3)] text-[var(--ds-accent)] text-xs font-mono font-bold uppercase tracking-widest">
           <span class="w-2 h-2 rounded-full bg-[var(--ds-accent)] animate-pulse" aria-hidden="true"></span>
-          <span>AUTH HUD // 2FA TELEGRAM</span>
+          <span>Accesso Sicuro 2FA</span>
         </div>
         <h2 id="auth-modal-title" class="text-xl font-bold tracking-tight text-white">Accesso Portale Atleta</h2>
         <p class="text-xs text-slate-300">Autenticazione sicura a due fattori tramite bot Telegram ufficiale.</p>
@@ -1623,9 +1868,6 @@
     <!-- TAB 1: DASHBOARD DEL GIORNO -->
     <section id="athlete-dashboard-section" role="tabpanel" aria-labelledby="tab-btn-dashboard" class="portal-tab-panel space-y-6">
 
-      <!-- ALERT QUALITA DATI (GARE SENZA KM/D+ O BUDGET INSUFFICIENTE) -->
-      <div id="athlete-data-quality-banner" class="hidden rounded-2xl p-4 bg-amber-500/10 border border-amber-500/40 text-xs text-amber-100 space-y-2" role="alert"></div>
-
       <!-- TODAY GLANCE CARD -->
       <div id="today-workout-card" class="glass-card glass-card--themed rounded-2xl p-6 border border-[var(--ds-border-subtle)] border-l-4 border-l-[var(--ds-accent)] shadow-[var(--ds-glow-soft)] relative overflow-hidden">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
@@ -1644,7 +1886,7 @@
         </div>
 
         <!-- RACE DAY HUD (visibile il giorno della gara A/B o alla vigilia) -->
-        <div id="athlete-race-day-hud" class="hidden mb-4 rounded-xl bg-gradient-to-br from-amber-500/15 via-[#10151c] to-emerald-500/10 border border-amber-400/45 p-4 space-y-3"></div>
+        <div id="athlete-race-day-hud" class="hidden relative overflow-hidden mb-4 rounded-xl bg-gradient-to-br from-amber-500/15 via-[#10151c] to-emerald-500/10 border border-amber-400/45 p-4 space-y-3"></div>
 
         <div class="bg-[#10151c]/80 p-4 rounded-xl border border-brand-border mb-4">
           <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
@@ -1675,6 +1917,40 @@
             <div class="text-slate-300">• 400 ml d'acqua (~55 min prima della seduta) per arrivare ben idratato.</div>
           </div>
         </div>
+      </div>
+
+      <!-- ALERT QUALITA DATI (GARE SENZA KM/D+ O BUDGET INSUFFICIENTE) -->
+      <div id="athlete-data-quality-banner" class="hidden rounded-2xl p-4 bg-amber-500/10 border border-amber-500/40 text-xs text-amber-100 space-y-2" role="alert"></div>
+
+      <!-- ANELLI CIRCOLARI OGGI (WHOOP / APPLE FITNESS DARK) -->
+      <div id="today-visual-rings" class="today-rings-grid" aria-label="Riepilogo rapido prontezza, idratazione e forma">
+        <div class="today-ring-card">
+          <svg class="today-ring-svg" viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"></circle>
+            <circle id="ring-readiness-arc" cx="40" cy="40" r="32" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="40" transform="rotate(-90 40 40)"></circle>
+            <text id="ring-readiness-val" x="40" y="44" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">--</text>
+          </svg>
+          <div class="text-xs font-bold text-white uppercase tracking-wide">Prontezza</div>
+          <div id="ring-readiness-sub" class="text-xs text-slate-400 truncate w-full">Semaforo oggi</div>
+        </div>
+        <div class="today-ring-card">
+          <svg class="today-ring-svg" viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"></circle>
+            <circle id="ring-water-arc" cx="40" cy="40" r="32" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)"></circle>
+            <text id="ring-water-val" x="40" y="44" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">0%</text>
+          </svg>
+          <div class="text-xs font-bold text-white uppercase tracking-wide">Idratazione</div>
+          <div id="ring-water-sub" class="text-xs text-slate-400 truncate w-full">0.0 / 2.5 L</div>
+        </div>
+        <button type="button" onclick="switchPortalTab('stats')" class="today-ring-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-accent)]">
+          <svg class="today-ring-svg" viewBox="0 0 80 80" aria-hidden="true">
+            <circle cx="40" cy="40" r="32" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="7"></circle>
+            <circle id="ring-pmc-arc" cx="40" cy="40" r="32" fill="none" stroke="#a855f7" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)"></circle>
+            <text id="ring-pmc-val" x="40" y="44" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">--</text>
+          </svg>
+          <div class="text-xs font-bold text-white uppercase tracking-wide">Fitness</div>
+          <div id="ring-pmc-sub" class="text-xs text-slate-400 truncate w-full">Curva PMC →</div>
+        </button>
       </div>
 
       <!-- STATO SALUTE & PRONTEZZA CARD (VISIBILE COME L'ACQUA) -->
@@ -1805,9 +2081,6 @@
             <button type="button" onclick="logWater(200)" aria-label="Registra 200 millilitri d'acqua (Bicchiere)" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs">
               <span>🥛</span> <span>+200 ml (Bicchiere)</span>
             </button>
-            <button type="button" onclick="logWater(350)" aria-label="Registra 350 millilitri d'acqua" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs">
-              <span>🥤</span> <span>+350 ml</span>
-            </button>
             <button type="button" onclick="logWater(500)" aria-label="Registra 500 millilitri d'acqua (Bottiglietta)" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs">
               <span>🍼</span> <span>+500 ml (Bottiglietta)</span>
             </button>
@@ -1817,13 +2090,21 @@
             <button type="button" onclick="logWater(0, true)" aria-label="Registra una tazzina di caffè" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs text-[#f3d87a] border-[#d4af37]/40">
               <span>☕</span> <span>+1 Caffè</span>
             </button>
+          </div>
+          <details id="water-more" class="m-fold-native mt-2">
+            <summary class="min-h-[44px] flex items-center justify-center text-xs font-semibold text-slate-300 cursor-pointer">Altro (350 ml, quantità libera, azzera)</summary>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="logWater(350)" aria-label="Registra 350 millilitri d'acqua" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs">
+              <span>🥤</span> <span>+350 ml</span>
+            </button>
             <button type="button" onclick="openCustomWaterModal()" aria-label="Inserisci quantitativo personalizzato d'acqua in millilitri" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs text-[#2dd4bf] border-[#2dd4bf]/40">
               <span>✍️</span> <span>Scrivi ml</span>
             </button>
-            <button type="button" onclick="resetWater()" aria-label="Azzera idratazione odierna" class="btn-tactical btn-tactical--secondary min-h-[44px] col-span-2 sm:col-span-2 px-2 py-2.5 text-xs text-red-300 border-red-500/35 hover:border-red-400/60">
+            <button type="button" onclick="resetWater()" aria-label="Azzera idratazione odierna" class="btn-tactical btn-tactical--secondary min-h-[44px] px-2 py-2.5 text-xs text-red-300 border-red-500/35 hover:border-red-400/60">
               <span>🔄</span> <span>Reset</span>
             </button>
-          </div>
+            </div>
+          </details>
         </div>
 
         <!-- IMPOSTAZIONI ACQUA, TARGET DINAMICO & ORARI PROMEMORIA -->
@@ -1981,18 +2262,18 @@
           </h3>
           <p id="athlete-weekly-range" class="text-xs text-slate-300">Settimana attiva: --</p>
         </div>
-        <div class="flex items-center flex-wrap gap-2">
+        <div id="week-actions" class="flex items-center flex-wrap gap-2">
           <button type="button" id="btn-toggle-week-schedule-cal" onclick="toggleWeekScheduleCalendar()" aria-expanded="false" aria-controls="week-schedule-calendar-wrap" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs font-semibold shrink-0 text-cyan-300 border-cyan-500/40 hover:border-cyan-400">
             <i class="fa-regular fa-calendar-days" aria-hidden="true"></i>
-            <span>📅 Calendario &amp; Ripetizioni</span>
+            <span>Calendario</span>
           </button>
           <button type="button" id="btn-export-athlete-ics" onclick="downloadAthleteCalendarIcs()" aria-label="Esporta calendario allenamenti in formato iCalendar .ics" class="btn-tactical btn-tactical--secondary min-h-[44px] px-3 py-2 text-xs font-semibold shrink-0">
             <i class="fa-solid fa-calendar-plus" aria-hidden="true"></i>
-            <span>📆 Esporta .ics</span>
+            <span>Esporta .ics</span>
           </button>
           <button type="button" id="btn-open-weekly-planning-modal" onclick="openWeeklyPlanningModal()" class="btn-tactical btn-tactical--primary min-h-[44px] px-4 py-2 text-xs font-bold shrink-0">
             <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
-            <span>🗓️ Pianifica Settimana Entrante &amp; Dolori</span>
+            <span>Pianifica settimana e dolori</span>
           </button>
           <span id="weekly-plan-badge" class="px-2.5 py-1 text-xs font-semibold bg-[rgba(var(--ds-accent-rgb),0.1)] text-[var(--ds-accent)] border border-[rgba(var(--ds-accent-rgb),0.3)] rounded-lg">
             Settimana --
@@ -2084,11 +2365,11 @@
         </div>
         <button type="button" id="add-race-btn" onclick="openRaceModal()" aria-label="Aggiungi una nuova gara" class="btn-tactical btn-tactical--primary px-4 py-2 text-xs shrink-0">
           <i class="fa-solid fa-plus" aria-hidden="true"></i>
-          <span>+ Nuova Gara</span>
+          <span>Nuova Gara</span>
         </button>
       </div>
 
-      <div id="athlete-races-filters" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtra gare per stato">
+      <div id="athlete-races-filters" class="m-scroll-row flex flex-wrap items-center gap-2" role="group" aria-label="Filtra gare per stato">
         <button type="button" data-race-filter="all" onclick="setRaceFilter('all')" aria-pressed="true" class="filter-chip btn-tactical btn-tactical--primary min-h-[44px] px-3 py-2 text-xs">
           <span>Tutte</span>
         </button>
@@ -2103,7 +2384,7 @@
         </button>
       </div>
 
-      <div id="athlete-races-type-filters" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtra gare per tipologia">
+      <div id="athlete-races-type-filters" class="m-scroll-row flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtra gare per tipologia">
         <!-- Popolato dinamicamente da renderRaceTypeFilters -->
       </div>
 
@@ -2127,21 +2408,21 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
           <div class="space-y-1">
-            <label for="rpl-utmb" class="block text-[11px] font-semibold text-slate-400">⛰️ Link Profilo UTMB Index (lettura automatica)</label>
+            <label for="rpl-utmb" class="block text-xs font-semibold text-slate-400">⛰️ Link Profilo UTMB Index (lettura automatica)</label>
             <input type="url" id="rpl-utmb" placeholder="https://utmb.world/runner/..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl">
           </div>
           <div class="space-y-1">
-            <label for="rpl-hyrox" class="block text-[11px] font-semibold text-slate-400">🔥 Link Profilo HYROX / Hyresult (lettura automatica)</label>
+            <label for="rpl-hyrox" class="block text-xs font-semibold text-slate-400">🔥 Link Profilo HYROX / Hyresult (lettura automatica)</label>
             <input type="url" id="rpl-hyrox" placeholder="https://www.hyresult.com/athlete/..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl">
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
           <div class="space-y-1">
-            <label for="rpl-itra-paste" class="block text-[11px] font-semibold text-cyan-200">📋 Incolla tabella gare ITRA / TORX</label>
+            <label for="rpl-itra-paste" class="block text-xs font-semibold text-cyan-200">📋 Incolla tabella gare ITRA / TORX</label>
             <textarea id="rpl-itra-paste" rows="3" placeholder="Copia e incolla qui la tabella dal tuo profilo ITRA (incluse gare TORX, Cervino, ecc.)..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl font-mono"></textarea>
           </div>
           <div class="space-y-1">
-            <label for="rpl-spartan-paste" class="block text-[11px] font-semibold text-amber-200">🛡️ Incolla tabella gare Spartan</label>
+            <label for="rpl-spartan-paste" class="block text-xs font-semibold text-amber-200">🛡️ Incolla tabella gare Spartan</label>
             <textarea id="rpl-spartan-paste" rows="3" placeholder="Copia e incolla qui la tabella dal tuo profilo Spartan per calcolare il tuo tempo reale sugli ostacoli..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl font-mono"></textarea>
           </div>
         </div>
@@ -2951,7 +3232,7 @@
                   </p>
                 </div>
                 <div class="inline-flex items-center gap-1.5 shrink-0 self-start sm:self-auto">
-                  <button type="button" onclick="jumpScheduleCalendarToday()" class="min-h-[34px] px-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-brand-border text-[11px] font-semibold transition">Oggi</button>
+                  <button type="button" onclick="jumpScheduleCalendarToday()" class="min-h-[34px] px-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-brand-border text-xs font-semibold transition">Oggi</button>
                   <div class="inline-flex items-center rounded-lg bg-[#0d1117] border border-brand-border p-0.5">
                     <button type="button" id="btn-sp-cal-prev" onclick="shiftScheduleCalendarMonth(-1)" aria-label="Mese precedente" class="min-h-[30px] min-w-[30px] rounded-md hover:bg-slate-800 text-slate-300 hover:text-white text-xs transition flex items-center justify-center"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                     <span id="sp-cal-month-label" class="min-w-[122px] px-2 text-center text-xs font-bold text-white tracking-wide">--</span>
@@ -2966,7 +3247,7 @@
                   <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span class="is-weekend">Sab</span><span class="is-weekend">Dom</span>
                 </div>
                 <div id="sp-cal-grid" class="sp-cal-grid"></div>
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t border-slate-800/70 text-[11px] text-slate-400">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t border-slate-800/70 text-xs text-slate-400">
                   <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Settimana Tipo</span>
                   <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Eccezione / Stagione</span>
                   <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-600"></span>Riposo</span>
@@ -2990,7 +3271,7 @@
                     <input type="checkbox" id="sp-cal-enabled" checked onchange="onScheduleCalendarEnabledChange()" class="w-4 h-4 rounded accent-emerald-500">
                     <div>
                       <span class="block text-xs font-bold text-white">Giorno di allenamento attivo</span>
-                      <span class="block text-[11px] text-slate-400">Deseleziona per impostare Riposo in questa data/periodo</span>
+                      <span class="block text-xs text-slate-400">Deseleziona per impostare Riposo in questa data/periodo</span>
                     </div>
                   </div>
                 </label>
@@ -2998,15 +3279,15 @@
                 <!-- Dettagli orario, durata, disciplina -->
                 <div id="sp-cal-fields-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs transition-opacity">
                   <div class="space-y-1">
-                    <label for="sp-cal-time" class="block text-[11px] font-semibold text-slate-400">Orario preferito</label>
+                    <label for="sp-cal-time" class="block text-xs font-semibold text-slate-400">Orario preferito</label>
                     <input type="time" id="sp-cal-time" value="18:30" class="auth-hud-input py-2 px-3 text-xs font-mono w-full rounded-xl">
                   </div>
                   <div class="space-y-1">
-                    <label for="sp-cal-dur" class="block text-[11px] font-semibold text-slate-400">Durata massima (min)</label>
+                    <label for="sp-cal-dur" class="block text-xs font-semibold text-slate-400">Durata massima (min)</label>
                     <input type="number" id="sp-cal-dur" min="15" max="720" step="5" value="60" class="auth-hud-input py-2 px-3 text-xs font-mono w-full rounded-xl">
                   </div>
                   <div class="space-y-1">
-                    <label for="sp-cal-disc" class="block text-[11px] font-semibold text-slate-400">Disciplina del giorno</label>
+                    <label for="sp-cal-disc" class="block text-xs font-semibold text-slate-400">Disciplina del giorno</label>
                     <select id="sp-cal-disc" aria-label="Disciplina del giorno" class="auth-hud-input py-2 px-3 text-xs w-full rounded-xl">
                       <option value="">Auto (decide il motore)</option>
                       <option value="Palestra">🏋️ Solo Palestra</option>
@@ -3018,14 +3299,14 @@
                     </select>
                   </div>
                   <div class="space-y-1">
-                    <label for="sp-cal-fixed" class="block text-[11px] font-semibold text-slate-400">Attività esterna fissa (opzionale)</label>
+                    <label for="sp-cal-fixed" class="block text-xs font-semibold text-slate-400">Attività esterna fissa (opzionale)</label>
                     <input type="text" id="sp-cal-fixed" maxlength="40" placeholder="es. Pilates, Calcetto, Yoga" aria-label="Attività esterna fissa opzionale" class="auth-hud-input py-2 px-3 text-xs w-full rounded-xl">
                   </div>
                 </div>
 
                 <!-- Segmented control ripetizione -->
                 <div class="space-y-2 pt-1">
-                  <span class="block text-[11px] font-semibold text-slate-400">Come applicare questa modifica?</span>
+                  <span class="block text-xs font-semibold text-slate-400">Come applicare questa modifica?</span>
                   <select id="sp-cal-repeat" onchange="onScheduleCalendarRepeatChange()" aria-label="Opzione ripetizione" class="hidden">
                     <option value="weekly_until">Ogni settimana fino al...</option>
                     <option value="single">Solo questa data</option>
@@ -3456,7 +3737,7 @@
           <div id="garmin-connect-feedback" class="text-xs text-slate-300 min-h-[20px]"></div>
           <button type="button" id="garmin-submit-connect-btn" onclick="submitAthleteGarminConnect()" class="btn-tactical btn-tactical--primary px-5 py-2.5 text-xs font-bold shrink-0">
             <i class="fa-solid fa-link" aria-hidden="true"></i>
-            <span>🔗 Collega Account Garmin</span>
+            <span>Collega Account Garmin</span>
           </button>
         </div>
       </div>
@@ -3583,7 +3864,7 @@
             </h3>
             <p class="text-xs text-slate-400 mt-0.5">Calcolate automaticamente sulle tue uscite reali (finestra adattiva 3 → 6 → 12 mesi) — usate per i tempi dei trail e le stime di gara.</p>
           </div>
-          <span id="athlete-pace-elevation-meta" class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-800/90 text-slate-300 border border-slate-700 self-start sm:self-auto shrink-0">0 uscite</span>
+          <span id="athlete-pace-elevation-meta" class="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-800/90 text-slate-300 border border-slate-700 self-start sm:self-auto shrink-0">0 uscite</span>
         </div>
         <div id="athlete-pace-elevation-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
       </div>
@@ -3609,7 +3890,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
           <div>
             <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#2dd4bf]/15 border border-[#2dd4bf]/35 text-[#2dd4bf] text-xs font-mono font-bold uppercase tracking-wider mb-1.5">
-              <span>ROLLING WINDOW // /settimana</span>
+              <span>ROLLING WINDOW</span>
             </div>
             <h3 class="text-lg font-bold text-white flex items-center gap-2">
               <span aria-hidden="true">📅</span>
@@ -3646,7 +3927,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
           <div>
             <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[#d4af37]/15 border border-[#d4af37]/40 text-[#f3d87a] text-xs font-mono font-bold uppercase tracking-wider mb-1.5">
-              <span>BODY TELEMETRY // /peso</span>
+              <span>BODY TELEMETRY</span>
             </div>
             <h3 class="text-lg font-bold text-white flex items-center gap-2">
               <span aria-hidden="true">⚖️</span>
@@ -3708,7 +3989,7 @@
       <div class="hud-wizard-shell rounded-2xl p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
           <div>
-            <div class="text-xs font-mono uppercase tracking-wider text-amber-300">NUTRITION &amp; TRAIL FUELING // /dieta</div>
+            <div class="text-xs font-mono uppercase tracking-wider text-amber-300">NUTRITION &amp; TRAIL FUELING</div>
             <h2 class="text-lg font-bold text-white flex items-center gap-2 mt-0.5">
               <span>🥗 Dieta Personalizzata &amp; Nutrizione Trail</span>
               <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-xs font-mono uppercase text-amber-200">Premium</span>
@@ -3723,7 +4004,7 @@
         <div id="nut-sec-trail-box" class="hidden p-4 rounded-xl bg-teal-500/10 border border-teal-400/35 text-xs text-teal-100 space-y-2"></div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <form onsubmit="submitNutritionTargetForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
+          <form data-m-fold="Obiettivo e intolleranze" onsubmit="submitNutritionTargetForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
             <h3 class="text-xs font-bold uppercase tracking-wider text-amber-300">Obiettivo, Intolleranze &amp; Carboidrati Trail</h3>
             <div class="grid grid-cols-2 gap-2 text-xs">
               <label class="space-y-1">
@@ -3752,7 +4033,7 @@
             <button type="submit" class="btn-tactical btn-tactical--primary px-4 py-2 text-xs min-h-[44px]">Salva Impostazioni Dieta</button>
           </form>
 
-          <form onsubmit="submitManualFoodForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
+          <form data-m-fold="Aggiungi un pasto" onsubmit="submitManualFoodForm(event)" class="p-4 rounded-xl bg-[#10151c] border border-brand-border space-y-3">
             <h3 class="text-xs font-bold uppercase tracking-wider text-teal-300">Aggiungi Pasto Manuale (o usa 🎙️ /dieta su Telegram)</h3>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
               <select id="food-meal-type" aria-label="Tipo di pasto" class="auth-hud-input py-1.5 px-2 text-xs">
@@ -3781,7 +4062,7 @@
           <div id="nut-weekly-plan-meals" class="space-y-3 text-xs"></div>
         </div>
 
-        <div class="space-y-3 p-4 rounded-xl bg-[#10151c] border border-brand-border">
+        <div data-m-fold="Lista della spesa" class="space-y-3 p-4 rounded-xl bg-[#10151c] border border-brand-border">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h3 class="text-xs font-bold uppercase tracking-wider text-teal-300">🛒 Lista della Spesa Settimanale</h3>
@@ -3832,7 +4113,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
           <div>
             <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-purple-500/15 border border-purple-400/40 text-purple-300 text-xs font-mono font-bold uppercase tracking-wider mb-1.5">
-              <span>RECOVERY &amp; BREAKS // /ferie</span>
+              <span>RECOVERY &amp; BREAKS</span>
             </div>
             <h3 id="athlete-vacations-heading" class="text-lg font-bold text-white flex items-center gap-2 flex-wrap">
               <span aria-hidden="true">🏖️</span>
@@ -3858,7 +4139,7 @@
           </div>
         </div>
 
-        <div id="athlete-vacations-filters" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filtra periodi di ferie per stato">
+        <div id="athlete-vacations-filters" class="m-scroll-row flex flex-wrap items-center gap-2" role="group" aria-label="Filtra periodi di ferie per stato">
           <button type="button" data-vacation-filter="all" onclick="setVacationFilter('all')" aria-pressed="true" class="btn-tactical btn-tactical--primary min-h-[44px] px-3 py-2 text-xs">
             <span>Tutte</span>
           </button>
@@ -3898,7 +4179,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
           <div>
             <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[rgba(var(--ds-accent-rgb),0.15)] border border-[rgba(var(--ds-accent-rgb),0.4)] text-[var(--ds-accent)] text-xs font-mono font-bold uppercase tracking-wider mb-1.5">
-              <span>PERFORMANCE REPORT // /report</span>
+              <span>Performance &amp; Carichi</span>
             </div>
             <h3 class="text-lg font-bold text-white flex items-center gap-2">
               <span aria-hidden="true">📈</span>
@@ -3944,7 +4225,7 @@
             <div id="stats-pmc-badges" class="flex flex-wrap gap-1.5 text-xs font-mono"></div>
           </div>
           <div id="stats-pmc-chart" class="w-full overflow-x-auto"></div>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-300 pt-1">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300 pt-1">
             <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5 bg-cyan-400"></span><strong class="text-cyan-300">Fitness (CTL)</strong>: forma 42gg <span class="text-slate-400">(tratteggiata = proiezione)</span></span>
             <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5 bg-amber-400"></span><strong class="text-amber-300">Fatica (ATL)</strong>: carico ultimi 7gg</span>
             <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5 bg-emerald-400"></span><strong class="text-emerald-300">Forma (TSB)</strong>: freschezza (Fitness − Fatica)</span>
@@ -3956,7 +4237,7 @@
               <p>• <strong class="text-cyan-300">Fitness (CTL)</strong>: è il tuo “motore” costruito nelle ultime 6 settimane. Più sale in modo graduale, più sei allenato.</p>
               <p>• <strong class="text-amber-300">Fatica (ATL)</strong>: è quanto ti sei stancato negli ultimi 7 giorni. Sale nei blocchi di carico e scende negli scarichi.</p>
               <p>• <strong class="text-emerald-300">Forma / Freschezza (TSB = CTL − ATL)</strong>: indica come arrivano le gambe oggi:</p>
-              <ul class="pl-4 space-y-0.5 text-[11px] text-slate-300">
+              <ul class="pl-4 space-y-0.5 text-xs text-slate-300">
                 <li><span class="font-mono text-emerald-300">+15 o più</span> → <strong>Picco Gara</strong> (gambe brillanti dopo il Taper, ideale il giorno della gara A).</li>
                 <li><span class="font-mono text-cyan-300">+2 / +14</span> → <strong>Fresco / Recupero</strong> (scarico riuscito, pronto a ripartire).</li>
                 <li><span class="font-mono text-amber-300">-10 / -25</span> → <strong>Carico Ottimale</strong> (zona produttiva in cui il motore cresce).</li>
@@ -3980,15 +4261,18 @@
         </div>
 
         <!-- B3: Report Mensile (Monthly Wrapped) -->
-        <div id="stats-monthly-wrapped-panel" class="rounded-xl bg-gradient-to-br from-[rgba(var(--ds-accent-rgb),0.12)] via-[#10151c] to-cyan-500/10 border border-[rgba(var(--ds-accent-rgb),0.35)] p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
+        <div id="stats-monthly-wrapped-panel" class="relative overflow-hidden rounded-xl bg-gradient-to-br from-[rgba(var(--ds-accent-rgb),0.12)] via-[#10151c] to-cyan-500/10 border border-[rgba(var(--ds-accent-rgb),0.35)] p-4 space-y-3">
+          <div class="brand-layer-content flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="brand-logo-badge" aria-hidden="true"></span>
+              <div>
               <h4 id="stats-wrapped-title" class="text-sm font-bold text-white">🗓️ Monthly Wrapped</h4>
               <p class="text-xs text-slate-300">Bilancio del mese appena concluso (volumi, aderenza, CTL e record).</p>
+              </div>
             </div>
             <button type="button" onclick="copyMonthlyWrappedSummary()" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">📋 Copia riepilogo</button>
           </div>
-          <div id="stats-wrapped-content" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+          <div id="stats-wrapped-content" class="brand-layer-content grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
         </div>
       </div>
     </section>
@@ -3999,7 +4283,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
           <div>
             <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[rgba(var(--ds-accent-rgb),0.15)] border border-[rgba(var(--ds-accent-rgb),0.4)] text-[var(--ds-accent)] text-xs font-mono font-bold uppercase tracking-wider mb-1.5">
-              <span>COMMS PREFERENCES // /notifiche</span>
+              <span>Preferenze Notifiche</span>
             </div>
             <h3 class="text-lg font-bold text-white flex items-center gap-2">
               <span aria-hidden="true">🔔</span>
@@ -4144,7 +4428,7 @@
       <div class="hud-wizard-shell rounded-2xl p-6 space-y-5">
         <div class="border-b border-brand-border pb-4">
           <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-[rgba(var(--ds-accent-rgb),0.15)] border border-[rgba(var(--ds-accent-rgb),0.4)] text-[var(--ds-accent)] text-xs font-mono font-bold uppercase tracking-wider mb-1.5">
-            <span>SUPPORT DESK // /support</span>
+            <span>SUPPORT DESK</span>
           </div>
           <h3 class="text-lg font-bold text-white flex items-center gap-2">
             <span aria-hidden="true">🆘</span>
@@ -4337,8 +4621,8 @@
       <div class="flex items-start justify-between gap-3 pb-3 border-b border-brand-border">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">Roadbook Gara</span>
-            <span id="rb-gpx-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Split stimati</span>
+            <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">Roadbook Gara</span>
+            <span id="rb-gpx-badge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">Split stimati</span>
           </div>
           <h3 id="rb-modal-title" class="text-lg font-bold text-white mt-1 truncate">Pianificazione Gara</h3>
           <p id="rb-modal-sub" class="text-xs text-slate-400">Calcolato sulle tue 4 soglie passo/dislivello reali + fatica progressiva + ristori.</p>
@@ -4374,7 +4658,7 @@
       <!-- Vista Desktop: Tabella Roadbook ariosa e leggibile -->
       <div class="hidden sm:block overflow-x-auto rounded-xl border border-slate-800 bg-[#0b1017]">
         <table class="w-full text-left text-xs">
-          <thead class="bg-slate-900/95 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+          <thead class="bg-slate-900/95 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800">
             <tr>
               <th class="px-3 py-2.5">Tratto / Ristoro</th>
               <th class="px-2.5 py-2.5 font-mono">Distanza</th>
@@ -4394,7 +4678,7 @@
       <details id="rb-config-panel" class="rounded-xl bg-[#0b1017] border border-brand-border/80 p-3.5">
         <summary class="cursor-pointer text-xs font-bold text-slate-200 flex items-center justify-between select-none">
           <span>⚙️ Modifica Orario Partenza, GPX, Link UTMB &amp; Ristori</span>
-          <span class="text-[11px] font-normal text-slate-400">Tocca per aprire / chiudere</span>
+          <span class="text-xs font-normal text-slate-400">Tocca per aprire / chiudere</span>
         </summary>
         <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-3">
           <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center pb-2.5 border-b border-slate-800/80">
@@ -4407,19 +4691,19 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end text-xs">
             <div class="space-y-1">
-              <label for="rb-start-time" class="block text-[11px] font-semibold text-slate-400">Orario Partenza</label>
+              <label for="rb-start-time" class="block text-xs font-semibold text-slate-400">Orario Partenza</label>
               <input type="time" id="rb-start-time" value="06:00" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
             </div>
             <div class="space-y-1">
-              <label for="rb-aid-stop" class="block text-[11px] font-semibold text-slate-400">Sosta media ristori (min)</label>
+              <label for="rb-aid-stop" class="block text-xs font-semibold text-slate-400">Sosta media ristori (min)</label>
               <input type="number" id="rb-aid-stop" min="0" max="60" step="1" value="5" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
             </div>
             <div class="space-y-1">
-              <label for="rb-finish-cutoff" class="block text-[11px] font-semibold text-slate-400">Cancello Traguardo (opz.)</label>
+              <label for="rb-finish-cutoff" class="block text-xs font-semibold text-slate-400">Cancello Traguardo (opz.)</label>
               <input type="time" id="rb-finish-cutoff" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
             </div>
             <div class="flex items-center gap-1.5">
-              <input type="file" id="rb-gpx-file" accept=".gpx,application/gpx+xml,text/xml" class="hidden" onchange="onRoadbookGpxFileSelected(this)">
+              <input type="file" id="rb-gpx-file" aria-label="Carica il file GPX del percorso" accept=".gpx,application/gpx+xml,text/xml" class="hidden" onchange="onRoadbookGpxFileSelected(this)">
               <button type="button" onclick="document.getElementById('rb-gpx-file')?.click()" class="min-h-[36px] flex-1 px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-500/45 font-semibold text-xs transition inline-flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i><span>Carica .gpx</span>
               </button>
@@ -4983,7 +5267,7 @@
 
   <!-- FOOTER -->
   <footer class="border-t border-brand-border py-4 text-center text-xs text-slate-300 bg-brand-dark">
-    <p>Portale Personale Atleta • Coaching HYROX & UTMB con Coach • 100% 0-Token Policy</p>
+    <p>Portale Personale Atleta • Coaching HYROX & UTMB con Coach</p>
   </footer>
 
   <!-- TOAST CONTAINER (A11Y ARIA-LIVE) -->
@@ -5161,9 +5445,13 @@
     function lockPortalUI() {
       const main = document.getElementById("athlete-main-content");
       const modal = document.getElementById("athlete-auth-modal");
+      const mobileNav = document.getElementById("portal-mobile-bottom-nav");
       if (main) {
         main.classList.add("hidden");
         main.setAttribute("inert", "");
+      }
+      if (mobileNav) {
+        mobileNav.classList.add("hidden");
       }
       if (modal) {
         modal.classList.remove("hidden");
@@ -5174,15 +5462,31 @@
     function unlockPortalUI() {
       const main = document.getElementById("athlete-main-content");
       const modal = document.getElementById("athlete-auth-modal");
+      const mobileNav = document.getElementById("portal-mobile-bottom-nav");
       if (main) {
         main.classList.remove("hidden");
         main.removeAttribute("inert");
+      }
+      if (mobileNav) {
+        mobileNav.classList.remove("hidden");
       }
       if (modal) {
         modal.classList.add("hidden");
       }
       window.removeEventListener("keydown", trapEscapeAuth);
       applyHashRoute(true);
+    }
+
+    function syncMobileBottomNavActive(tabKey) {
+      const mobileNav = document.getElementById("portal-mobile-bottom-nav");
+      if (!mobileNav) return;
+      const items = mobileNav.querySelectorAll("[data-mobile-tab]");
+      for (let i = 0; i < items.length; i++) {
+        const el = items[i];
+        const isMatch = el.getAttribute("data-mobile-tab") === tabKey;
+        el.classList.toggle("is-active", isMatch);
+        el.setAttribute("aria-current", isMatch ? "page" : "false");
+      }
     }
 
     function startAthleteOtpResendCountdown(seconds = 60) {
@@ -6204,8 +6508,13 @@
       if (typeof renderAdvancedPerformancePanels === "function") {
         renderAdvancedPerformancePanels(data);
       }
+      if (typeof renderTodayVisualRings === "function") {
+        renderTodayVisualRings(data);
+      }
       if (workoutEl) {
         workoutEl.textContent = data.today_workout || "Riposo o sessione libera";
+        const blocksHtml = formatWorkoutBlocksHtml(data.today_workout);
+        if (blocksHtml) workoutEl.innerHTML = blocksHtml;
       }
 
       const subdetailEl = document.getElementById("athlete-workout-subdetail");
@@ -6235,7 +6544,8 @@
       const healthVasDetail = document.getElementById("health-vas-detail");
       const healthVasNotes = document.getElementById("health-vas-notes");
 
-      const rStatus = (data.readiness && data.readiness.status) ? String(data.readiness.status).toUpperCase() : "";
+      const rRaw = data.readiness ? String(data.readiness.semaforo || data.readiness.status || "").toUpperCase() : "";
+      const rStatus = ["VERDE", "GREEN", "GIALLO", "YELLOW", "ROSSO", "RED"].find((k) => rRaw.includes(k)) || rRaw;
       const rDetail = (data.readiness && data.readiness.detail) ? String(data.readiness.detail) : "";
       if (healthBadge) {
         if (rStatus === "VERDE" || rStatus === "GREEN") {
@@ -6352,7 +6662,8 @@
       if (dqBanner) {
         const dqList = Array.isArray(data.data_quality_alerts) ? data.data_quality_alerts : [];
         if (dqList.length > 0) {
-          dqBanner.innerHTML = `<div class="font-bold text-amber-200 flex items-center gap-1.5"><i class="fa-solid fa-triangle-exclamation text-amber-400" aria-hidden="true"></i> Dati da completare per calibrare il tuo piano</div>`
+          const dqOpen = dqList.some((al) => al.severity === "critical") ? " open" : "";
+          dqBanner.innerHTML = `<details${dqOpen}><summary class="dq-summary font-bold text-amber-200"><i class="fa-solid fa-triangle-exclamation text-amber-400" aria-hidden="true"></i> Dati da completare per calibrare il tuo piano (${dqList.length})</summary><div class="space-y-2 pt-2">`
             + dqList.map((al) => {
               const isCrit = al.severity === "critical";
               const ctaHtml = al.code === "missing_race_metrics"
@@ -6362,7 +6673,7 @@
                 <span class="leading-snug break-words">${escapeHtml(al.message || "")}</span>
                 ${ctaHtml}
               </div>`;
-            }).join("");
+            }).join("") + "</div></details>";
           dqBanner.classList.remove("hidden");
         } else {
           dqBanner.classList.add("hidden");
@@ -6395,6 +6706,7 @@
       if (progContainer) {
         if (weeklyArr.length > 0) {
           progContainer.innerHTML = "";
+          const weekStrip = [];
           weeklyArr.forEach((item) => {
             const workoutStr = String(item.workout || "").trim();
             const itemDateIso = parseWorkoutDateIso(workoutStr, item.date_iso);
@@ -6431,25 +6743,27 @@
               ? (isYesterdayDay
                 ? `<button type="button" data-week-recover-btn="${escapeHtml(itemDateIso)}" onclick="moveAthleteWorkout('${escapeHtml(itemDateIso)}', '${escapeHtml(weekBounds.todayIso)}')" aria-label="Recupera oggi l'allenamento di ieri" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/35 text-xs font-semibold shrink-0 transition">🔄 Recupera oggi</button>`
                 : (!isPastDay
-                  ? `<button type="button" data-week-move-btn="${escapeHtml(itemDateIso)}" onclick="toggleWeekDayMovePanel('${rowUid}', '${escapeHtml(itemDateIso)}')" aria-label="Sposta allenamento di ${escapeHtml(parsed.dateLabel)}" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/35 text-xs font-semibold shrink-0 transition">📅 Sposta</button>`
+                  ? `<button type="button" data-week-move-btn="${escapeHtml(itemDateIso)}" onclick="toggleWeekDayMovePanel('${rowUid}', '${escapeHtml(itemDateIso)}')" aria-label="Sposta allenamento di ${escapeHtml(parsed.dateLabel)}" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[#1e252f] hover:bg-slate-700 text-slate-200 border border-brand-border text-xs font-semibold shrink-0 transition">📅 Sposta</button>`
                   : ""))
               : "";
             const routeBtnHtml = isRunOrTrailDay
               ? `<button type="button" data-week-route-btn="${escapeHtml(itemDateIso)}" onclick="openWeekDayRoutePanel('${escapeHtml(itemDateIso)}', '${escapeHtml(parsed.dateLabel)}')" aria-label="Percorso Komoot e fattibilità per ${escapeHtml(parsed.dateLabel)}" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/35 text-xs font-semibold shrink-0 transition">🗺️ Percorso</button>`
               : "";
 
+            div.id = `${rowUid}-row`;
+            weekStrip.push({ id: div.id, label: parsed.dateLabel, isToday, isPastDay, icon: sport.icon });
             div.innerHTML = `
-              <div class="flex items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
                   <span class="w-7 h-7 rounded-lg bg-[#10151c] border border-brand-border flex items-center justify-center shrink-0 ${sport.colorCls}">
                     <i class="fa-solid ${sport.icon} text-xs" aria-hidden="true"></i>
                   </span>
                   <span data-week-day-label="true" class="font-mono font-bold text-sm shrink-0 ${isToday ? 'text-brand-yellow' : 'text-slate-200'}">${escapeHtml(parsed.dateLabel)}</span>
-                  <span title="${escapeHtml(readinessMeta.detail || String(item.readiness || ''))}" class="px-2 py-0.5 rounded-md ${isToday ? 'bg-[var(--ds-accent)] text-[var(--ds-accent-contrast)]' : 'bg-[#1e252f] text-slate-300 border border-brand-border'} font-bold text-[11px] shrink-0">
+                  <span title="${escapeHtml(readinessMeta.detail || String(item.readiness || ''))}" class="px-2 py-0.5 rounded-md ${isToday ? 'bg-[var(--ds-accent)] text-[var(--ds-accent-contrast)]' : 'bg-[#1e252f] text-slate-300 border border-brand-border'} font-bold text-xs shrink-0">
                     ${isToday ? 'OGGI' : escapeHtml(readinessMeta.label)}
                   </span>
                 </div>
-                <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+                <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end ml-auto">
                   ${routeBtnHtml}
                   ${moveBtnHtml}
                   <button type="button" data-week-expand-btn="${rowUid}" onclick="toggleWeekDayExpand('${rowUid}')" aria-expanded="false" aria-controls="${rowUid}-body" aria-label="Espandi dettagli allenamento ${escapeHtml(parsed.dateLabel)}" class="min-h-[40px] min-w-[40px] px-2 py-1.5 rounded-lg bg-[#1e252f] hover:bg-slate-700 text-slate-200 border border-brand-border flex items-center justify-center transition">
@@ -6467,6 +6781,7 @@
               </div>
               <div id="${rowUid}-body" data-week-workout-body="true" class="w-full min-w-0 pl-0.5 cursor-pointer" onclick="toggleWeekDayExpand('${rowUid}')">
                 <p data-week-workout-text="${rowUid}" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;" class="font-semibold text-sm text-white leading-snug break-words">${escapeHtml(parsed.objective)}</p>
+                ${formatWorkoutBlocksHtml(parsed.objective).replace(/^<span class="wk-title">.*?<\/span>/s, "")}
                 <div data-week-workout-extra="${rowUid}" class="hidden mt-2 pt-2 border-t border-brand-border/60 space-y-1 text-xs text-slate-300">
                   ${subtitle ? `<p class="text-slate-300 break-words">${escapeHtml(subtitle)}</p>` : ''}
                   ${item.readiness ? `<p class="text-slate-400">Stato: <span class="text-slate-200">${escapeHtml(String(item.readiness))}</span></p>` : ''}
@@ -6475,6 +6790,11 @@
             `;
             progContainer.appendChild(div);
           });
+          const strip = document.createElement("nav");
+          strip.className = "wk-strip";
+          strip.setAttribute("aria-label", "Giorni della settimana");
+          strip.innerHTML = weekStrip.map((d) => `<button type="button" class="wk-day${d.isToday ? " is-today" : ""}${d.isPastDay ? " is-past" : ""}" onclick="document.getElementById('${d.id}').scrollIntoView({behavior:'smooth',block:'center'})"><span>${escapeHtml(String(d.label).split(" ").pop())}</span><i class="fa-solid ${d.icon}" aria-hidden="true"></i></button>`).join("");
+          if (typeof progContainer.prepend === "function") progContainer.prepend(strip);
         } else {
           progContainer.innerHTML = '<div class="p-4 rounded-xl bg-[#10151c]/70 border border-brand-border text-xs text-slate-300 text-center">Nessuna sessione pianificata nella settimana corrente (Lunedì – Domenica).</div>';
         }
@@ -6536,6 +6856,13 @@
       if (displayEl) displayEl.innerText = displayText;
       if (pctEl) pctEl.innerText = `${pct}%`;
       if (barEl) barEl.style.width = `${pct}%`;
+      // Anello Oggi allineato ad ogni registrazione
+      const ringArc = document.getElementById("ring-water-arc");
+      const ringVal = document.getElementById("ring-water-val");
+      const ringSub = document.getElementById("ring-water-sub");
+      if (ringArc) ringArc.setAttribute("stroke-dashoffset", (201.06 * (1 - Math.max(0, Math.min(100, Number(pct) || 0)) / 100)).toFixed(1));
+      if (ringVal) ringVal.textContent = `${Math.round(Number(pct) || 0)}%`;
+      if (ringSub) ringSub.textContent = `${(currentMl / 1000).toFixed(1)} / ${(targetMl / 1000).toFixed(1)} L`;
       if (progressEl) {
         progressEl.setAttribute('aria-valuenow', pct);
         progressEl.setAttribute('aria-label', `Progresso idratazione giornaliera: ${pct}%`);
@@ -7517,7 +7844,7 @@
       const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const diffDays = Math.round((raceDate.getTime() - todayMidnight.getTime()) / 86400000);
       if (diffDays > 0) {
-        return { label: `-${diffDays} gg`, diffDays, state: "upcoming", cls: "race-countdown-upcoming" };
+        return { label: diffDays === 1 ? "tra 1 giorno" : `tra ${diffDays} giorni`, diffDays, state: "upcoming", cls: "race-countdown-upcoming" };
       }
       if (diffDays === 0) {
         return { label: "Oggi!", diffDays: 0, state: "today", cls: "race-countdown-today" };
@@ -7853,7 +8180,7 @@
         const cls = isActive
           ? "bg-cyan-500/20 text-cyan-200 border-cyan-400/60 font-semibold"
           : "bg-[#0d1420] text-slate-300 border-slate-700/70 hover:border-slate-500 hover:text-white";
-        return `<button type="button" data-race-type-filter="${d.key}" onclick="setRaceTypeFilter('${d.key}')" aria-pressed="${isActive ? "true" : "false"}" class="px-2.5 py-1.5 rounded-full text-[11px] border transition-colors ${cls}">${d.label} <span class="opacity-75">(${d.count})</span></button>`;
+        return `<button type="button" data-race-type-filter="${d.key}" onclick="setRaceTypeFilter('${d.key}')" aria-pressed="${isActive ? "true" : "false"}" class="px-2.5 py-1.5 rounded-full text-xs border transition-colors ${cls}">${d.label} <span class="opacity-75">(${d.count})</span></button>`;
       }).join("");
     }
 
@@ -7947,9 +8274,9 @@
         const rowIndex = Number(race.row_index);
 
         const distStr = hasDist ? String(race.distance_km).trim() : "";
-        const distDisplay = /km/i.test(distStr) ? distStr : (distStr ? distStr + " km" : "");
+        const distDisplay = Number(distStr) === 0 && distStr ? "km da completare" : (/km/i.test(distStr) ? distStr : (distStr ? distStr + " km" : ""));
         const elevStr = hasElev ? String(race.elevation_gain_m).trim() : "";
-        const elevDisplay = /^\d+(?:[.,]\d+)?$/.test(elevStr) ? elevStr + " m D+" : elevStr;
+        const elevDisplay = Number(elevStr) === 0 && elevStr ? (Number(distStr) === 0 ? "D+ da completare" : "0 m D+") : (/^\d+(?:[.,]\d+)?$/.test(elevStr) ? elevStr + " m D+" : elevStr);
         const rawRaceUrl = String(race.url || "").trim();
         const safeRaceUrl = /^https?:\/\/[^\s]+$/i.test(rawRaceUrl) ? escapeHtml(rawRaceUrl) : "";
         const isHyroxRaceCard = /hyrox/i.test(String(race.discipline || "") + " " + String(race.name || ""));
@@ -7990,7 +8317,7 @@
             : "";
           const densTxt = Number(est.density_m_per_km || 0) > 0 ? ` · ${escapeHtml(String(est.density_m_per_km))} m/km` : "";
           const ocrPill = est.ocr_label
-            ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/35">🛡️ ${escapeHtml(est.ocr_label)}</span>`
+            ? `<span class="text-xs font-semibold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/35">🛡️ ${escapeHtml(est.ocr_label)}</span>`
             : "";
           raceEstimateHtml = `<div class="rounded-xl bg-[#0b1017] border border-cyan-500/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -8000,8 +8327,8 @@
               ${ocrPill}
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[11px] text-slate-400">${escapeHtml(est.band_label || "")}${densTxt}</span>
-              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${estBadgeCls}">${estBadgeTxt}</span>
+              <span class="text-xs text-slate-400">${escapeHtml(est.band_label || "")}${densTxt}</span>
+              <span class="text-xs font-semibold px-1.5 py-0.5 rounded-full border ${estBadgeCls}">${estBadgeTxt}</span>
             </div>
           </div>`;
         }
@@ -8086,7 +8413,7 @@
       const wrap = document.getElementById("rb-checkpoints-editor");
       if (!wrap) return;
       if (!currentRoadbookCheckpoints.length) {
-        wrap.innerHTML = '<div class="text-[11px] text-slate-400">Nessun ristoro personalizzato: il sistema usa split automatici. Clicca "+ Aggiungi Ristoro / Cancello" o carica un .gpx per personalizzarli.</div>';
+        wrap.innerHTML = '<div class="text-xs text-slate-400">Nessun ristoro personalizzato: il sistema usa split automatici. Clicca "+ Aggiungi Ristoro / Cancello" o carica un .gpx per personalizzarli.</div>';
         return;
       }
       wrap.innerHTML = currentRoadbookCheckpoints.map((cp, idx) => `
@@ -8195,8 +8522,8 @@
       if (badgeEl) {
         badgeEl.textContent = rb.has_gpx ? "GPX Reale Caricato" : "Da km/D+ (carica .gpx per profilo reale)";
         badgeEl.className = rb.has_gpx
-          ? "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
-          : "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700";
+          ? "px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
+          : "px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700";
       }
       if (clearBtn) clearBtn.classList.toggle("hidden", !rb.has_gpx);
       const stEl = document.getElementById("rb-start-time");
@@ -8224,24 +8551,24 @@
         } else {
           sumEl.innerHTML = `
             <div class="rounded-xl bg-[#0b1017] border border-cyan-500/35 p-3">
-              <div class="text-[10px] uppercase text-slate-400">Tempo Totale</div>
+              <div class="text-xs uppercase text-slate-400">Tempo Totale</div>
               <div class="text-lg font-extrabold font-mono text-cyan-300">${escapeHtml(s.formatted_time)}</div>
-              <div class="text-[10px] text-slate-400 font-mono">Range ${escapeHtml(s.optimistic_time)}–${escapeHtml(s.conservative_time)}</div>
+              <div class="text-xs text-slate-400 font-mono">Range ${escapeHtml(s.optimistic_time)}–${escapeHtml(s.conservative_time)}</div>
             </div>
             <div class="rounded-xl bg-[#0b1017] border border-slate-800 p-3">
-              <div class="text-[10px] uppercase text-slate-400">Arrivo Stimato</div>
+              <div class="text-xs uppercase text-slate-400">Arrivo Stimato</div>
               <div class="text-lg font-extrabold font-mono text-white">${escapeHtml(s.finish_clock)}${s.finish_is_night ? " 🔦" : ""}</div>
-              <div class="text-[10px] text-slate-400 font-mono">Media ${escapeHtml(s.avg_pace_label)}</div>
+              <div class="text-xs text-slate-400 font-mono">Media ${escapeHtml(s.avg_pace_label)}</div>
             </div>
             <div class="rounded-xl bg-[#0b1017] border border-slate-800 p-3">
-              <div class="text-[10px] uppercase text-slate-400">Movimento + Soste</div>
+              <div class="text-xs uppercase text-slate-400">Movimento + Soste</div>
               <div class="text-sm font-bold font-mono text-slate-100 mt-1">${escapeHtml(s.moving_time)} + ${s.stop_minutes}m</div>
-              <div class="text-[10px] text-slate-400">Partenza ${escapeHtml(rb.start_time || "06:00")}</div>
+              <div class="text-xs text-slate-400">Partenza ${escapeHtml(rb.start_time || "06:00")}</div>
             </div>
             <div class="rounded-xl bg-[#0b1017] border border-slate-800 p-3">
-              <div class="text-[10px] uppercase text-slate-400">Nutrizione Totale</div>
+              <div class="text-xs uppercase text-slate-400">Nutrizione Totale</div>
               <div class="text-sm font-bold font-mono text-emerald-300 mt-1">${s.total_cho_g}g CHO</div>
-              <div class="text-[10px] text-slate-400 font-mono">💧 ${s.total_water_l} L acqua</div>
+              <div class="text-xs text-slate-400 font-mono">💧 ${s.total_water_l} L acqua</div>
             </div>`;
         }
       }
@@ -8266,18 +8593,18 @@
             rowsHtml.push(`<tr class="${rowBg}">
               <td class="px-3 py-2.5 font-semibold text-white">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${isFinish ? "🏁" : (idx + 1)}</span>
+                  <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${isFinish ? "🏁" : (idx + 1)}</span>
                   <span>${escapeHtml(seg.name)}</span>
                 </div>
-                ${seg.stop_min > 0 ? `<div class="text-[10px] text-amber-300/90 font-mono mt-0.5">Sosta prevista: +${seg.stop_min} min</div>` : ""}
+                ${seg.stop_min > 0 ? `<div class="text-xs text-amber-300/90 font-mono mt-0.5">Sosta prevista: +${seg.stop_min} min</div>` : ""}
               </td>
-              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-white font-bold">${seg.to_km} km</div><div class="text-[10px] text-slate-400">+${seg.seg_km} km</div></td>
-              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-amber-300">+${seg.seg_d_plus}m</div><div class="text-[10px] text-slate-400">-${seg.seg_d_minus}m</div></td>
-              <td class="px-2.5 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-[11px] text-slate-200 whitespace-nowrap">${escapeHtml(seg.band_label)}</span></td>
-              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-cyan-200 font-semibold">${escapeHtml(seg.seg_duration_label)}</div><div class="text-[10px] text-slate-400">${escapeHtml(seg.seg_pace_label)}</div></td>
+              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-white font-bold">${seg.to_km} km</div><div class="text-xs text-slate-400">+${seg.seg_km} km</div></td>
+              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-amber-300">+${seg.seg_d_plus}m</div><div class="text-xs text-slate-400">-${seg.seg_d_minus}m</div></td>
+              <td class="px-2.5 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-xs text-slate-200 whitespace-nowrap">${escapeHtml(seg.band_label)}</span></td>
+              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-cyan-200 font-semibold">${escapeHtml(seg.seg_duration_label)}</div><div class="text-xs text-slate-400">${escapeHtml(seg.seg_pace_label)}</div></td>
               <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><span class="text-sm font-extrabold text-white">${escapeHtml(seg.eta_clock)}</span>${seg.is_night ? ' <span title="Tratto notturno: frontale">🔦</span>' : ""}</td>
-              <td class="px-2.5 py-2.5 font-mono text-[11px] whitespace-nowrap">${cutBadge}</td>
-              <td class="px-3 py-2.5 font-mono text-[11px] whitespace-nowrap"><div class="text-emerald-300 font-semibold">🍬 ${seg.cho_g}g CHO</div><div class="text-cyan-300/90">💧 ${seg.water_l} L</div></td>
+              <td class="px-2.5 py-2.5 font-mono text-xs whitespace-nowrap">${cutBadge}</td>
+              <td class="px-3 py-2.5 font-mono text-xs whitespace-nowrap"><div class="text-emerald-300 font-semibold">🍬 ${seg.cho_g}g CHO</div><div class="text-cyan-300/90">💧 ${seg.water_l} L</div></td>
             </tr>`);
           }
           tbody.innerHTML = rowsHtml.join("");
@@ -8294,23 +8621,23 @@
             const isFinish = ci === segs.length - 1;
             const borderCls = isFinish ? "border-cyan-500/50 bg-cyan-500/10" : "border-slate-800 bg-[#0b1017]";
             const cutLine = seg.cutoff_time
-              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono ${seg.cutoff_status === "VERDE" ? "bg-emerald-500/15 text-emerald-300" : (seg.cutoff_status === "GIALLO" ? "bg-amber-500/15 text-amber-300" : "bg-rose-500/20 text-rose-300 font-bold")}">Cancello ${escapeHtml(seg.cutoff_time)} (${seg.cutoff_margin_min >= 0 ? "+" : ""}${seg.cutoff_margin_min}m)</span>`
+              ? `<span class="px-2 py-0.5 rounded-full text-xs font-mono ${seg.cutoff_status === "VERDE" ? "bg-emerald-500/15 text-emerald-300" : (seg.cutoff_status === "GIALLO" ? "bg-amber-500/15 text-amber-300" : "bg-rose-500/20 text-rose-300 font-bold")}">Cancello ${escapeHtml(seg.cutoff_time)} (${seg.cutoff_margin_min >= 0 ? "+" : ""}${seg.cutoff_margin_min}m)</span>`
               : "";
             cardsHtml.push(`<div class="rounded-xl border ${borderCls} p-3 space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${isFinish ? "🏁" : (ci + 1)}</span>
+                    <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${isFinish ? "🏁" : (ci + 1)}</span>
                     <span class="text-sm font-bold text-white truncate">${escapeHtml(seg.name)}</span>
                   </div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(seg.band_label)}${seg.stop_min > 0 ? ` · Sosta +${seg.stop_min}m` : ""}</div>
+                  <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(seg.band_label)}${seg.stop_min > 0 ? ` · Sosta +${seg.stop_min}m` : ""}</div>
                 </div>
                 <div class="text-right shrink-0">
                   <div class="text-base font-extrabold font-mono text-white">${escapeHtml(seg.eta_clock)}${seg.is_night ? " 🔦" : ""}</div>
-                  <div class="text-[10px] font-mono text-cyan-300">${escapeHtml(seg.seg_duration_label)}</div>
+                  <div class="text-xs font-mono text-cyan-300">${escapeHtml(seg.seg_duration_label)}</div>
                 </div>
               </div>
-              <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
+              <div class="flex flex-wrap gap-1.5 text-xs font-mono">
                 <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-200">km ${seg.to_km} (+${seg.seg_km})</span>
                 <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-300">+${seg.seg_d_plus}m / -${seg.seg_d_minus}m</span>
                 <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-emerald-300">🍬 ${seg.cho_g}g · 💧 ${seg.water_l}L</span>
@@ -8744,7 +9071,7 @@
         return { label: "🏖️ In corso", diffStartDays, diffEndDays, state: "active", cls: "race-countdown-today" };
       }
       if (diffStartDays > 0) {
-        return { label: `-${diffStartDays} gg`, diffStartDays, diffEndDays, state: "upcoming", cls: "race-countdown-upcoming" };
+        return { label: diffStartDays === 1 ? "tra 1 giorno" : `tra ${diffStartDays} giorni`, diffStartDays, diffEndDays, state: "upcoming", cls: "race-countdown-upcoming" };
       }
       return { label: "Conclusa", diffStartDays, diffEndDays, state: "completed", cls: "race-countdown-completed" };
     }
@@ -9596,6 +9923,7 @@
     }
 
     function switchPortalTab(tabName, options = {}) {
+      syncMobileBottomNavActive(String(tabName || "dashboard"));
       const targetTab = PORTAL_TAB_PANELS[tabName] ? tabName : "dashboard";
       activePortalTab = targetTab;
 
@@ -9942,8 +10270,8 @@
       let savedChecks = {};
       try { savedChecks = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch (_) {}
       const badge = raceDay.is_today
-        ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-400 text-slate-950">🏁 RACE DAY — OGGI</span>'
-        : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">⏳ VIGILIA GARA — DOMANI</span>';
+        ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-400 text-slate-950">🏁 RACE DAY — OGGI</span>'
+        : '<span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">⏳ VIGILIA GARA — DOMANI</span>';
       const meta = [
         raceDay.discipline || "",
         raceDay.distance_km ? `${Number(raceDay.distance_km).toFixed(1).replace(/\.0$/, "")} km` : "",
@@ -9960,30 +10288,31 @@
       }).join("");
       const aidHtml = (Array.isArray(raceDay.aid_stations) && raceDay.aid_stations.length)
         ? `<div class="pt-2 border-t border-white/10">
-             <div class="text-[11px] font-mono font-bold uppercase text-emerald-300 mb-1.5">⛰️ Ristori &amp; Passaggi Roadbook</div>
+             <div class="text-xs font-mono font-bold uppercase text-emerald-300 mb-1.5">⛰️ Ristori &amp; Passaggi Roadbook</div>
              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                ${raceDay.aid_stations.slice(0, 8).map(st => `<div class="px-2.5 py-1.5 rounded bg-black/30 border border-white/10 flex justify-between gap-2"><span class="text-white font-semibold truncate">${escapeHtml(st.name || "Ristoro")}</span><span class="font-mono text-slate-300 shrink-0">${st.km != null ? `${st.km} km` : ""}${st.eta ? ` · ${escapeHtml(st.eta)}` : ""}</span></div>`).join("")}
              </div>
            </div>`
         : "";
       box.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="brand-watermark brand-watermark--sm" aria-hidden="true"></div>
+        <div class="brand-layer-content flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div class="flex items-center gap-2 mb-1">${badge}</div>
+            <div class="flex items-center gap-2 mb-1"><span class="brand-logo-badge" aria-hidden="true"></span>${badge}</div>
             <h3 class="text-base font-extrabold text-white">${escapeHtml(raceDay.name)}</h3>
             <p class="text-xs text-slate-300 font-mono">${escapeHtml(meta)}</p>
           </div>
           <button type="button" onclick="switchPortalTab('races')" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">Apri Roadbook / Gare</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Carboidrati</div><div class="text-amber-300 font-bold mt-0.5">${escapeHtml(nut.cho_g_per_h || "--")}</div></div>
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Idratazione</div><div class="text-cyan-300 font-bold mt-0.5">${escapeHtml(nut.fluid_ml_per_h || "--")}</div></div>
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Sodio / Sali</div><div class="text-emerald-300 font-bold mt-0.5">${escapeHtml(nut.sodium_mg_per_h || "--")}</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Carboidrati</div><div class="text-amber-300 font-bold mt-0.5">${escapeHtml(nut.cho_g_per_h || "--")}</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Idratazione</div><div class="text-cyan-300 font-bold mt-0.5">${escapeHtml(nut.fluid_ml_per_h || "--")}</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Sodio / Sali</div><div class="text-emerald-300 font-bold mt-0.5">${escapeHtml(nut.sodium_mg_per_h || "--")}</div></div>
         </div>
         ${nut.tip ? `<p class="text-xs text-slate-200 bg-black/25 rounded-lg px-3 py-2 border border-white/10">💡 ${escapeHtml(nut.tip)}</p>` : ""}
         ${aidHtml}
         <div class="pt-2 border-t border-white/10 space-y-1.5">
-          <div class="text-[11px] font-mono font-bold uppercase text-amber-300">🎒 Checklist Borsa Gara</div>
+          <div class="text-xs font-mono font-bold uppercase text-amber-300">🎒 Checklist Borsa Gara</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${checklistHtml}</div>
         </div>`;
       box.classList.remove("hidden");
@@ -11272,7 +11601,7 @@
         btn.disabled = loading;
         btn.innerHTML = loading
           ? `<i class="fa-solid fa-spinner fa-spin"></i> <span>${escapeHtml(label)}</span>`
-          : '<i class="fa-solid fa-link" aria-hidden="true"></i> <span>🔗 Collega Account Garmin</span>';
+          : '<i class="fa-solid fa-link" aria-hidden="true"></i> <span>Collega Account Garmin</span>';
       }
       if (mfaBtn) {
         mfaBtn.disabled = loading;
@@ -11732,6 +12061,75 @@
       renderAdvancedPerformancePanels(typeof lastDashboardData !== "undefined" ? lastDashboardData : (window.__lastAthleteData || null));
     }
 
+    // "Titolo (45m) — 1) 10m Z1 | 2) 30m Z2" -> titolo + blocchi colorati per zona
+    function formatWorkoutBlocksHtml(text) {
+      const match = String(text || "").match(/^(.*?)\s+[—–-]\s+1\)\s*(.+)$/s);
+      if (!match) return "";
+      const steps = match[2].split("|").map((part) => part.replace(/^\s*\d+\)\s*/, "").trim()).filter(Boolean);
+      if (steps.length < 2) return "";
+      const items = steps.map((step, i) => {
+        const zone = (step.match(/\bZ([1-5])\b/) || [])[1] || "0";
+        return `<li class="wk-block wk-z${zone}" style="--wk-i:${i}">${escapeHtml(step)}</li>`;
+      }).join("");
+      return `<span class="wk-title">${escapeHtml(match[1])}</span><ol class="wk-blocks">${items}</ol>`;
+    }
+
+    function renderTodayVisualRings(dash) {
+      if (!dash || typeof dash !== "object") return;
+      const CIRC = 201.06;
+      // 1) Anello Prontezza / Semaforo
+      const rd = dash.readiness || {};
+      const gm = dash.garmin_metrics || {};
+      const rArc = document.getElementById("ring-readiness-arc");
+      const rVal = document.getElementById("ring-readiness-val");
+      const rSub = document.getElementById("ring-readiness-sub");
+      const semStr = String(rd.semaforo || rd.status || "").toUpperCase();
+      const isRed = semStr.indexOf("ROSS") >= 0;
+      const isYel = semStr.indexOf("GIALL") >= 0;
+      const rScore = rd.readiness_score != null ? Number(rd.readiness_score) : (gm.training_readiness != null ? Number(gm.training_readiness) : (isRed ? 35 : (isYel ? 65 : (semStr ? 88 : NaN))));
+      const rPct = Number.isFinite(rScore) ? Math.max(8, Math.min(100, rScore)) : 0;
+      if (rArc) {
+        rArc.setAttribute("stroke", isRed ? "#f43f5e" : (isYel ? "#f59e0b" : "#10b981"));
+        rArc.setAttribute("stroke-dashoffset", (CIRC * (1 - rPct / 100)).toFixed(1));
+      }
+      if (rVal) rVal.textContent = Number.isFinite(rScore) ? String(Math.round(rScore)) : (isRed ? "ROSSO" : (isYel ? "GIALLO" : (semStr ? "OK" : "--")));
+      if (rSub) rSub.textContent = isRed ? "Recupero 🔴" : (isYel ? "Prudenza 🟡" : (semStr ? "Pronto 🟢" : "Nessun dato"));
+
+      // 2) Anello Idratazione
+      const hyd = dash.hydration || {};
+      const wArc = document.getElementById("ring-water-arc");
+      const wVal = document.getElementById("ring-water-val");
+      const wSub = document.getElementById("ring-water-sub");
+      const wPct = Math.max(0, Math.min(100, Number(hyd.percentage || 0)));
+      if (wArc) {
+        wArc.setAttribute("stroke", wPct >= 95 ? "#10b981" : "#22d3ee");
+        wArc.setAttribute("stroke-dashoffset", (CIRC * (1 - wPct / 100)).toFixed(1));
+      }
+      if (wVal) wVal.textContent = `${Math.round(wPct)}%`;
+      if (wSub) {
+        const cL = Number(hyd.current_liters || 0).toFixed(1);
+        const tL = Number(hyd.target_liters || hyd.target_l || 2.5).toFixed(1);
+        wSub.textContent = `${cL} / ${tL} L`;
+      }
+
+      // 3) Anello Fitness (PMC)
+      const pmcCur = (dash.pmc && dash.pmc.current) ? dash.pmc.current : null;
+      const pArc = document.getElementById("ring-pmc-arc");
+      const pVal = document.getElementById("ring-pmc-val");
+      const pSub = document.getElementById("ring-pmc-sub");
+      if (pmcCur && dash.pmc && dash.pmc.has_data) {
+        const ctl = Number(pmcCur.ctl || 0);
+        const tsb = Number(pmcCur.tsb || 0);
+        const pPct = Math.max(12, Math.min(100, Math.round(ctl * 1.25)));
+        if (pArc) {
+          pArc.setAttribute("stroke", tsb >= 2 ? "#10b981" : (tsb < -25 ? "#f43f5e" : "#a855f7"));
+          pArc.setAttribute("stroke-dashoffset", (CIRC * (1 - pPct / 100)).toFixed(1));
+        }
+        if (pVal) pVal.textContent = String(Math.round(ctl));
+        if (pSub) pSub.textContent = `TSB ${tsb >= 0 ? "+" : ""}${Math.round(tsb)} · ${pmcCur.form_label || "PMC"}`;
+      }
+    }
+
     function renderAdvancedPerformancePanels(dash) {
       if (!dash || typeof dash !== "object") return;
       // 1) PMC SVG (A1)
@@ -11830,10 +12228,10 @@
         wrapTitle.textContent = `🗓️ Monthly Wrapped — ${mr.month_label || mr.month_ym}`;
         const ctlSign = (mr.ctl_delta || 0) > 0 ? "+" : "";
         wrapContent.innerHTML = `
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Sedute / Ore</div><div class="text-white font-bold font-mono text-sm">${mr.sessions_count || 0} · ${mr.total_hours || 0}h</div></div>
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Corsa / D+</div><div class="text-cyan-300 font-bold font-mono text-sm">${mr.run_km || 0} km · +${mr.total_elevation_m || 0}m</div></div>
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Aderenza Piano</div><div class="text-emerald-300 font-bold font-mono text-sm">${mr.adherence_pct != null ? `${mr.adherence_pct}%` : "--"}</div></div>
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Fitness (CTL)</div><div class="text-amber-300 font-bold font-mono text-sm">${mr.ctl_end || 0} (${ctlSign}${mr.ctl_delta || 0})</div></div>`;
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Sedute / Ore</div><div class="text-white font-bold font-mono text-sm">${mr.sessions_count || 0} · ${mr.total_hours || 0}h</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Corsa / D+</div><div class="text-cyan-300 font-bold font-mono text-sm">${mr.run_km || 0} km · +${mr.total_elevation_m || 0}m</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Aderenza Piano</div><div class="text-emerald-300 font-bold font-mono text-sm">${mr.adherence_pct != null ? `${mr.adherence_pct}%` : "--"}</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Fitness (CTL)</div><div class="text-amber-300 font-bold font-mono text-sm">${mr.ctl_end || 0} (${ctlSign}${mr.ctl_delta || 0})</div></div>`;
       }
     }
 
@@ -12204,7 +12602,7 @@
 
       grid.innerHTML = [
         `<div class="hud-summary-tile space-y-1.5">
-          <div class="text-xs font-mono uppercase tracking-wider text-[var(--ds-accent)] font-bold">01 // Focus &amp; Discipline</div>
+          <div class="text-xs font-mono uppercase tracking-wider text-[var(--ds-accent)] font-bold">Focus &amp; Discipline</div>
           <div class="text-sm font-bold text-white flex items-center flex-wrap gap-1">${escapeHtml(disciplinesText)}${hyroxCatBadge}</div>
           ${crossTrainBadge}
           ${pastRacesSummaryHtml}
@@ -12212,7 +12610,7 @@
         </div>`,
         `<div class="hud-summary-tile space-y-2">
           <div class="flex items-center justify-between">
-            <div class="text-xs font-mono uppercase tracking-wider text-[#2dd4bf] font-bold">02 // Orari &amp; Palestra</div>
+            <div class="text-xs font-mono uppercase tracking-wider text-[#2dd4bf] font-bold">Orari &amp; Palestra</div>
             <button type="button" id="btn-summary-direct-schedule" onclick="openDirectScheduleModal()" class="btn-tactical btn-tactical--secondary min-h-[32px] px-2.5 py-1 text-xs text-sky-400 border-sky-500/40 hover:border-sky-400">
               <i class="fa-solid fa-calendar-days mr-1" aria-hidden="true"></i> Modifica Orari
             </button>
@@ -12225,18 +12623,18 @@
           ${lockedBadge}
         </div>`,
         `<div class="hud-summary-tile space-y-2 md:col-span-2">
-          <div class="text-xs font-mono uppercase tracking-wider text-[#f3d87a] font-bold">03 // Attrezzatura Disponibile</div>
+          <div class="text-xs font-mono uppercase tracking-wider text-[#f3d87a] font-bold">Attrezzatura Disponibile</div>
           <div class="flex flex-wrap gap-1.5">${equipmentHtml}</div>
         </div>`,
         `<div class="hud-summary-tile space-y-1.5">
-          <div class="text-xs font-mono uppercase tracking-wider text-[#2dd4bf] font-bold">04 // Idratazione, Sonno &amp; Nutrizione</div>
+          <div class="text-xs font-mono uppercase tracking-wider text-[#2dd4bf] font-bold">Idratazione, Sonno &amp; Nutrizione</div>
           <div class="text-sm font-bold text-white">${parsed.hydrationTracking === false || parsed.waterTargetMode === "off" ? "Idratazione disattivata" : `Abitudine ~${escapeHtml(parsed.waterLiters.toFixed(1))} L/gg (${parsed.waterLiters <= 2.0 ? "Percorso Graduale" : "Dinamico"})`} • Sonno ${escapeHtml(parsed.sleepHours.toFixed(1))} h • Bilancia Smart: ${parsed.smartScale ? "Sì" : "No"}</div>
           ${deviceSummaryBadge}
           ${nutritionNote}
         </div>`,
         `<div class="hud-summary-tile space-y-2">
           <div class="flex items-center justify-between">
-            <div class="text-xs font-mono uppercase tracking-wider text-purple-300 font-bold">05 // Infortuni, Dolori &amp; Fastidi</div>
+            <div class="text-xs font-mono uppercase tracking-wider text-purple-300 font-bold">Infortuni, Dolori &amp; Fastidi</div>
             <button type="button" id="btn-summary-direct-pain" onclick="openDirectPainVasModal()" class="btn-tactical btn-tactical--secondary min-h-[32px] px-2.5 py-1 text-xs text-amber-300 border-amber-500/40 hover:border-amber-400">
               <i class="fa-solid fa-kit-medical mr-1" aria-hidden="true"></i> Aggiorna Dolori
             </button>
@@ -14267,7 +14665,7 @@
       }).join(" ");
       svgBox.classList.remove("hidden");
       svgBox.innerHTML = `
-        <div class="flex items-center justify-between text-[11px] text-slate-300 font-mono mb-1">
+        <div class="flex items-center justify-between text-xs text-slate-300 font-mono mb-1">
           <span>📈 Profilo altimetrico (${pts.length} punti GPX)</span>
           <span>Min ${Math.round(eMin)}m · Max ${Math.round(eMax)}m · +${rt.elevation_gain_m || 0}m D+</span>
         </div>
@@ -14916,7 +15314,7 @@
             <div class="px-2.5 py-1.5 rounded-lg bg-[#101621] border border-slate-800 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="font-semibold text-slate-100 truncate">${escapeHtml(r.name || "Gara")}</div>
-                <div class="text-[10px] font-mono text-slate-400">${escapeHtml(r.date || "")}${r.distance_km ? ` · ${r.distance_km} km` : ""}${r.elevation_m ? ` · +${r.elevation_m}m` : ""}${r.avg_hr ? ` · ❤️ ${r.avg_hr} bpm` : ""} · ${escapeHtml(r.source || "")}</div>
+                <div class="text-xs font-mono text-slate-400">${escapeHtml(r.date || "")}${r.distance_km ? ` · ${r.distance_km} km` : ""}${r.elevation_m ? ` · +${r.elevation_m}m` : ""}${r.avg_hr ? ` · ❤️ ${r.avg_hr} bpm` : ""} · ${escapeHtml(r.source || "")}</div>
               </div>
               <span class="font-mono font-bold text-cyan-300 shrink-0">${escapeHtml(r.time || "—")}</span>
             </div>`).join("")}</div>`
@@ -14989,15 +15387,15 @@
           ? `Misurato${wLbl} (${n})`
           : (src === "partial" ? `Parziale${wLbl} (${n})` : "Stima derivata");
         const costLine = b.elev_cost_per_100m_min != null
-          ? `<div class="text-[11px] text-slate-300 font-mono">+${escapeHtml(String(b.elev_cost_per_100m_min))}m / 100m D+${b.vam_m_h ? ` · VAM ${escapeHtml(String(b.vam_m_h))} m/h` : ""}</div>`
-          : '<div class="text-[11px] text-slate-400 font-mono">Passo base in piano (GAP)</div>';
+          ? `<div class="text-xs text-slate-300 font-mono">+${escapeHtml(String(b.elev_cost_per_100m_min))}m / 100m D+${b.vam_m_h ? ` · VAM ${escapeHtml(String(b.vam_m_h))} m/h` : ""}</div>`
+          : '<div class="text-xs text-slate-400 font-mono">Passo base in piano (GAP)</div>';
         return `<div class="rounded-xl bg-[#101621] border border-slate-800 p-3 flex flex-col justify-between gap-2">
           <div class="flex items-start justify-between gap-1.5">
             <div class="min-w-0">
               <div class="text-xs font-bold text-white truncate">${icons[b.id] || "⛰️"} ${escapeHtml(b.label || b.id)}</div>
-              <div class="text-[10px] font-mono text-slate-400">${escapeHtml(b.range_label || "")}</div>
+              <div class="text-xs font-mono text-slate-400">${escapeHtml(b.range_label || "")}</div>
             </div>
-            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border shrink-0 ${badgeCls}">${badgeTxt}</span>
+            <span class="text-xs font-semibold px-1.5 py-0.5 rounded-full border shrink-0 ${badgeCls}">${badgeTxt}</span>
           </div>
           <div class="pt-1 border-t border-slate-800/80 space-y-0.5">
             <div class="text-lg font-extrabold font-mono text-cyan-300 leading-tight">${escapeHtml(b.pace_label || "—")}</div>
@@ -15031,9 +15429,9 @@
           <div class="space-y-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-bold text-white text-xs">${escapeHtml(p.label || "Regola Calendario")}</span>
-              <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">${escapeHtml(p.start_date)} → ${escapeHtml(p.end_date)}</span>
+              <span class="font-mono text-xs px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">${escapeHtml(p.start_date)} → ${escapeHtml(p.end_date)}</span>
             </div>
-            <div class="text-[11px] text-slate-400 break-words">${slots.join(" · ") || "Riposo programmato"}</div>
+            <div class="text-xs text-slate-400 break-words">${slots.join(" · ") || "Riposo programmato"}</div>
           </div>
           <button type="button" onclick="deleteSchedulePeriod(${idx})" aria-label="Elimina regola ${escapeHtml(p.label || "")}" class="w-8 h-8 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs shrink-0 transition flex items-center justify-center"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
         </div>`;
@@ -15199,6 +15597,41 @@
     window.updateWeeklyPlanDay = updateWeeklyPlanDay;
     window.submitWeeklyPlanningForm = submitWeeklyPlanningForm;
     window.addEventListener('DOMContentLoaded', initPortal);
+  </script>
+  <!-- MOBILE-FIRST BOTTOM NAVIGATION BAR (visibile su smartphone dopo login) -->
+  <nav id="portal-mobile-bottom-nav" class="mobile-bottom-nav hidden" aria-label="Navigazione rapida mobile">
+    <button type="button" data-mobile-tab="dashboard" onclick="switchPortalTab('dashboard')" class="mobile-bottom-nav__item is-active">
+      <span class="mbn-icon" aria-hidden="true">⚡</span>
+      <span>Oggi</span>
+    </button>
+    <button type="button" data-mobile-tab="week" onclick="switchPortalTab('week')" class="mobile-bottom-nav__item">
+      <span class="mbn-icon" aria-hidden="true">📅</span>
+      <span>Settimana</span>
+    </button>
+    <button type="button" data-mobile-tab="races" onclick="switchPortalTab('races')" class="mobile-bottom-nav__item">
+      <span class="mbn-icon" aria-hidden="true">🏁</span>
+      <span>Gare</span>
+    </button>
+    <button type="button" data-mobile-tab="stats" onclick="switchPortalTab('stats')" class="mobile-bottom-nav__item">
+      <span class="mbn-icon" aria-hidden="true">📈</span>
+      <span>Stats</span>
+    </button>
+    <button type="button" data-mobile-tab="menu" onclick="openPortalDrawer()" class="mobile-bottom-nav__item">
+      <span class="mbn-icon" aria-hidden="true">☰</span>
+      <span>Menu</span>
+    </button>
+  </nav>
+  <script>
+    // Telefono: le sezioni [data-m-fold] partono chiuse, con un pulsante per aprirle.
+    document.querySelectorAll("[data-m-fold]").forEach((el) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "m-fold-btn";
+      btn.textContent = el.getAttribute("data-m-fold");
+      btn.setAttribute("aria-expanded", "false");
+      btn.addEventListener("click", () => btn.setAttribute("aria-expanded", String(btn.getAttribute("aria-expanded") !== "true")));
+      el.before(btn);
+    });
   </script>
 </body>
 </html>
