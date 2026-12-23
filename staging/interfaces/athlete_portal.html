@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="90ea29e283d9">
+  <meta name="build-sha" content="f6c3b39b5da3">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1083,7 +1083,7 @@
       grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 6px;
       text-align: center;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
@@ -1186,7 +1186,7 @@
       line-height: 1.15;
     }
     .sp-cal-pill {
-      font-size: 10px;
+      font-size: 12px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-weight: 600;
       white-space: nowrap;
@@ -1199,9 +1199,9 @@
     .sp-cal-pill.pill-active { color: #a7f3d0; background: rgba(16, 185, 129, 0.14); }
     .sp-cal-pill.pill-override { color: #a5f3fc; background: rgba(6, 182, 212, 0.2); }
     .sp-cal-pill.pill-fixed { color: #fde68a; background: rgba(245, 158, 11, 0.18); }
-    .sp-cal-pill.pill-rest { color: #64748b; font-size: 9px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .sp-cal-pill.pill-rest { color: #64748b; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
     .sp-cal-time {
-      font-size: 9px;
+      font-size: 12px;
       color: #94a3b8;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       margin-top: 1px;
@@ -1289,7 +1289,7 @@
     [data-week-workout-body] .wk-blocks { display: none; }
     [data-week-workout-body]:has([data-week-workout-extra]:not(.hidden)) .wk-blocks { display: grid; }
     .wk-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 8px; }
-    .wk-day { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 10px; border: 1px solid var(--ds-border-subtle); font-size: 11px; font-weight: 700; color: #e2e8f0; }
+    .wk-day { min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 10px; border: 1px solid var(--ds-border-subtle); font-size: 12px; font-weight: 700; color: #e2e8f0; }
     .wk-day.is-past { opacity: 0.5; }
     .wk-day.is-today { background: var(--ds-accent); border-color: var(--ds-accent); color: var(--ds-accent-contrast); }
     .dq-summary { cursor: pointer; min-height: 28px; display: flex; align-items: center; gap: 6px; }
@@ -1930,8 +1930,8 @@
             <circle id="ring-readiness-arc" cx="40" cy="40" r="32" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="40" transform="rotate(-90 40 40)"></circle>
             <text id="ring-readiness-val" x="40" y="44" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">--</text>
           </svg>
-          <div class="text-[11px] font-bold text-white uppercase tracking-wide">Prontezza</div>
-          <div id="ring-readiness-sub" class="text-[11px] text-slate-400 truncate w-full">Semaforo oggi</div>
+          <div class="text-xs font-bold text-white uppercase tracking-wide">Prontezza</div>
+          <div id="ring-readiness-sub" class="text-xs text-slate-400 truncate w-full">Semaforo oggi</div>
         </div>
         <div class="today-ring-card">
           <svg class="today-ring-svg" viewBox="0 0 80 80" aria-hidden="true">
@@ -1939,8 +1939,8 @@
             <circle id="ring-water-arc" cx="40" cy="40" r="32" fill="none" stroke="#22d3ee" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)"></circle>
             <text id="ring-water-val" x="40" y="44" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">0%</text>
           </svg>
-          <div class="text-[11px] font-bold text-white uppercase tracking-wide">Idratazione</div>
-          <div id="ring-water-sub" class="text-[11px] text-slate-400 truncate w-full">0.0 / 2.5 L</div>
+          <div class="text-xs font-bold text-white uppercase tracking-wide">Idratazione</div>
+          <div id="ring-water-sub" class="text-xs text-slate-400 truncate w-full">0.0 / 2.5 L</div>
         </div>
         <button type="button" onclick="switchPortalTab('stats')" class="today-ring-card cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ds-accent)]">
           <svg class="today-ring-svg" viewBox="0 0 80 80" aria-hidden="true">
@@ -1948,8 +1948,8 @@
             <circle id="ring-pmc-arc" cx="40" cy="40" r="32" fill="none" stroke="#a855f7" stroke-width="7" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" transform="rotate(-90 40 40)"></circle>
             <text id="ring-pmc-val" x="40" y="44" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800">--</text>
           </svg>
-          <div class="text-[11px] font-bold text-white uppercase tracking-wide">Fitness</div>
-          <div id="ring-pmc-sub" class="text-[11px] text-slate-400 truncate w-full">Curva PMC →</div>
+          <div class="text-xs font-bold text-white uppercase tracking-wide">Fitness</div>
+          <div id="ring-pmc-sub" class="text-xs text-slate-400 truncate w-full">Curva PMC →</div>
         </button>
       </div>
 
@@ -2408,21 +2408,21 @@
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
           <div class="space-y-1">
-            <label for="rpl-utmb" class="block text-[11px] font-semibold text-slate-400">⛰️ Link Profilo UTMB Index (lettura automatica)</label>
+            <label for="rpl-utmb" class="block text-xs font-semibold text-slate-400">⛰️ Link Profilo UTMB Index (lettura automatica)</label>
             <input type="url" id="rpl-utmb" placeholder="https://utmb.world/runner/..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl">
           </div>
           <div class="space-y-1">
-            <label for="rpl-hyrox" class="block text-[11px] font-semibold text-slate-400">🔥 Link Profilo HYROX / Hyresult (lettura automatica)</label>
+            <label for="rpl-hyrox" class="block text-xs font-semibold text-slate-400">🔥 Link Profilo HYROX / Hyresult (lettura automatica)</label>
             <input type="url" id="rpl-hyrox" placeholder="https://www.hyresult.com/athlete/..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl">
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
           <div class="space-y-1">
-            <label for="rpl-itra-paste" class="block text-[11px] font-semibold text-cyan-200">📋 Incolla tabella gare ITRA / TORX</label>
+            <label for="rpl-itra-paste" class="block text-xs font-semibold text-cyan-200">📋 Incolla tabella gare ITRA / TORX</label>
             <textarea id="rpl-itra-paste" rows="3" placeholder="Copia e incolla qui la tabella dal tuo profilo ITRA (incluse gare TORX, Cervino, ecc.)..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl font-mono"></textarea>
           </div>
           <div class="space-y-1">
-            <label for="rpl-spartan-paste" class="block text-[11px] font-semibold text-amber-200">🛡️ Incolla tabella gare Spartan</label>
+            <label for="rpl-spartan-paste" class="block text-xs font-semibold text-amber-200">🛡️ Incolla tabella gare Spartan</label>
             <textarea id="rpl-spartan-paste" rows="3" placeholder="Copia e incolla qui la tabella dal tuo profilo Spartan per calcolare il tuo tempo reale sugli ostacoli..." class="auth-hud-input py-1.5 px-3 text-xs w-full rounded-xl font-mono"></textarea>
           </div>
         </div>
@@ -3232,7 +3232,7 @@
                   </p>
                 </div>
                 <div class="inline-flex items-center gap-1.5 shrink-0 self-start sm:self-auto">
-                  <button type="button" onclick="jumpScheduleCalendarToday()" class="min-h-[34px] px-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-brand-border text-[11px] font-semibold transition">Oggi</button>
+                  <button type="button" onclick="jumpScheduleCalendarToday()" class="min-h-[34px] px-2.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 text-slate-300 hover:text-white border border-brand-border text-xs font-semibold transition">Oggi</button>
                   <div class="inline-flex items-center rounded-lg bg-[#0d1117] border border-brand-border p-0.5">
                     <button type="button" id="btn-sp-cal-prev" onclick="shiftScheduleCalendarMonth(-1)" aria-label="Mese precedente" class="min-h-[30px] min-w-[30px] rounded-md hover:bg-slate-800 text-slate-300 hover:text-white text-xs transition flex items-center justify-center"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
                     <span id="sp-cal-month-label" class="min-w-[122px] px-2 text-center text-xs font-bold text-white tracking-wide">--</span>
@@ -3247,7 +3247,7 @@
                   <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span class="is-weekend">Sab</span><span class="is-weekend">Dom</span>
                 </div>
                 <div id="sp-cal-grid" class="sp-cal-grid"></div>
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t border-slate-800/70 text-[11px] text-slate-400">
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-2 border-t border-slate-800/70 text-xs text-slate-400">
                   <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>Settimana Tipo</span>
                   <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400"></span>Eccezione / Stagione</span>
                   <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-slate-600"></span>Riposo</span>
@@ -3271,7 +3271,7 @@
                     <input type="checkbox" id="sp-cal-enabled" checked onchange="onScheduleCalendarEnabledChange()" class="w-4 h-4 rounded accent-emerald-500">
                     <div>
                       <span class="block text-xs font-bold text-white">Giorno di allenamento attivo</span>
-                      <span class="block text-[11px] text-slate-400">Deseleziona per impostare Riposo in questa data/periodo</span>
+                      <span class="block text-xs text-slate-400">Deseleziona per impostare Riposo in questa data/periodo</span>
                     </div>
                   </div>
                 </label>
@@ -3279,15 +3279,15 @@
                 <!-- Dettagli orario, durata, disciplina -->
                 <div id="sp-cal-fields-wrap" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs transition-opacity">
                   <div class="space-y-1">
-                    <label for="sp-cal-time" class="block text-[11px] font-semibold text-slate-400">Orario preferito</label>
+                    <label for="sp-cal-time" class="block text-xs font-semibold text-slate-400">Orario preferito</label>
                     <input type="time" id="sp-cal-time" value="18:30" class="auth-hud-input py-2 px-3 text-xs font-mono w-full rounded-xl">
                   </div>
                   <div class="space-y-1">
-                    <label for="sp-cal-dur" class="block text-[11px] font-semibold text-slate-400">Durata massima (min)</label>
+                    <label for="sp-cal-dur" class="block text-xs font-semibold text-slate-400">Durata massima (min)</label>
                     <input type="number" id="sp-cal-dur" min="15" max="720" step="5" value="60" class="auth-hud-input py-2 px-3 text-xs font-mono w-full rounded-xl">
                   </div>
                   <div class="space-y-1">
-                    <label for="sp-cal-disc" class="block text-[11px] font-semibold text-slate-400">Disciplina del giorno</label>
+                    <label for="sp-cal-disc" class="block text-xs font-semibold text-slate-400">Disciplina del giorno</label>
                     <select id="sp-cal-disc" aria-label="Disciplina del giorno" class="auth-hud-input py-2 px-3 text-xs w-full rounded-xl">
                       <option value="">Auto (decide il motore)</option>
                       <option value="Palestra">🏋️ Solo Palestra</option>
@@ -3299,14 +3299,14 @@
                     </select>
                   </div>
                   <div class="space-y-1">
-                    <label for="sp-cal-fixed" class="block text-[11px] font-semibold text-slate-400">Attività esterna fissa (opzionale)</label>
+                    <label for="sp-cal-fixed" class="block text-xs font-semibold text-slate-400">Attività esterna fissa (opzionale)</label>
                     <input type="text" id="sp-cal-fixed" maxlength="40" placeholder="es. Pilates, Calcetto, Yoga" aria-label="Attività esterna fissa opzionale" class="auth-hud-input py-2 px-3 text-xs w-full rounded-xl">
                   </div>
                 </div>
 
                 <!-- Segmented control ripetizione -->
                 <div class="space-y-2 pt-1">
-                  <span class="block text-[11px] font-semibold text-slate-400">Come applicare questa modifica?</span>
+                  <span class="block text-xs font-semibold text-slate-400">Come applicare questa modifica?</span>
                   <select id="sp-cal-repeat" onchange="onScheduleCalendarRepeatChange()" aria-label="Opzione ripetizione" class="hidden">
                     <option value="weekly_until">Ogni settimana fino al...</option>
                     <option value="single">Solo questa data</option>
@@ -3864,7 +3864,7 @@
             </h3>
             <p class="text-xs text-slate-400 mt-0.5">Calcolate automaticamente sulle tue uscite reali (finestra adattiva 3 → 6 → 12 mesi) — usate per i tempi dei trail e le stime di gara.</p>
           </div>
-          <span id="athlete-pace-elevation-meta" class="text-[11px] font-mono px-2.5 py-1 rounded-full bg-slate-800/90 text-slate-300 border border-slate-700 self-start sm:self-auto shrink-0">0 uscite</span>
+          <span id="athlete-pace-elevation-meta" class="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-800/90 text-slate-300 border border-slate-700 self-start sm:self-auto shrink-0">0 uscite</span>
         </div>
         <div id="athlete-pace-elevation-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
       </div>
@@ -4225,7 +4225,7 @@
             <div id="stats-pmc-badges" class="flex flex-wrap gap-1.5 text-xs font-mono"></div>
           </div>
           <div id="stats-pmc-chart" class="w-full overflow-x-auto"></div>
-          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-300 pt-1">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-300 pt-1">
             <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5 bg-cyan-400"></span><strong class="text-cyan-300">Fitness (CTL)</strong>: forma 42gg <span class="text-slate-400">(tratteggiata = proiezione)</span></span>
             <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5 bg-amber-400"></span><strong class="text-amber-300">Fatica (ATL)</strong>: carico ultimi 7gg</span>
             <span class="inline-flex items-center gap-1.5"><span class="inline-block w-3 h-0.5 bg-emerald-400"></span><strong class="text-emerald-300">Forma (TSB)</strong>: freschezza (Fitness − Fatica)</span>
@@ -4237,7 +4237,7 @@
               <p>• <strong class="text-cyan-300">Fitness (CTL)</strong>: è il tuo “motore” costruito nelle ultime 6 settimane. Più sale in modo graduale, più sei allenato.</p>
               <p>• <strong class="text-amber-300">Fatica (ATL)</strong>: è quanto ti sei stancato negli ultimi 7 giorni. Sale nei blocchi di carico e scende negli scarichi.</p>
               <p>• <strong class="text-emerald-300">Forma / Freschezza (TSB = CTL − ATL)</strong>: indica come arrivano le gambe oggi:</p>
-              <ul class="pl-4 space-y-0.5 text-[11px] text-slate-300">
+              <ul class="pl-4 space-y-0.5 text-xs text-slate-300">
                 <li><span class="font-mono text-emerald-300">+15 o più</span> → <strong>Picco Gara</strong> (gambe brillanti dopo il Taper, ideale il giorno della gara A).</li>
                 <li><span class="font-mono text-cyan-300">+2 / +14</span> → <strong>Fresco / Recupero</strong> (scarico riuscito, pronto a ripartire).</li>
                 <li><span class="font-mono text-amber-300">-10 / -25</span> → <strong>Carico Ottimale</strong> (zona produttiva in cui il motore cresce).</li>
@@ -4621,8 +4621,8 @@
       <div class="flex items-start justify-between gap-3 pb-3 border-b border-brand-border">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">Roadbook Gara</span>
-            <span id="rb-gpx-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">Split stimati</span>
+            <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold uppercase tracking-wider bg-cyan-500/15 text-cyan-300 border border-cyan-500/35">Roadbook Gara</span>
+            <span id="rb-gpx-badge" class="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700">Split stimati</span>
           </div>
           <h3 id="rb-modal-title" class="text-lg font-bold text-white mt-1 truncate">Pianificazione Gara</h3>
           <p id="rb-modal-sub" class="text-xs text-slate-400">Calcolato sulle tue 4 soglie passo/dislivello reali + fatica progressiva + ristori.</p>
@@ -4658,7 +4658,7 @@
       <!-- Vista Desktop: Tabella Roadbook ariosa e leggibile -->
       <div class="hidden sm:block overflow-x-auto rounded-xl border border-slate-800 bg-[#0b1017]">
         <table class="w-full text-left text-xs">
-          <thead class="bg-slate-900/95 text-[11px] uppercase tracking-wider text-slate-400 border-b border-slate-800">
+          <thead class="bg-slate-900/95 text-xs uppercase tracking-wider text-slate-400 border-b border-slate-800">
             <tr>
               <th class="px-3 py-2.5">Tratto / Ristoro</th>
               <th class="px-2.5 py-2.5 font-mono">Distanza</th>
@@ -4678,7 +4678,7 @@
       <details id="rb-config-panel" class="rounded-xl bg-[#0b1017] border border-brand-border/80 p-3.5">
         <summary class="cursor-pointer text-xs font-bold text-slate-200 flex items-center justify-between select-none">
           <span>⚙️ Modifica Orario Partenza, GPX, Link UTMB &amp; Ristori</span>
-          <span class="text-[11px] font-normal text-slate-400">Tocca per aprire / chiudere</span>
+          <span class="text-xs font-normal text-slate-400">Tocca per aprire / chiudere</span>
         </summary>
         <div class="mt-3 pt-3 border-t border-slate-800/80 space-y-3">
           <div class="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center pb-2.5 border-b border-slate-800/80">
@@ -4691,19 +4691,19 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end text-xs">
             <div class="space-y-1">
-              <label for="rb-start-time" class="block text-[11px] font-semibold text-slate-400">Orario Partenza</label>
+              <label for="rb-start-time" class="block text-xs font-semibold text-slate-400">Orario Partenza</label>
               <input type="time" id="rb-start-time" value="06:00" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
             </div>
             <div class="space-y-1">
-              <label for="rb-aid-stop" class="block text-[11px] font-semibold text-slate-400">Sosta media ristori (min)</label>
+              <label for="rb-aid-stop" class="block text-xs font-semibold text-slate-400">Sosta media ristori (min)</label>
               <input type="number" id="rb-aid-stop" min="0" max="60" step="1" value="5" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
             </div>
             <div class="space-y-1">
-              <label for="rb-finish-cutoff" class="block text-[11px] font-semibold text-slate-400">Cancello Traguardo (opz.)</label>
+              <label for="rb-finish-cutoff" class="block text-xs font-semibold text-slate-400">Cancello Traguardo (opz.)</label>
               <input type="time" id="rb-finish-cutoff" class="auth-hud-input py-1.5 px-2.5 text-xs font-mono w-full rounded-lg">
             </div>
             <div class="flex items-center gap-1.5">
-              <input type="file" id="rb-gpx-file" accept=".gpx,application/gpx+xml,text/xml" class="hidden" onchange="onRoadbookGpxFileSelected(this)">
+              <input type="file" id="rb-gpx-file" aria-label="Carica il file GPX del percorso" accept=".gpx,application/gpx+xml,text/xml" class="hidden" onchange="onRoadbookGpxFileSelected(this)">
               <button type="button" onclick="document.getElementById('rb-gpx-file')?.click()" class="min-h-[36px] flex-1 px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 text-cyan-200 border border-cyan-500/45 font-semibold text-xs transition inline-flex items-center justify-center gap-1.5">
                 <i class="fa-solid fa-file-arrow-up" aria-hidden="true"></i><span>Carica .gpx</span>
               </button>
@@ -6759,7 +6759,7 @@
                     <i class="fa-solid ${sport.icon} text-xs" aria-hidden="true"></i>
                   </span>
                   <span data-week-day-label="true" class="font-mono font-bold text-sm shrink-0 ${isToday ? 'text-brand-yellow' : 'text-slate-200'}">${escapeHtml(parsed.dateLabel)}</span>
-                  <span title="${escapeHtml(readinessMeta.detail || String(item.readiness || ''))}" class="px-2 py-0.5 rounded-md ${isToday ? 'bg-[var(--ds-accent)] text-[var(--ds-accent-contrast)]' : 'bg-[#1e252f] text-slate-300 border border-brand-border'} font-bold text-[11px] shrink-0">
+                  <span title="${escapeHtml(readinessMeta.detail || String(item.readiness || ''))}" class="px-2 py-0.5 rounded-md ${isToday ? 'bg-[var(--ds-accent)] text-[var(--ds-accent-contrast)]' : 'bg-[#1e252f] text-slate-300 border border-brand-border'} font-bold text-xs shrink-0">
                     ${isToday ? 'OGGI' : escapeHtml(readinessMeta.label)}
                   </span>
                 </div>
@@ -8180,7 +8180,7 @@
         const cls = isActive
           ? "bg-cyan-500/20 text-cyan-200 border-cyan-400/60 font-semibold"
           : "bg-[#0d1420] text-slate-300 border-slate-700/70 hover:border-slate-500 hover:text-white";
-        return `<button type="button" data-race-type-filter="${d.key}" onclick="setRaceTypeFilter('${d.key}')" aria-pressed="${isActive ? "true" : "false"}" class="px-2.5 py-1.5 rounded-full text-[11px] border transition-colors ${cls}">${d.label} <span class="opacity-75">(${d.count})</span></button>`;
+        return `<button type="button" data-race-type-filter="${d.key}" onclick="setRaceTypeFilter('${d.key}')" aria-pressed="${isActive ? "true" : "false"}" class="px-2.5 py-1.5 rounded-full text-xs border transition-colors ${cls}">${d.label} <span class="opacity-75">(${d.count})</span></button>`;
       }).join("");
     }
 
@@ -8317,7 +8317,7 @@
             : "";
           const densTxt = Number(est.density_m_per_km || 0) > 0 ? ` · ${escapeHtml(String(est.density_m_per_km))} m/km` : "";
           const ocrPill = est.ocr_label
-            ? `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/35">🛡️ ${escapeHtml(est.ocr_label)}</span>`
+            ? `<span class="text-xs font-semibold px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-200 border border-amber-500/35">🛡️ ${escapeHtml(est.ocr_label)}</span>`
             : "";
           raceEstimateHtml = `<div class="rounded-xl bg-[#0b1017] border border-cyan-500/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -8327,8 +8327,8 @@
               ${ocrPill}
             </div>
             <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[11px] text-slate-400">${escapeHtml(est.band_label || "")}${densTxt}</span>
-              <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border ${estBadgeCls}">${estBadgeTxt}</span>
+              <span class="text-xs text-slate-400">${escapeHtml(est.band_label || "")}${densTxt}</span>
+              <span class="text-xs font-semibold px-1.5 py-0.5 rounded-full border ${estBadgeCls}">${estBadgeTxt}</span>
             </div>
           </div>`;
         }
@@ -8413,7 +8413,7 @@
       const wrap = document.getElementById("rb-checkpoints-editor");
       if (!wrap) return;
       if (!currentRoadbookCheckpoints.length) {
-        wrap.innerHTML = '<div class="text-[11px] text-slate-400">Nessun ristoro personalizzato: il sistema usa split automatici. Clicca "+ Aggiungi Ristoro / Cancello" o carica un .gpx per personalizzarli.</div>';
+        wrap.innerHTML = '<div class="text-xs text-slate-400">Nessun ristoro personalizzato: il sistema usa split automatici. Clicca "+ Aggiungi Ristoro / Cancello" o carica un .gpx per personalizzarli.</div>';
         return;
       }
       wrap.innerHTML = currentRoadbookCheckpoints.map((cp, idx) => `
@@ -8522,8 +8522,8 @@
       if (badgeEl) {
         badgeEl.textContent = rb.has_gpx ? "GPX Reale Caricato" : "Da km/D+ (carica .gpx per profilo reale)";
         badgeEl.className = rb.has_gpx
-          ? "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
-          : "px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-300 border border-slate-700";
+          ? "px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/35"
+          : "px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700";
       }
       if (clearBtn) clearBtn.classList.toggle("hidden", !rb.has_gpx);
       const stEl = document.getElementById("rb-start-time");
@@ -8551,24 +8551,24 @@
         } else {
           sumEl.innerHTML = `
             <div class="rounded-xl bg-[#0b1017] border border-cyan-500/35 p-3">
-              <div class="text-[10px] uppercase text-slate-400">Tempo Totale</div>
+              <div class="text-xs uppercase text-slate-400">Tempo Totale</div>
               <div class="text-lg font-extrabold font-mono text-cyan-300">${escapeHtml(s.formatted_time)}</div>
-              <div class="text-[10px] text-slate-400 font-mono">Range ${escapeHtml(s.optimistic_time)}–${escapeHtml(s.conservative_time)}</div>
+              <div class="text-xs text-slate-400 font-mono">Range ${escapeHtml(s.optimistic_time)}–${escapeHtml(s.conservative_time)}</div>
             </div>
             <div class="rounded-xl bg-[#0b1017] border border-slate-800 p-3">
-              <div class="text-[10px] uppercase text-slate-400">Arrivo Stimato</div>
+              <div class="text-xs uppercase text-slate-400">Arrivo Stimato</div>
               <div class="text-lg font-extrabold font-mono text-white">${escapeHtml(s.finish_clock)}${s.finish_is_night ? " 🔦" : ""}</div>
-              <div class="text-[10px] text-slate-400 font-mono">Media ${escapeHtml(s.avg_pace_label)}</div>
+              <div class="text-xs text-slate-400 font-mono">Media ${escapeHtml(s.avg_pace_label)}</div>
             </div>
             <div class="rounded-xl bg-[#0b1017] border border-slate-800 p-3">
-              <div class="text-[10px] uppercase text-slate-400">Movimento + Soste</div>
+              <div class="text-xs uppercase text-slate-400">Movimento + Soste</div>
               <div class="text-sm font-bold font-mono text-slate-100 mt-1">${escapeHtml(s.moving_time)} + ${s.stop_minutes}m</div>
-              <div class="text-[10px] text-slate-400">Partenza ${escapeHtml(rb.start_time || "06:00")}</div>
+              <div class="text-xs text-slate-400">Partenza ${escapeHtml(rb.start_time || "06:00")}</div>
             </div>
             <div class="rounded-xl bg-[#0b1017] border border-slate-800 p-3">
-              <div class="text-[10px] uppercase text-slate-400">Nutrizione Totale</div>
+              <div class="text-xs uppercase text-slate-400">Nutrizione Totale</div>
               <div class="text-sm font-bold font-mono text-emerald-300 mt-1">${s.total_cho_g}g CHO</div>
-              <div class="text-[10px] text-slate-400 font-mono">💧 ${s.total_water_l} L acqua</div>
+              <div class="text-xs text-slate-400 font-mono">💧 ${s.total_water_l} L acqua</div>
             </div>`;
         }
       }
@@ -8593,18 +8593,18 @@
             rowsHtml.push(`<tr class="${rowBg}">
               <td class="px-3 py-2.5 font-semibold text-white">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${isFinish ? "🏁" : (idx + 1)}</span>
+                  <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${isFinish ? "🏁" : (idx + 1)}</span>
                   <span>${escapeHtml(seg.name)}</span>
                 </div>
-                ${seg.stop_min > 0 ? `<div class="text-[10px] text-amber-300/90 font-mono mt-0.5">Sosta prevista: +${seg.stop_min} min</div>` : ""}
+                ${seg.stop_min > 0 ? `<div class="text-xs text-amber-300/90 font-mono mt-0.5">Sosta prevista: +${seg.stop_min} min</div>` : ""}
               </td>
-              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-white font-bold">${seg.to_km} km</div><div class="text-[10px] text-slate-400">+${seg.seg_km} km</div></td>
-              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-amber-300">+${seg.seg_d_plus}m</div><div class="text-[10px] text-slate-400">-${seg.seg_d_minus}m</div></td>
-              <td class="px-2.5 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-[11px] text-slate-200 whitespace-nowrap">${escapeHtml(seg.band_label)}</span></td>
-              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-cyan-200 font-semibold">${escapeHtml(seg.seg_duration_label)}</div><div class="text-[10px] text-slate-400">${escapeHtml(seg.seg_pace_label)}</div></td>
+              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-white font-bold">${seg.to_km} km</div><div class="text-xs text-slate-400">+${seg.seg_km} km</div></td>
+              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-amber-300">+${seg.seg_d_plus}m</div><div class="text-xs text-slate-400">-${seg.seg_d_minus}m</div></td>
+              <td class="px-2.5 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-xs text-slate-200 whitespace-nowrap">${escapeHtml(seg.band_label)}</span></td>
+              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-cyan-200 font-semibold">${escapeHtml(seg.seg_duration_label)}</div><div class="text-xs text-slate-400">${escapeHtml(seg.seg_pace_label)}</div></td>
               <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><span class="text-sm font-extrabold text-white">${escapeHtml(seg.eta_clock)}</span>${seg.is_night ? ' <span title="Tratto notturno: frontale">🔦</span>' : ""}</td>
-              <td class="px-2.5 py-2.5 font-mono text-[11px] whitespace-nowrap">${cutBadge}</td>
-              <td class="px-3 py-2.5 font-mono text-[11px] whitespace-nowrap"><div class="text-emerald-300 font-semibold">🍬 ${seg.cho_g}g CHO</div><div class="text-cyan-300/90">💧 ${seg.water_l} L</div></td>
+              <td class="px-2.5 py-2.5 font-mono text-xs whitespace-nowrap">${cutBadge}</td>
+              <td class="px-3 py-2.5 font-mono text-xs whitespace-nowrap"><div class="text-emerald-300 font-semibold">🍬 ${seg.cho_g}g CHO</div><div class="text-cyan-300/90">💧 ${seg.water_l} L</div></td>
             </tr>`);
           }
           tbody.innerHTML = rowsHtml.join("");
@@ -8621,23 +8621,23 @@
             const isFinish = ci === segs.length - 1;
             const borderCls = isFinish ? "border-cyan-500/50 bg-cyan-500/10" : "border-slate-800 bg-[#0b1017]";
             const cutLine = seg.cutoff_time
-              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-mono ${seg.cutoff_status === "VERDE" ? "bg-emerald-500/15 text-emerald-300" : (seg.cutoff_status === "GIALLO" ? "bg-amber-500/15 text-amber-300" : "bg-rose-500/20 text-rose-300 font-bold")}">Cancello ${escapeHtml(seg.cutoff_time)} (${seg.cutoff_margin_min >= 0 ? "+" : ""}${seg.cutoff_margin_min}m)</span>`
+              ? `<span class="px-2 py-0.5 rounded-full text-xs font-mono ${seg.cutoff_status === "VERDE" ? "bg-emerald-500/15 text-emerald-300" : (seg.cutoff_status === "GIALLO" ? "bg-amber-500/15 text-amber-300" : "bg-rose-500/20 text-rose-300 font-bold")}">Cancello ${escapeHtml(seg.cutoff_time)} (${seg.cutoff_margin_min >= 0 ? "+" : ""}${seg.cutoff_margin_min}m)</span>`
               : "";
             cardsHtml.push(`<div class="rounded-xl border ${borderCls} p-3 space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${isFinish ? "🏁" : (ci + 1)}</span>
+                    <span class="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${isFinish ? "🏁" : (ci + 1)}</span>
                     <span class="text-sm font-bold text-white truncate">${escapeHtml(seg.name)}</span>
                   </div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">${escapeHtml(seg.band_label)}${seg.stop_min > 0 ? ` · Sosta +${seg.stop_min}m` : ""}</div>
+                  <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(seg.band_label)}${seg.stop_min > 0 ? ` · Sosta +${seg.stop_min}m` : ""}</div>
                 </div>
                 <div class="text-right shrink-0">
                   <div class="text-base font-extrabold font-mono text-white">${escapeHtml(seg.eta_clock)}${seg.is_night ? " 🔦" : ""}</div>
-                  <div class="text-[10px] font-mono text-cyan-300">${escapeHtml(seg.seg_duration_label)}</div>
+                  <div class="text-xs font-mono text-cyan-300">${escapeHtml(seg.seg_duration_label)}</div>
                 </div>
               </div>
-              <div class="flex flex-wrap gap-1.5 text-[11px] font-mono">
+              <div class="flex flex-wrap gap-1.5 text-xs font-mono">
                 <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-200">km ${seg.to_km} (+${seg.seg_km})</span>
                 <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-amber-300">+${seg.seg_d_plus}m / -${seg.seg_d_minus}m</span>
                 <span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-emerald-300">🍬 ${seg.cho_g}g · 💧 ${seg.water_l}L</span>
@@ -10270,8 +10270,8 @@
       let savedChecks = {};
       try { savedChecks = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch (_) {}
       const badge = raceDay.is_today
-        ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-amber-400 text-slate-950">🏁 RACE DAY — OGGI</span>'
-        : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">⏳ VIGILIA GARA — DOMANI</span>';
+        ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-400 text-slate-950">🏁 RACE DAY — OGGI</span>'
+        : '<span class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-cyan-500/20 text-cyan-300 border border-cyan-400/40">⏳ VIGILIA GARA — DOMANI</span>';
       const meta = [
         raceDay.discipline || "",
         raceDay.distance_km ? `${Number(raceDay.distance_km).toFixed(1).replace(/\.0$/, "")} km` : "",
@@ -10288,7 +10288,7 @@
       }).join("");
       const aidHtml = (Array.isArray(raceDay.aid_stations) && raceDay.aid_stations.length)
         ? `<div class="pt-2 border-t border-white/10">
-             <div class="text-[11px] font-mono font-bold uppercase text-emerald-300 mb-1.5">⛰️ Ristori &amp; Passaggi Roadbook</div>
+             <div class="text-xs font-mono font-bold uppercase text-emerald-300 mb-1.5">⛰️ Ristori &amp; Passaggi Roadbook</div>
              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
                ${raceDay.aid_stations.slice(0, 8).map(st => `<div class="px-2.5 py-1.5 rounded bg-black/30 border border-white/10 flex justify-between gap-2"><span class="text-white font-semibold truncate">${escapeHtml(st.name || "Ristoro")}</span><span class="font-mono text-slate-300 shrink-0">${st.km != null ? `${st.km} km` : ""}${st.eta ? ` · ${escapeHtml(st.eta)}` : ""}</span></div>`).join("")}
              </div>
@@ -10305,14 +10305,14 @@
           <button type="button" onclick="switchPortalTab('races')" class="btn-tactical btn-tactical--secondary px-3 py-1.5 text-xs">Apri Roadbook / Gare</button>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Carboidrati</div><div class="text-amber-300 font-bold mt-0.5">${escapeHtml(nut.cho_g_per_h || "--")}</div></div>
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Idratazione</div><div class="text-cyan-300 font-bold mt-0.5">${escapeHtml(nut.fluid_ml_per_h || "--")}</div></div>
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Sodio / Sali</div><div class="text-emerald-300 font-bold mt-0.5">${escapeHtml(nut.sodium_mg_per_h || "--")}</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Carboidrati</div><div class="text-amber-300 font-bold mt-0.5">${escapeHtml(nut.cho_g_per_h || "--")}</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Idratazione</div><div class="text-cyan-300 font-bold mt-0.5">${escapeHtml(nut.fluid_ml_per_h || "--")}</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Sodio / Sali</div><div class="text-emerald-300 font-bold mt-0.5">${escapeHtml(nut.sodium_mg_per_h || "--")}</div></div>
         </div>
         ${nut.tip ? `<p class="text-xs text-slate-200 bg-black/25 rounded-lg px-3 py-2 border border-white/10">💡 ${escapeHtml(nut.tip)}</p>` : ""}
         ${aidHtml}
         <div class="pt-2 border-t border-white/10 space-y-1.5">
-          <div class="text-[11px] font-mono font-bold uppercase text-amber-300">🎒 Checklist Borsa Gara</div>
+          <div class="text-xs font-mono font-bold uppercase text-amber-300">🎒 Checklist Borsa Gara</div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${checklistHtml}</div>
         </div>`;
       box.classList.remove("hidden");
@@ -12228,10 +12228,10 @@
         wrapTitle.textContent = `🗓️ Monthly Wrapped — ${mr.month_label || mr.month_ym}`;
         const ctlSign = (mr.ctl_delta || 0) > 0 ? "+" : "";
         wrapContent.innerHTML = `
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Sedute / Ore</div><div class="text-white font-bold font-mono text-sm">${mr.sessions_count || 0} · ${mr.total_hours || 0}h</div></div>
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Corsa / D+</div><div class="text-cyan-300 font-bold font-mono text-sm">${mr.run_km || 0} km · +${mr.total_elevation_m || 0}m</div></div>
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Aderenza Piano</div><div class="text-emerald-300 font-bold font-mono text-sm">${mr.adherence_pct != null ? `${mr.adherence_pct}%` : "--"}</div></div>
-          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-[10px] uppercase font-mono">Fitness (CTL)</div><div class="text-amber-300 font-bold font-mono text-sm">${mr.ctl_end || 0} (${ctlSign}${mr.ctl_delta || 0})</div></div>`;
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Sedute / Ore</div><div class="text-white font-bold font-mono text-sm">${mr.sessions_count || 0} · ${mr.total_hours || 0}h</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Corsa / D+</div><div class="text-cyan-300 font-bold font-mono text-sm">${mr.run_km || 0} km · +${mr.total_elevation_m || 0}m</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Aderenza Piano</div><div class="text-emerald-300 font-bold font-mono text-sm">${mr.adherence_pct != null ? `${mr.adherence_pct}%` : "--"}</div></div>
+          <div class="p-2.5 rounded-lg bg-black/30 border border-white/10"><div class="text-slate-400 text-xs uppercase font-mono">Fitness (CTL)</div><div class="text-amber-300 font-bold font-mono text-sm">${mr.ctl_end || 0} (${ctlSign}${mr.ctl_delta || 0})</div></div>`;
       }
     }
 
@@ -14665,7 +14665,7 @@
       }).join(" ");
       svgBox.classList.remove("hidden");
       svgBox.innerHTML = `
-        <div class="flex items-center justify-between text-[11px] text-slate-300 font-mono mb-1">
+        <div class="flex items-center justify-between text-xs text-slate-300 font-mono mb-1">
           <span>📈 Profilo altimetrico (${pts.length} punti GPX)</span>
           <span>Min ${Math.round(eMin)}m · Max ${Math.round(eMax)}m · +${rt.elevation_gain_m || 0}m D+</span>
         </div>
@@ -15314,7 +15314,7 @@
             <div class="px-2.5 py-1.5 rounded-lg bg-[#101621] border border-slate-800 flex items-center justify-between gap-2">
               <div class="min-w-0">
                 <div class="font-semibold text-slate-100 truncate">${escapeHtml(r.name || "Gara")}</div>
-                <div class="text-[10px] font-mono text-slate-400">${escapeHtml(r.date || "")}${r.distance_km ? ` · ${r.distance_km} km` : ""}${r.elevation_m ? ` · +${r.elevation_m}m` : ""}${r.avg_hr ? ` · ❤️ ${r.avg_hr} bpm` : ""} · ${escapeHtml(r.source || "")}</div>
+                <div class="text-xs font-mono text-slate-400">${escapeHtml(r.date || "")}${r.distance_km ? ` · ${r.distance_km} km` : ""}${r.elevation_m ? ` · +${r.elevation_m}m` : ""}${r.avg_hr ? ` · ❤️ ${r.avg_hr} bpm` : ""} · ${escapeHtml(r.source || "")}</div>
               </div>
               <span class="font-mono font-bold text-cyan-300 shrink-0">${escapeHtml(r.time || "—")}</span>
             </div>`).join("")}</div>`
@@ -15387,15 +15387,15 @@
           ? `Misurato${wLbl} (${n})`
           : (src === "partial" ? `Parziale${wLbl} (${n})` : "Stima derivata");
         const costLine = b.elev_cost_per_100m_min != null
-          ? `<div class="text-[11px] text-slate-300 font-mono">+${escapeHtml(String(b.elev_cost_per_100m_min))}m / 100m D+${b.vam_m_h ? ` · VAM ${escapeHtml(String(b.vam_m_h))} m/h` : ""}</div>`
-          : '<div class="text-[11px] text-slate-400 font-mono">Passo base in piano (GAP)</div>';
+          ? `<div class="text-xs text-slate-300 font-mono">+${escapeHtml(String(b.elev_cost_per_100m_min))}m / 100m D+${b.vam_m_h ? ` · VAM ${escapeHtml(String(b.vam_m_h))} m/h` : ""}</div>`
+          : '<div class="text-xs text-slate-400 font-mono">Passo base in piano (GAP)</div>';
         return `<div class="rounded-xl bg-[#101621] border border-slate-800 p-3 flex flex-col justify-between gap-2">
           <div class="flex items-start justify-between gap-1.5">
             <div class="min-w-0">
               <div class="text-xs font-bold text-white truncate">${icons[b.id] || "⛰️"} ${escapeHtml(b.label || b.id)}</div>
-              <div class="text-[10px] font-mono text-slate-400">${escapeHtml(b.range_label || "")}</div>
+              <div class="text-xs font-mono text-slate-400">${escapeHtml(b.range_label || "")}</div>
             </div>
-            <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded-full border shrink-0 ${badgeCls}">${badgeTxt}</span>
+            <span class="text-xs font-semibold px-1.5 py-0.5 rounded-full border shrink-0 ${badgeCls}">${badgeTxt}</span>
           </div>
           <div class="pt-1 border-t border-slate-800/80 space-y-0.5">
             <div class="text-lg font-extrabold font-mono text-cyan-300 leading-tight">${escapeHtml(b.pace_label || "—")}</div>
@@ -15429,9 +15429,9 @@
           <div class="space-y-1 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="font-bold text-white text-xs">${escapeHtml(p.label || "Regola Calendario")}</span>
-              <span class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">${escapeHtml(p.start_date)} → ${escapeHtml(p.end_date)}</span>
+              <span class="font-mono text-xs px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/30">${escapeHtml(p.start_date)} → ${escapeHtml(p.end_date)}</span>
             </div>
-            <div class="text-[11px] text-slate-400 break-words">${slots.join(" · ") || "Riposo programmato"}</div>
+            <div class="text-xs text-slate-400 break-words">${slots.join(" · ") || "Riposo programmato"}</div>
           </div>
           <button type="button" onclick="deleteSchedulePeriod(${idx})" aria-label="Elimina regola ${escapeHtml(p.label || "")}" class="w-8 h-8 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs shrink-0 transition flex items-center justify-center"><i class="fa-regular fa-trash-can" aria-hidden="true"></i></button>
         </div>`;
