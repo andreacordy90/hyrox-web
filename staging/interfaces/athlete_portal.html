@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="762df95da885">
+  <meta name="build-sha" content="cc260e90c0fe">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1454,8 +1454,8 @@
       .m-fold-btn::after { content: "+"; font-size: 18px; }
       .m-fold-btn[aria-expanded="true"]::after { content: "−"; }
       .m-fold-btn[aria-expanded="false"] + [data-m-fold] { display: none !important; }
-      #garmin-metrics-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-      #garmin-metrics-grid > * { padding: 12px; min-width: 0; }
+      #garmin-metrics-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+      #garmin-metrics-grid > * { padding: 12px; min-width: 0; overflow: hidden; overflow-wrap: anywhere; }
       #athlete-notif-live-summary > div.rounded-xl { padding: 12px; }
     }
     @media (min-width: 640px) { #water-more > summary { justify-content: flex-start; } }
