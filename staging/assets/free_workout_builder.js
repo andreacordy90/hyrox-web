@@ -60,6 +60,7 @@ progChainId: "trazioni",
 progBaseReps: "5",
 progTargetReps: "12",
 progDaysPerWeek: "3",
+progMode: "standalone",
 progStatusMsg: "",
 progStatusType: "info",
 strengthHistory: [],
@@ -436,7 +437,7 @@ chain_id: state.progChainId,
 base_reps: Number(state.progBaseReps || 0),
 target_reps: Number(state.progTargetReps || 10),
 days_per_week: Number(state.progDaysPerWeek || 3),
-mode: "standalone",
+mode: state.progMode || "standalone",
 });
 if (res && res.ok) {
 state.progStatusMsg = `Progressione "${state.progChainId}" creata!`;
@@ -503,6 +504,27 @@ state.progStatusType = "error";
 } catch (_err) {
 state.progStatusMsg = "Errore di connessione.";
 state.progStatusType = "error";
+} finally {
+state.busy = false;
+render();
+}
+}
+async function setProgressionMode(pid, mode) {
+state.busy = true;
+render();
+try {
+const res = await apiCall("set_progression_mode", { progression_id: Number(pid), mode });
+if (res && res.ok) {
+state.progStatusMsg = mode === "integrated"
+? "Modalità aggiornata: inclusa nel piano normale di allenamento."
+: "Modalità aggiornata: attività da sola (separata dal piano).";
+state.progStatusType = "success";
+toast(state.progStatusMsg, "success");
+await refreshProgressions();
+} else {
+state.progStatusMsg = (res && res.message) || "Errore aggiornamento modalità.";
+state.progStatusType = "error";
+}
 } finally {
 state.busy = false;
 render();
@@ -964,9 +986,12 @@ return `<div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 spa
 <div class="flex flex-wrap items-center justify-between gap-2">
 <div>
 <div class="text-sm font-bold text-white">${esc(chainLabels[p.chain_id] || p.chain_id)} · Base ${esc(p.base_reps)} → Target ${esc(p.target_reps)}</div>
-<div class="text-[11px] text-slate-400">Settimana ${esc(p.week_index)} · Sedute completate: ${esc(p.sessions_done)} · Gradino ${esc(p.step_level + 1)}/${esc(p.chain_steps || 4)}</div>
+<div class="text-[11px] text-slate-400">Settimana ${esc(p.week_index)} · Sedute completate: ${esc(p.sessions_done)} · Gradino ${esc(p.step_level + 1)}/${esc(p.chain_steps || 4)} · <span class="text-indigo-300 font-semibold">${p.mode === "integrated" ? "📅 Inclusa nel piano" : "🧍 Da sola"}</span></div>
 </div>
+<div class="flex items-center gap-1.5">
+<button type="button" data-fw-action="toggle-prog-mode" data-fw-pid="${p.id}" data-fw-mode="${p.mode === "integrated" ? "standalone" : "integrated"}" ${state.busy ? "disabled" : ""} class="px-2.5 py-1 text-xs rounded bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">${p.mode === "integrated" ? "Passa a: Da sola" : "Includi nel piano"}</button>
 <button type="button" data-fw-action="del-prog" data-fw-pid="${p.id}" class="px-2 py-1 text-xs rounded bg-rose-950/60 hover:bg-rose-900/60 text-rose-300">Elimina</button>
+</div>
 </div>
 <div class="rounded-lg px-3 py-2 text-xs ${paused ? "bg-amber-950/50 border border-amber-500/40 text-amber-200" : "bg-slate-900 border border-slate-800 text-slate-200"}">
 ${paused ? `⚠️ ${esc(ns.message)}` : `🎯 Prossima seduta: <strong>${esc(ns.summary || "--")}</strong>${ns.is_deload ? " <span class='text-sky-300'>(Deload -30%)</span>" : ""}`}
@@ -993,6 +1018,11 @@ return `<div id="progressions-card" class="rounded-2xl border border-slate-800 b
 <p class="text-xs text-slate-400 mt-0.5">Avanza per gradini (anche da 0 reps) con deload automatico ogni 4ª settimana e protezione dolore VAS.</p>
 </div>
 <div class="flex flex-wrap gap-1.5">${chainPills}</div>
+<div class="flex flex-wrap items-center gap-2 text-xs">
+<span class="text-slate-400">Modalità:</span>
+<button type="button" data-fw-action="select-prog-mode" data-fw-mode="standalone" class="px-3 py-1.5 rounded-xl font-semibold border ${state.progMode === "standalone" ? "bg-indigo-500/25 border-indigo-400 text-indigo-100" : "bg-slate-950 border-slate-700 text-slate-300"}">🧍 Da sola</button>
+<button type="button" data-fw-action="select-prog-mode" data-fw-mode="integrated" class="px-3 py-1.5 rounded-xl font-semibold border ${state.progMode === "integrated" ? "bg-emerald-500/25 border-emerald-400 text-emerald-100" : "bg-slate-950 border-slate-700 text-slate-300"}">📅 Inclusa nel piano normale</button>
+</div>
 <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 items-end">
 <label class="text-xs text-slate-300 flex flex-col gap-1">Base attuale (reps, 0 = regressioni)
 <input id="prog-base-input" type="number" min="0" max="100" value="${esc(state.progBaseReps)}" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
@@ -1169,7 +1199,11 @@ else if (act === "send-test-garmin") sendStrengthTestGarmin();
 else if (act === "select-prog-chain") {
 state.progChainId = btn.getAttribute("data-fw-chain") || "trazioni";
 render();
-} else if (act === "create-prog") createProgression();
+} else if (act === "select-prog-mode") {
+state.progMode = btn.getAttribute("data-fw-mode") || "standalone";
+render();
+} else if (act === "toggle-prog-mode") setProgressionMode(btn.getAttribute("data-fw-pid"), btn.getAttribute("data-fw-mode"));
+else if (act === "create-prog") createProgression();
 else if (act === "log-prog") logProgressionFeedback(btn.getAttribute("data-fw-pid"), btn.getAttribute("data-fw-fb"));
 else if (act === "send-prog-garmin") sendProgressionGarmin(btn.getAttribute("data-fw-pid"));
 else if (act === "del-prog") deleteProgression(btn.getAttribute("data-fw-pid"));

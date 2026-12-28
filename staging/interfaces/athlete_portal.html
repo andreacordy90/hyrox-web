@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="f7ebee253d5a">
+  <meta name="build-sha" content="8e37f1fa246f">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -1686,7 +1686,7 @@
             </span>
             <span class="hud-drawer-cmd-badge">/dieta</span>
           </button>
-          <button type="button" id="drawer-nav-free-workout" data-drawer-tab="free_workout" onclick="navigateFromDrawer('free_workout')" class="hud-drawer-item">
+          <button type="button" id="drawer-nav-free-workout" data-drawer-tab="free_workout" onclick="navigateFromDrawer('free_workout')" class="hud-drawer-item hidden">
             <span class="flex items-center gap-2.5 min-w-0">
               <span aria-hidden="true">🧱</span>
               <span class="truncate">Allenamento libero</span>
@@ -1848,7 +1848,7 @@
         <span aria-hidden="true">🏁</span>
         <span>Gare</span>
       </button>
-      <button type="button" id="tab-btn-free-workout" role="tab" aria-selected="false" aria-controls="athlete-free-workout-section" data-portal-tab="free_workout" onclick="switchPortalTab('free_workout')" class="portal-tab-btn">
+      <button type="button" id="tab-btn-free-workout" role="tab" aria-selected="false" aria-controls="athlete-free-workout-section" data-portal-tab="free_workout" onclick="switchPortalTab('free_workout')" class="portal-tab-btn hidden">
         <span aria-hidden="true">🧱</span>
         <span>Libero</span>
       </button>
@@ -6319,6 +6319,7 @@
         }
         const allowDiet = Boolean(athleteCapabilities.personalized_diet);
         const allowEx = Boolean(athleteCapabilities.gym_webp_animations);
+        const allowFree = Boolean(athleteCapabilities.free_workout_builder);
         ["tab-btn-nutrition", "drawer-nav-nutrition"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle("hidden", !allowDiet);
@@ -6326,6 +6327,10 @@
         ["tab-btn-exercises", "drawer-nav-exercises"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle("hidden", !allowEx);
+        });
+        ["tab-btn-free-workout", "drawer-nav-free-workout"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("hidden", !allowFree);
         });
         if (allowEx) renderExerciseLibrary();
         renderAthleteNutrition(boot.nutrition);
@@ -10004,6 +10009,10 @@
           renderAthleteDashboard(athleteLatestData);
         }
       } else if (targetTab === "free_workout") {
+        if (!athleteCapabilities || !athleteCapabilities.free_workout_builder) {
+          switchPortalTab("dashboard");
+          return;
+        }
         if (window.FreeWorkoutBuilder && typeof window.FreeWorkoutBuilder.init === "function") {
           window.FreeWorkoutBuilder.init();
         }
