@@ -10,7 +10,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="e95c6812a086">
+  <meta name="build-sha" content="b31b97dcdfd1">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
@@ -43,6 +43,7 @@
   <link rel="apple-touch-icon" href="assets/logo/00.jpeg">
   <script src="assets/ui-feedback.js"></script>
   <script src="assets/portal-common.js"></script>
+  <script src="assets/free_workout_builder.js"></script>
   <style>
     body { font-family: var(--ds-font-sans); background-color: var(--ds-bg); color: var(--ds-text); }
     .font-teko { font-family: var(--ds-font-display); }
@@ -1685,6 +1686,13 @@
             </span>
             <span class="hud-drawer-cmd-badge">/dieta</span>
           </button>
+          <button type="button" id="drawer-nav-free-workout" data-drawer-tab="free_workout" onclick="navigateFromDrawer('free_workout')" class="hud-drawer-item hidden">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span aria-hidden="true">🧱</span>
+              <span class="truncate">Allenamento libero</span>
+            </span>
+            <span class="hud-drawer-cmd-badge">Garmin</span>
+          </button>
           <button type="button" id="drawer-nav-exercises" data-drawer-tab="exercises" onclick="navigateFromDrawer('exercises')" class="hud-drawer-item hidden">
             <span class="flex items-center gap-2.5 min-w-0">
               <span aria-hidden="true">🏋️</span>
@@ -1839,6 +1847,10 @@
       <button type="button" id="tab-btn-races" role="tab" aria-selected="false" aria-controls="athlete-races-section" data-portal-tab="races" onclick="switchPortalTab('races')" class="portal-tab-btn">
         <span aria-hidden="true">🏁</span>
         <span>Gare</span>
+      </button>
+      <button type="button" id="tab-btn-free-workout" role="tab" aria-selected="false" aria-controls="athlete-free-workout-section" data-portal-tab="free_workout" onclick="switchPortalTab('free_workout')" class="portal-tab-btn hidden">
+        <span aria-hidden="true">🧱</span>
+        <span>Libero</span>
       </button>
       <button type="button" id="tab-btn-nutrition" role="tab" aria-selected="false" aria-controls="athlete-nutrition-section" data-portal-tab="nutrition" onclick="switchPortalTab('nutrition')" class="portal-tab-btn hidden">
         <span aria-hidden="true">🥗</span>
@@ -4083,6 +4095,11 @@
     </section>
 
     <!-- VISTA DRAWER: LIBRERIA ESERCIZI PALESTRA WEBP -->
+    <!-- ==================== SEZIONE ALLENAMENTO LIBERO (BACKLOG §2) ==================== -->
+    <section id="athlete-free-workout-section" role="region" aria-label="Allenamento libero" class="portal-tab-panel space-y-5 hidden">
+      <div id="free-workout-builder-root"></div>
+    </section>
+
     <section id="athlete-exercises-section" role="region" aria-label="Libreria Esercizi Palestra" class="portal-tab-panel space-y-5 hidden">
       <div class="hud-wizard-shell rounded-2xl p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
@@ -5275,6 +5292,7 @@
 
   <script>
     const GAS_API_URL = "https://hyroxutmbcoach.duckdns.org";
+    window.GAS_API_URL = GAS_API_URL;
     const APP_ENV = "production";
     const ATHLETE_STORAGE_KEY = "athlete_token";
     const ATHLETE_ID_KEY = "athlete_identifier";
@@ -6301,6 +6319,7 @@
         }
         const allowDiet = Boolean(athleteCapabilities.personalized_diet);
         const allowEx = Boolean(athleteCapabilities.gym_webp_animations);
+        const allowFree = Boolean(athleteCapabilities.free_workout_builder);
         ["tab-btn-nutrition", "drawer-nav-nutrition"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle("hidden", !allowDiet);
@@ -6308,6 +6327,10 @@
         ["tab-btn-exercises", "drawer-nav-exercises"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) el.classList.toggle("hidden", !allowEx);
+        });
+        ["tab-btn-free-workout", "drawer-nav-free-workout"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("hidden", !allowFree);
         });
         if (allowEx) renderExerciseLibrary();
         renderAthleteNutrition(boot.nutrition);
@@ -9610,12 +9633,13 @@
       weight: "athlete-weight-section",
       vacations: "athlete-vacations-section",
       nutrition: "athlete-nutrition-section",
+      free_workout: "athlete-free-workout-section",
       exercises: "athlete-exercises-section",
       stats: "athlete-stats-section",
       notifications: "athlete-notifications-section",
       support: "athlete-support-section"
     };
-    const QUICK_TAB_NAMES = ["dashboard", "week", "history", "questionnaire", "garmin", "vacations", "races", "nutrition", "exercises"];
+    const QUICK_TAB_NAMES = ["dashboard", "week", "history", "questionnaire", "garmin", "vacations", "races", "free_workout", "nutrition", "exercises"];
     const HASH_ROUTE_ALIASES = {
       dashboard: "dashboard",
       today: "dashboard",
@@ -9628,6 +9652,9 @@
       dieta: "nutrition",
       nutrizione: "nutrition",
       esercizi: "exercises",
+      libero: "free_workout",
+      "free-workout": "free_workout",
+      "palestra-libera": "free_workout",
       webp: "exercises",
       "weekly_plan": "week",
       "athlete-week-section": "week",
@@ -9980,6 +10007,14 @@
       } else if (targetTab === "week") {
         if (athleteLatestData) {
           renderAthleteDashboard(athleteLatestData);
+        }
+      } else if (targetTab === "free_workout") {
+        if (!athleteCapabilities || !athleteCapabilities.free_workout_builder) {
+          switchPortalTab("dashboard");
+          return;
+        }
+        if (window.FreeWorkoutBuilder && typeof window.FreeWorkoutBuilder.init === "function") {
+          window.FreeWorkoutBuilder.init();
         }
       } else if (targetTab === "vacations") {
         renderAthleteVacations();

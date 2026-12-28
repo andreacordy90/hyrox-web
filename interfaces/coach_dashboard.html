@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="e95c6812a086">
+  <meta name="build-sha" content="b31b97dcdfd1">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HYROX & UTMB Coach HQ | Coach</title>
@@ -2554,6 +2554,9 @@
               <button type="button" onclick="openHyroxRaceModal('${safeOwnerTarget}', '${safeName}')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg flex items-center gap-1.5 transition" title="Pianifica Gara HYROX su Garmin (Cardio 31 step) e avvisa l'atleta">
                 <i class="fa-solid fa-flag-checkered text-amber-400" aria-hidden="true"></i> Gara HYROX
               </button>
+              <button type="button" data-coach-free-workouts-btn="${safeOwnerTarget}" onclick="openCoachFreeWorkoutsModal('${safeOwnerTarget}', '${safeName}')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 rounded-lg flex items-center gap-1.5 transition" title="Visualizza le sedute palestra libere dell'atleta (sola lettura)">
+                <i class="fa-solid fa-dumbbell text-indigo-400" aria-hidden="true"></i> Sedute libere
+              </button>
               <button type="button" onclick="openRaceImportModal('${safeOwnerTarget}', '${safeName}')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/30 rounded-lg flex items-center gap-1.5 transition" title="Gestisci link Hyresult / UTMB / ITRA e importa lo storico gare">
                 <i class="fa-solid fa-trophy text-teal-400" aria-hidden="true"></i> Storico Gare (Link)
               </button>
@@ -2706,6 +2709,9 @@
                   </button>
                   <button type="button" onclick="openHyroxRaceModal('${escapeHtml(ath.user_id || ath.chat_id || ath.name || ath.garmin_email || '')}', '${safeName}')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-lg flex items-center gap-1.5 transition" title="Pianifica Gara HYROX su Garmin (Cardio 31 step) e invia notifica Telegram all'atleta">
                     <i class="fa-solid fa-flag-checkered text-amber-400" aria-hidden="true"></i> Gara HYROX
+                  </button>
+                  <button type="button" data-coach-free-workouts-btn="${escapeHtml(ath.user_id || ath.chat_id || ath.name || ath.garmin_email || '')}" onclick="openCoachFreeWorkoutsModal('${escapeHtml(ath.user_id || ath.chat_id || ath.name || ath.garmin_email || '')}', '${safeName}')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 rounded-lg flex items-center gap-1.5 transition" title="Visualizza le sedute palestra libere dell'atleta (sola lettura)">
+                    <i class="fa-solid fa-dumbbell text-indigo-400" aria-hidden="true"></i> Sedute libere
                   </button>
                   <button type="button" onclick="openRaceImportModal('${escapeHtml(ath.user_id || ath.chat_id || ath.name || ath.garmin_email || '')}', '${safeName}')" class="min-h-[44px] px-3 py-2 text-xs font-medium bg-teal-500/10 hover:bg-teal-500/20 text-teal-300 border border-teal-500/30 rounded-lg flex items-center gap-1.5 transition" title="Inserisci link Hyresult / UTMB / ITRA e importa storico gare">
                     <i class="fa-solid fa-trophy text-teal-400" aria-hidden="true"></i> Storico Gare (Link)
@@ -4911,6 +4917,79 @@
       return await res.json();
     }
 
+    function closeCoachFreeWorkoutsModal() {
+      const modal = document.getElementById("coach-free-workouts-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    async function openCoachFreeWorkoutsModal(target, athleteName) {
+      const modal = document.getElementById("coach-free-workouts-modal");
+      const nameEl = document.getElementById("coach-free-workouts-athlete-name");
+      const bodyEl = document.getElementById("coach-free-workouts-list");
+      if (!modal || !bodyEl) return;
+      if (nameEl) nameEl.textContent = athleteName || target || "--";
+      bodyEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Caricamento sedute libere…</div>`;
+      modal.classList.remove("hidden");
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "coach_list_athlete_free_workouts",
+            coach_token: CURRENT_TOKEN,
+            target: target,
+            limit: 30
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) {
+          bodyEl.innerHTML = `<div class="rounded-xl p-3 bg-rose-950/50 border border-rose-500/40 text-xs text-rose-200">${escapeHtml((data && data.message) || "Impossibile caricare le sedute libere.")}</div>`;
+          return;
+        }
+        const items = Array.isArray(data.free_workouts) ? data.free_workouts : [];
+        if (!items.length) {
+          bodyEl.innerHTML = `<div class="py-6 text-center text-xs text-slate-400">Nessuna seduta libera registrata per questo atleta.</div>`;
+          return;
+        }
+        bodyEl.innerHTML = items.map((fw) => {
+          const blocks = Array.isArray(fw.blocks) ? fw.blocks : [];
+          const exRows = blocks.map((b) => {
+            if (b && b.tipo === "superset" && Array.isArray(b.esercizi)) {
+              const inner = b.esercizi.map((e) => {
+                const v = e.reps != null ? `${e.reps} rip` : (e.secondi != null ? `${e.secondi}s` : `${e.metri || 0}m`);
+                const kg = e.carico_kg != null ? ` @${e.carico_kg}kg` : "";
+                return `${e.esercizio || ""} ${v}${kg}`;
+              }).join(" + ");
+              const rec = b.recupero_s ? ` · rec ${b.recupero_s}s` : "";
+              return `<li class="text-xs text-indigo-200">• <span class="font-semibold">Superset ${escapeHtml(b.serie)}×</span> (${escapeHtml(inner)})${escapeHtml(rec)}</li>`;
+            }
+            const val = b.reps != null ? `${b.reps} rip` : (b.secondi != null ? `${b.secondi}s` : `${b.metri || 0}m`);
+            const kg = b.carico_kg != null ? ` @${b.carico_kg}kg` : "";
+            const rec = b.recupero_s ? ` · rec ${b.recupero_s}s` : "";
+            return `<li class="text-xs text-slate-300">• <span class="font-medium text-white">${escapeHtml(b.esercizio || "")}</span>: ${escapeHtml(b.serie)}×${escapeHtml(val)}${escapeHtml(kg)}${escapeHtml(rec)}</li>`;
+          }).join("");
+          const tplBadge = fw.template_name ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs">Template: ${escapeHtml(fw.template_name)}</span>` : "";
+          const stClass = fw.status === "sent" ? "bg-emerald-500/20 text-emerald-300" : (fw.status === "failed" ? "bg-rose-500/20 text-rose-300" : "bg-amber-500/20 text-amber-300");
+          return `<div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs text-slate-400">${escapeHtml(fw.date_iso || "")}</span>
+                <span class="text-sm font-semibold text-white">${escapeHtml(fw.title || "Allenamento libero")}</span>
+                ${tplBadge}
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono text-slate-400">~${escapeHtml(fw.est_min || 0)} min</span>
+                <span class="px-2 py-0.5 rounded text-xs font-mono ${stClass}">${escapeHtml(fw.status || "pending")}</span>
+              </div>
+            </div>
+            <ul class="space-y-1 pl-1">${exRows}</ul>
+          </div>`;
+        }).join("");
+      } catch (_err) {
+        bodyEl.innerHTML = `<div class="rounded-xl p-3 bg-rose-950/50 border border-rose-500/40 text-xs text-rose-200">Errore di rete durante il caricamento.</div>`;
+      }
+    }
+
     async function submitConconiTest() {
       if (!currentConconiTarget || !currentConconiTarget.id) {
         closeConconiModal();
@@ -6442,6 +6521,23 @@
         <button type="button" id="confirm-hyrox-race-btn" onclick="submitHyroxRaceModal()" class="min-h-[44px] w-full sm:w-auto px-5 py-2.5 text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-lg flex items-center justify-center gap-2 transition shadow-lg shadow-amber-900/30">
           <i class="fa-solid fa-paper-plane" aria-hidden="true"></i> Invia Gara HYROX
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Sedute Libere Atleta (Sola Lettura, backlog §2) -->
+  <div id="coach-free-workouts-modal" onclick="if (event.target === this) closeCoachFreeWorkoutsModal()" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden" role="dialog" aria-modal="true" aria-labelledby="coach-free-workouts-modal-title">
+    <div class="bg-slate-900 border border-[var(--ds-border-subtle)] rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-[var(--ds-glow-soft)] relative text-slate-200 max-h-[90dvh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="min-w-0">
+          <h3 id="coach-free-workouts-modal-title" class="text-base font-bold text-white truncate">🧱 Sedute palestra libere (sola lettura)</h3>
+          <p class="text-xs text-slate-400 truncate">Atleta: <span id="coach-free-workouts-athlete-name" class="font-semibold text-indigo-300">--</span></p>
+        </div>
+        <button type="button" onclick="closeCoachFreeWorkoutsModal()" aria-label="Chiudi" class="min-h-[40px] px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800 rounded-lg">✕</button>
+      </div>
+      <div id="coach-free-workouts-list" class="space-y-2.5"></div>
+      <div class="pt-3 border-t border-slate-800 flex justify-end">
+        <button type="button" onclick="closeCoachFreeWorkoutsModal()" class="min-h-[44px] px-4 py-2 text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg">Chiudi</button>
       </div>
     </div>
   </div>
