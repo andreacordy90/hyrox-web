@@ -80,7 +80,9 @@ const day = String(d.getDate()).padStart(2, "0");
 return `${d.getFullYear()}-${m}-${day}`;
 }
 function apiUrl() {
-return typeof global.GAS_API_URL === "string" && global.GAS_API_URL ? global.GAS_API_URL : "/api";
+if (typeof global.GAS_API_URL === "string" && global.GAS_API_URL) return global.GAS_API_URL;
+if (typeof GAS_API_URL === "string" && GAS_API_URL) return GAS_API_URL;
+return "/api";
 }
 function athleteToken() {
 return typeof global.getAthleteToken === "function" ? global.getAthleteToken() : "";
