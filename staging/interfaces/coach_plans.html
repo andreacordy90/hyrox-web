@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="748d2ee568aa">
+  <meta name="build-sha" content="be36a2364e69">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
@@ -210,6 +210,8 @@
     let COACH_TOKEN = "";
     let rosterAthletes = [];
     const athletePlanDetails = {};
+    const athleteIdealPlanDetails = {};
+    const athleteIdealMode = {};
     const athleteCardViewMode = {};
     const athleteLoadingKeys = {};
     const athleteGeneratingKeys = {};
@@ -604,6 +606,133 @@
         updateStatusCounter("");
       }
       return athletePlanDetails[key];
+    }
+
+    async function toggleIdealUnconstrainedPlan(key) {
+      if (!key) return;
+      if (athleteIdealMode[key]) {
+        athleteIdealMode[key] = false;
+        renderAthletePlanCards();
+        return;
+      }
+      if (athleteIdealPlanDetails[key] && athleteIdealPlanDetails[key].ok) {
+        athleteIdealMode[key] = true;
+        renderAthletePlanCards();
+        return;
+      }
+      const ath = rosterAthletes.find((a) => getAthleteKey(a) === key);
+      if (!ath) return;
+      athleteLoadingKeys[key] = true;
+      updateStatusCounter(`Calcolo Piano Ideale senza vincoli per ${ath.name || "atleta"}...`);
+      renderAthletePlanCards();
+      const payload = {
+        action: "coach_get_athlete_plan_overview",
+        coach_token: COACH_TOKEN,
+        unconstrained_ideal: true
+      };
+      if (ath.chat_id) payload.chat_id = ath.chat_id;
+      if (ath.sheet_id) payload.sheet_id = ath.sheet_id;
+      if (ath.name) payload.athlete_name = ath.name;
+      try {
+        const data = await callCoachApi(payload);
+        if (data && data.ok) {
+          if (data.coach_token) persistCoachToken(data.coach_token);
+          athleteIdealPlanDetails[key] = data;
+          athleteIdealMode[key] = true;
+        } else {
+          window.alert((data && data.message) || "Impossibile calcolare il Piano Ideale.");
+        }
+      } catch (err) {
+        window.alert(err.message || "Errore rete nel calcolo del Piano Ideale.");
+      } finally {
+        delete athleteLoadingKeys[key];
+        renderAthletePlanCards();
+        updateStatusCounter("");
+      }
+    }
+
+    function renderGoalGapAnalysisHtml(realPlan, key, isIdealMode) {
+      const gga = realPlan && realPlan.goal_gap_analysis ? realPlan.goal_gap_analysis : null;
+      if (!gga) return "";
+      const st = String(gga.status || "OTTIMALE");
+      const badgeCls = st === "OTTIMALE"
+        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+        : (st === "FATTIBILE_CON_COMPROMESSI"
+          ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+          : "bg-rose-500/20 text-rose-300 border-rose-500/40");
+      const idealPct = gga.ideal_success_pct !== undefined ? Number(gga.ideal_success_pct) : (gga.ideal_feasible ? 95 : 0);
+      const athPct = gga.athlete_success_pct !== undefined ? Number(gga.athlete_success_pct) : Number(gga.feasibility_score || 0);
+      const cmp = gga.ideal_vs_actual || {};
+      const fmtRow = (label, obj, unit) => {
+        if (!obj || (obj.ideal === null && obj.actual === null)) return "";
+        const idTxt = obj.ideal !== null && obj.ideal !== undefined ? `${obj.ideal}${unit}` : "—";
+        const acTxt = obj.actual !== null && obj.actual !== undefined ? `${obj.actual}${unit}` : "—";
+        const gapVal = Number(obj.gap || 0);
+        const gapCls = gapVal < 0 ? "text-amber-300" : "text-emerald-300";
+        const gapTxt = obj.gap !== null && obj.gap !== undefined ? `${gapVal >= 0 ? "+" : ""}${obj.gap}${unit}` : "—";
+        return `<tr class="border-t border-slate-800/80">
+          <td class="py-1 pr-2 text-slate-300">${escapeHtml(label)}</td>
+          <td class="py-1 px-2 font-mono text-cyan-300">${escapeHtml(idTxt)}</td>
+          <td class="py-1 px-2 font-mono text-white">${escapeHtml(acTxt)}</td>
+          <td class="py-1 pl-2 font-mono font-semibold ${gapCls}">${escapeHtml(gapTxt)}</td>
+        </tr>`;
+      };
+      const blockers = Array.isArray(gga.ideal_blockers) ? gga.ideal_blockers : [];
+      const recs = Array.isArray(gga.practical_recommendations) ? gga.practical_recommendations : [];
+      const blockersHtml = blockers.length
+        ? `<div class="rounded-lg border border-rose-500/40 bg-rose-950/35 p-2.5 space-y-1 text-xs text-rose-200">
+            <div class="font-bold">🚫 Obiettivo irraggiungibile anche con Piano Ideale (0%):</div>
+            ${blockers.map((b) => `<div>• ${escapeHtml((b && b.message) || String(b))}</div>`).join("")}
+          </div>`
+        : "";
+      const recsHtml = recs.length
+        ? `<div class="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5 space-y-1 text-xs text-slate-300">
+            <div class="font-semibold text-cyan-300">💡 Consigli pratici per chiudere il gap:</div>
+            ${recs.slice(0, 4).map((r) => `<div>• ${escapeHtml(r)}</div>`).join("")}
+          </div>`
+        : "";
+      const idealBanner = isIdealMode
+        ? `<div class="rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 text-xs text-amber-200 font-medium">
+            📐 <strong>Modalità Anteprima: Piano Ideale senza vincoli di calendario</strong> (7/7, budget pieno, senza ferie — sola lettura, non salvato sull'atleta).
+          </div>`
+        : "";
+      const toggleLabel = isIdealMode ? "👤 Torna al Piano Atleta (con vincoli)" : "📐 Vedi Piano Ideale (senza vincoli)";
+      const toggleCls = isIdealMode
+        ? "bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"
+        : "bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/40 font-semibold";
+      return `<section data-goal-gap-card="true" class="rounded-xl border border-slate-800 bg-slate-950/75 p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-white">🎯 Piano Ideale vs Piano Atleta</span>
+            <span class="px-2 py-0.5 rounded-md border text-xs font-mono font-bold ${badgeCls}">${escapeHtml(st)}</span>
+            <span class="text-xs font-mono text-cyan-300">Ideale: <strong>${idealPct}%</strong></span>
+            <span class="text-xs font-mono text-white">Atleta: <strong>${athPct}%</strong></span>
+            ${gga.recent_avg_score ? `<span class="text-xs font-mono text-slate-300">Voto medio: ${escapeHtml(String(gga.recent_avg_score))}/10</span>` : ""}
+          </div>
+          <button type="button" data-toggle-ideal-plan="${escapeHtml(key)}" onclick="toggleIdealUnconstrainedPlan('${escapeHtml(key)}')" class="min-h-[36px] px-3 py-1 rounded-lg text-xs transition ${toggleCls}">${toggleLabel}</button>
+        </div>
+        ${idealBanner}
+        ${blockersHtml}
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left">
+            <thead>
+              <tr class="text-slate-400">
+                <th class="py-1 pr-2 font-medium">Parametro</th>
+                <th class="py-1 px-2 font-medium">Piano Ideale</th>
+                <th class="py-1 px-2 font-medium">Piano Atleta</th>
+                <th class="py-1 pl-2 font-medium">Scostamento</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${fmtRow("Giorni / settimana", cmp.days_per_week, " gg")}
+              ${fmtRow("Minuti / settimana", cmp.weekly_minutes, " min")}
+              ${fmtRow("Lungo massimo", cmp.longest_day_min, " min")}
+              ${fmtRow("Settimane preparazione", cmp.prep_weeks, " sett")}
+            </tbody>
+          </table>
+        </div>
+        ${recsHtml}
+      </section>`;
     }
 
     async function coachQuickEditRaceMetrics(athleteKey, raceId, raceName, curKm, curDp) {
@@ -1750,26 +1879,31 @@
         } else if (viewMode === "sheet") {
           bodyHtml = `${blocksHtml}${cardTabs}<div class="space-y-2">${renderSheetWeeksHtml(det)}</div>`;
         } else {
-          const weeks = (plan && Array.isArray(plan.weeks)) ? plan.weeks : [];
-          const currWeekNum = Number(plan && plan.current_week_number) || (weeks[0] ? Number(weeks[0].week_number) : 1);
+          const isIdealMode = Boolean(athleteIdealMode[key] && athleteIdealPlanDetails[key] && athleteIdealPlanDetails[key].plan);
+          const activePlan = isIdealMode ? athleteIdealPlanDetails[key].plan : plan;
+          const activeCtx = isIdealMode ? athleteIdealPlanDetails[key].context : ctx;
+          const activeDet = isIdealMode ? athleteIdealPlanDetails[key] : det;
+          const goalGapHtml = renderGoalGapAnalysisHtml(plan, key, isIdealMode);
+          const weeks = (activePlan && Array.isArray(activePlan.weeks)) ? activePlan.weeks : [];
+          const currWeekNum = Number(activePlan && activePlan.current_week_number) || (weeks[0] ? Number(weeks[0].week_number) : 1);
           const chronologicalWeeksHtml = weeks.map((wk) => {
             const wkNum = Number(wk.week_number);
             const role = wkNum < currWeekNum ? "past" : (wkNum === currWeekNum ? "current" : "future");
             const isCurr = role === "current";
             const syncSum = wk.sheet_sync_summary || {};
-            const diffBadge = (role !== "past" && Number(syncSum.diff_days || 0) > 0)
+            const diffBadge = (!isIdealMode && role !== "past" && Number(syncSum.diff_days || 0) > 0)
               ? ` · ⚠️ ${syncSum.diff_days} diff. piano`
-              : (role === "past" && Number(syncSum.sheet_days || 0) > 0 ? " · 📜 Salvato" : "");
+              : (!isIdealMode && role === "past" && Number(syncSum.sheet_days || 0) > 0 ? " · 📜 Salvato" : "");
             const raceTag = (wk.cycle_target_race && wk.cycle_target_race.name) ? ` · 🎯 ${wk.cycle_target_race.name}` : "";
-            const prefix = isCurr ? "▶ SETTIMANA CORRENTE · " : (role === "past" ? "📜 " : "📅 ");
-            const borderCls = isCurr ? "border-cyan-500/55 bg-cyan-950/15" : "border-slate-800 bg-slate-950/60";
-            const titleCls = isCurr ? "text-emerald-300" : (role === "past" ? "text-slate-400" : "text-amber-300");
+            const prefix = isIdealMode ? "📐 IDEALE · " : (isCurr ? "▶ SETTIMANA CORRENTE · " : (role === "past" ? "📜 " : "📅 "));
+            const borderCls = isIdealMode ? "border-amber-500/45 bg-amber-950/15" : (isCurr ? "border-cyan-500/55 bg-cyan-950/15" : "border-slate-800 bg-slate-950/60");
+            const titleCls = isIdealMode ? "text-amber-300" : (isCurr ? "text-emerald-300" : (role === "past" ? "text-slate-400" : "text-amber-300"));
             return `<details class="evo-details panel-sub rounded-xl border ${borderCls} p-2.5"${(isCurr || allEvolutionExpanded) ? " open" : ""}>
               <summary class="text-xs font-mono font-semibold ${titleCls}">${prefix}W${wk.week_number} · ${escapeHtml(wk.span_label || "")} · ${escapeHtml(wk.phase || "")}${wk.is_deload ? " (Scarico)" : ""}${escapeHtml(raceTag)}${escapeHtml(diffBadge)}</summary>
               ${renderDaysTableHtml(wk, `W${wk.week_number} ${ath.name}`, key, role)}
             </details>`;
           }).join("");
-          bodyHtml = `${blocksHtml}${cardTabs}${renderCycleAnalyticsChartsHtml(plan, ctx, det)}${renderSeasonCalendarHtml(plan, ath.name)}${renderEvolutionTableHtml(plan, ath.name)}<div class="space-y-2">${chronologicalWeeksHtml}</div>`;
+          bodyHtml = `${blocksHtml}${cardTabs}${goalGapHtml}${renderCycleAnalyticsChartsHtml(activePlan, activeCtx, activeDet)}${renderSeasonCalendarHtml(activePlan, ath.name)}${renderEvolutionTableHtml(activePlan, ath.name)}<div class="space-y-2">${chronologicalWeeksHtml}</div>`;
         }
       }
 
