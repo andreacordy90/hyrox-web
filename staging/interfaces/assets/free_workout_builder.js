@@ -1112,23 +1112,23 @@ const presetsHtml = state.challengePresets
 .join("");
 const activeHtml = state.challenges.length
 ? state.challenges
-.map(
-(c) => `<div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3 space-y-2" data-challenge-card="${c.id}">
+.map(function (ch) {
+return `<div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3 space-y-2" data-challenge-card="${ch.id}">
 <div class="flex flex-wrap items-center justify-between gap-2">
-<div class="text-xs font-bold text-white">${esc(c.title)} · Oggi: <span class="font-mono text-emerald-300">${esc(c.today_amount)}/${esc(c.daily_target)}</span> (cap ${esc(c.daily_cap)})</div>
-<span class="text-[11px] font-mono text-amber-300">🔥 Streak: ${esc(c.current_streak)} gg</span>
+<div class="text-xs font-bold text-white">${esc(ch.title)} · Oggi: <span class="font-mono text-emerald-300">${esc(ch.today_amount)}/${esc(ch.daily_target)}</span> (cap ${esc(ch.daily_cap)})</div>
+<span class="text-xs font-mono text-amber-300">🔥 Streak: ${esc(ch.current_streak)} gg</span>
 </div>
 ${
-c.suspended
-? `<div class="text-xs text-amber-300">⚠️ ${esc(c.suspend_reason)}</div>`
-: c.is_rest_day_today
+ch.suspended
+? `<div class="text-xs text-amber-300">⚠️ ${esc(ch.suspend_reason)}</div>`
+: ch.is_rest_day_today
 ? `<div class="text-xs text-sky-300">🧘 Oggi giorno di pausa obbligatorio per recupero tendineo.</div>`
 : `<div class="flex flex-wrap gap-1.5">
-${[5, 10, 25].map((inc) => `<button type="button" data-fw-action="log-challenge" data-fw-cid="${c.id}" data-fw-inc="${inc}" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40">+${inc}</button>`).join("")}
+${[5, 10, 25].map((inc) => `<button type="button" data-fw-action="log-challenge" data-fw-cid="${ch.id}" data-fw-inc="${inc}" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40">+${inc}</button>`).join("")}
 </div>`
 }
-</div>`
-)
+</div>`;
+})
 .join("")
 : `<div class="text-xs text-slate-400">Nessuna sfida attiva. Avviane una con i pulsanti qui sopra (con cap giornaliero e pausa obbligatoria).</div>`;
 return `<div id="challenges-card" class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-3">

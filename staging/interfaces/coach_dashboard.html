@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="7448bf546348">
+  <meta name="build-sha" content="748d2ee568aa">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>HYROX & UTMB Coach HQ | Coach</title>
@@ -4968,7 +4968,7 @@
             const rec = b.recupero_s ? ` · rec ${b.recupero_s}s` : "";
             return `<li class="text-xs text-slate-300">• <span class="font-medium text-white">${escapeHtml(b.esercizio || "")}</span>: ${escapeHtml(b.serie)}×${escapeHtml(val)}${escapeHtml(kg)}${escapeHtml(rec)}</li>`;
           }).join("");
-          const tplBadge = fw.template_name ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]">Template: ${escapeHtml(fw.template_name)}</span>` : "";
+          const tplBadge = fw.template_name ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-xs">Template: ${escapeHtml(fw.template_name)}</span>` : "";
           const stClass = fw.status === "sent" ? "bg-emerald-500/20 text-emerald-300" : (fw.status === "failed" ? "bg-rose-500/20 text-rose-300" : "bg-amber-500/20 text-amber-300");
           return `<div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3.5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -4979,7 +4979,7 @@
               </div>
               <div class="flex items-center gap-2">
                 <span class="text-xs font-mono text-slate-400">~${escapeHtml(fw.est_min || 0)} min</span>
-                <span class="px-2 py-0.5 rounded text-[11px] font-mono ${stClass}">${escapeHtml(fw.status || "pending")}</span>
+                <span class="px-2 py-0.5 rounded text-xs font-mono ${stClass}">${escapeHtml(fw.status || "pending")}</span>
               </div>
             </div>
             <ul class="space-y-1 pl-1">${exRows}</ul>
