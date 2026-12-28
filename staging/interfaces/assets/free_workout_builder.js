@@ -38,6 +38,11 @@ dateIso: "",
 targetMinutes: 45,
 warmupOn: true,
 cooldownOn: true,
+warmupModule: "",
+cooldownModule: "",
+mobilityModules: [],
+readinessStatus: null,
+autoAdaptReadiness: true,
 filterSearch: "",
 filterCat: "",
 filterEq: "",
@@ -65,6 +70,12 @@ progStatusMsg: "",
 progStatusType: "info",
 strengthHistory: [],
 lastWeights: {},
+challenges: [],
+challengePresets: [],
+challengeStatusMsg: "",
+volumeReport: null,
+specialtyCatalog: null,
+specialtyStatusMsg: "",
 };
 function esc(str) {
 return String(str == null ? "" : str)
@@ -108,14 +119,25 @@ if (b.tipo_misura === "distanza") return Number(b.metri || 0) * SEC_PER_METER;
 return Number(b.reps || 0) * SEC_PER_REP;
 }
 function computeMetrics() {
-const warmupS = state.warmupOn ? 300 : 0;
-const cooldownS = state.cooldownOn ? 300 : 0;
+const wuMod = state.mobilityModules.find((x) => x.id === state.warmupModule);
+const cdMod = state.mobilityModules.find((x) => x.id === state.cooldownModule);
+const warmupS = wuMod ? Number(wuMod.durata_s || 360) : (state.warmupOn ? 300 : 0);
+const cooldownS = cdMod ? Number(cdMod.durata_s || 360) : (state.cooldownOn ? 300 : 0);
 let totalSec = warmupS + cooldownS;
-let steps = (warmupS ? 1 : 0) + (cooldownS ? 1 : 0);
+let steps = (wuMod ? wuMod.steps.length : (warmupS ? 1 : 0)) + (cdMod ? cdMod.steps.length : (cooldownS ? 1 : 0));
 for (const b of state.blocks) {
 const serie = Math.max(1, Number(b.serie || 1));
 const rest = Math.max(0, Number(b.recupero_s || 0));
-if (b.tipo === "superset" && Array.isArray(b.esercizi)) {
+if (b.tipo === "emom") {
+totalSec += Number(b.minuti || 10) * 60;
+steps += 1 + Math.max(1, (b.esercizi || []).length);
+} else if (b.tipo === "tabata") {
+totalSec += Number(b.rounds || 8) * (Number(b.lavoro_s || 20) + Number(b.recupero_s || 10));
+steps += 1 + ((b.esercizi || []).length > 1 ? 4 : 2);
+} else if (b.tipo === "amrap") {
+totalSec += Number(b.minuti || 12) * 60;
+steps += 1;
+} else if (b.tipo === "superset" && Array.isArray(b.esercizi)) {
 let roundSec = rest;
 let subSteps = rest > 0 ? 1 : 0;
 for (const e of b.esercizi) {
@@ -158,6 +180,22 @@ return out;
 }
 function serializeBlocks() {
 return state.blocks.map((b) => {
+if (b.tipo === "emom" || b.tipo === "amrap") {
+return {
+tipo: b.tipo,
+minuti: Number(b.minuti || 10),
+esercizi: (b.esercizi || []).map((e) => serializeSingle(e, false)),
+};
+}
+if (b.tipo === "tabata") {
+return {
+tipo: "tabata",
+rounds: Number(b.rounds || 8),
+lavoro_s: Number(b.lavoro_s || 20),
+recupero_s: Number(b.recupero_s || 10),
+esercizi: (b.esercizi || []).map((e) => ({ esercizio: e.esercizio })),
+};
+}
 if (b.tipo === "superset" && Array.isArray(b.esercizi)) {
 return {
 tipo: "superset",
@@ -183,6 +221,20 @@ metri: ex.tipo_misura === "distanza" ? 40 : null,
 recupero_s: 60,
 carico_kg: preWeight,
 };
+}
+function addTimedBlock(kind) {
+const firstEx = state.byId.push_up || state.exercises[0];
+const secondEx = state.byId.squat_corpo_libero || state.exercises[1] || firstEx;
+if (!firstEx) return;
+if (kind === "emom") {
+state.blocks.push({ tipo: "emom", minuti: 10, esercizi: [defaultBlockFromExercise(firstEx)] });
+} else if (kind === "tabata") {
+state.blocks.push({ tipo: "tabata", rounds: 8, lavoro_s: 20, recupero_s: 10, esercizi: [defaultBlockFromExercise(firstEx)] });
+} else if (kind === "amrap") {
+state.blocks.push({ tipo: "amrap", minuti: 12, esercizi: [defaultBlockFromExercise(firstEx), defaultBlockFromExercise(secondEx)] });
+}
+state.statusMsg = "";
+render();
 }
 function addExerciseById(exId) {
 const ex = state.byId[exId];
@@ -271,16 +323,21 @@ const root = document.getElementById("free-workout-builder-root");
 if (!root) return;
 root.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">Caricamento libreria esercizi e template…</div>`;
 try {
-const [libRes, tplRes, histRes, stRes, prRes, shRes] = await Promise.all([
+const [libRes, tplRes, histRes, stRes, prRes, shRes, chRes, repRes, spRes] = await Promise.all([
 apiCall("list_exercise_library"),
 apiCall("list_workout_templates"),
 apiCall("list_free_workouts", { limit: 20 }),
 apiCall("list_strength_tests"),
 apiCall("list_progressions"),
 apiCall("get_strength_history"),
+apiCall("list_challenges"),
+apiCall("get_activity_volume_report", { days: 30 }),
+apiCall("list_specialty_catalog"),
 ]);
 if (libRes && libRes.ok) {
 state.exercises = Array.isArray(libRes.exercises) ? libRes.exercises : [];
+state.mobilityModules = Array.isArray(libRes.mobility_modules) ? libRes.mobility_modules : [];
+state.readinessStatus = libRes.readiness_status || null;
 state.byId = {};
 for (const e of state.exercises) state.byId[e.id] = e;
 }
@@ -301,6 +358,16 @@ state.progressions = Array.isArray(prRes.progressions) ? prRes.progressions : []
 if (shRes && shRes.ok) {
 state.strengthHistory = Array.isArray(shRes.exercises) ? shRes.exercises : [];
 state.lastWeights = shRes.last_weights && typeof shRes.last_weights === "object" ? shRes.last_weights : {};
+}
+if (chRes && chRes.ok) {
+state.challengePresets = Array.isArray(chRes.presets) ? chRes.presets : [];
+state.challenges = Array.isArray(chRes.challenges) ? chRes.challenges : [];
+}
+if (repRes && repRes.ok) {
+state.volumeReport = repRes.report || null;
+}
+if (spRes && spRes.ok) {
+state.specialtyCatalog = spRes;
 }
 state.loaded = true;
 } catch (_err) {
@@ -334,6 +401,8 @@ template_id: asNew ? null : state.editingTemplateId,
 blocks: serializeBlocks(),
 warmup_s: m.warmupS,
 cooldown_s: m.cooldownS,
+warmup_module: state.warmupModule || null,
+cooldown_module: state.cooldownModule || null,
 target_minutes: state.targetMinutes,
 });
 if (res && res.ok) {
@@ -621,6 +690,9 @@ title: (state.title || "Allenamento libero").trim(),
 blocks: serializeBlocks(),
 warmup_s: m.warmupS,
 cooldown_s: m.cooldownS,
+warmup_module: state.warmupModule || null,
+cooldown_module: state.cooldownModule || null,
+auto_adapt_readiness: Boolean(state.autoAdaptReadiness),
 template_id: state.editingTemplateId,
 });
 if (res && res.ok) {
@@ -643,6 +715,43 @@ state.statusType = "error";
 } catch (_err) {
 state.statusMsg = "Errore di connessione durante l'invio a Garmin.";
 state.statusType = "error";
+} finally {
+state.busy = false;
+render();
+}
+}
+async function createChallenge(presetId) {
+state.busy = true;
+render();
+try {
+const res = await apiCall("create_challenge", { preset_id: presetId });
+state.challengeStatusMsg = res && res.ok ? `Sfida "${res.challenge.title}" avviata!` : ((res && res.message) || "Errore avvio sfida.");
+const chRes = await apiCall("list_challenges");
+if (chRes && chRes.ok) state.challenges = chRes.challenges || [];
+} finally {
+state.busy = false;
+render();
+}
+}
+async function logChallengeInc(cid, inc) {
+state.busy = true;
+render();
+try {
+const res = await apiCall("log_challenge_progress", { challenge_id: Number(cid), increment: Number(inc) });
+state.challengeStatusMsg = res && res.ok ? `Progresso registrato: ${res.challenge.today_amount}/${res.challenge.daily_target}.` : ((res && res.message) || "Errore.");
+const chRes = await apiCall("list_challenges");
+if (chRes && chRes.ok) state.challenges = chRes.challenges || [];
+} finally {
+state.busy = false;
+render();
+}
+}
+async function sendSpecialtyQuick(actionName, body) {
+state.busy = true;
+render();
+try {
+const res = await apiCall(actionName, Object.assign({ date: state.dateIso || todayIso() }, body || {}));
+state.specialtyStatusMsg = res && res.ok ? `✅ "${res.workout_name}" accodato per Garmin (${res.date_iso}).` : `⚠️ ${(res && res.message) || "Invio non riuscito."}`;
 } finally {
 state.busy = false;
 render();
@@ -685,6 +794,16 @@ const stepsWarning = overSteps
 ⚠️ Limite orologio Garmin superato: <strong>${m.steps}/${MAX_STEPS} step</strong>. Rimuovi qualche esercizio prima di inviare.
 </div>`
 : "";
+const readinessBanner =
+state.readinessStatus && state.readinessStatus.level && state.readinessStatus.level !== "ok"
+? `<div id="fw-readiness-banner" class="rounded-xl px-3.5 py-2.5 text-xs bg-amber-950/50 border border-amber-500/40 text-amber-200 flex flex-wrap items-center justify-between gap-2">
+<span>🔋 ${esc(state.readinessStatus.advice)}</span>
+<label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-amber-100">
+<input id="fw-auto-readiness-cb" type="checkbox" ${state.autoAdaptReadiness ? "checked" : ""} class="accent-amber-400">
+<span>Alleggerisci su Garmin</span>
+</label>
+</div>`
+: "";
 const blocksHtml = state.blocks.length
 ? state.blocks
 .map((b, idx) => {
@@ -699,6 +818,35 @@ Number(b.recupero_s) === sec
 : "bg-slate-900 border-slate-700 text-slate-400 hover:text-white"
 }">${sec}s</button>`
 ).join("");
+if (b.tipo === "emom" || b.tipo === "tabata" || b.tipo === "amrap") {
+const titleMap = { emom: "⏱️ EMOM", tabata: "🔥 Tabata", amrap: "🔁 AMRAP" };
+const exNames = (b.esercizi || []).map((e) => esc(e.nome || e.esercizio)).join(" + ");
+const cfgFields =
+b.tipo === "tabata"
+? `<label class="text-[11px] text-slate-400 flex flex-col gap-1">Round
+<input type="number" min="4" max="16" value="${esc(b.rounds)}" data-fw-block="${idx}" data-fw-field="rounds" class="w-16 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-mono">
+</label>
+<label class="text-[11px] text-slate-400 flex flex-col gap-1">Lavoro (s)
+<input type="number" min="10" max="60" value="${esc(b.lavoro_s)}" data-fw-block="${idx}" data-fw-field="lavoro_s" class="w-16 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-mono">
+</label>
+<label class="text-[11px] text-slate-400 flex flex-col gap-1">Recupero (s)
+<input type="number" min="5" max="60" value="${esc(b.recupero_s)}" data-fw-block="${idx}" data-fw-field="recupero_s" class="w-16 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-mono">
+</label>`
+: `<label class="text-[11px] text-slate-400 flex flex-col gap-1">Durata (minuti)
+<input type="number" min="4" max="${b.tipo === "amrap" ? 40 : 30}" value="${esc(b.minuti)}" data-fw-block="${idx}" data-fw-field="minuti" class="w-20 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white font-mono">
+</label>`;
+return `<div class="rounded-xl border border-emerald-500/40 bg-emerald-950/20 p-3.5 space-y-2.5" data-fw-block-card="${idx}" data-fw-timed="${esc(b.tipo)}">
+<div class="flex items-center justify-between gap-2">
+<span class="text-sm font-semibold text-emerald-200">${idx + 1}. ${titleMap[b.tipo]} — ${exNames}</span>
+<div class="flex items-center gap-1">
+<button type="button" data-fw-action="move-up" data-fw-idx="${idx}" ${idx === 0 ? "disabled" : ""} class="px-2 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30">↑</button>
+<button type="button" data-fw-action="move-down" data-fw-idx="${idx}" ${idx === state.blocks.length - 1 ? "disabled" : ""} class="px-2 py-1 text-xs rounded bg-slate-800 hover:bg-slate-700 text-slate-300 disabled:opacity-30">↓</button>
+<button type="button" data-fw-action="del-block" data-fw-idx="${idx}" class="px-2 py-1 text-xs rounded bg-rose-950/60 hover:bg-rose-900/60 text-rose-300">✕</button>
+</div>
+</div>
+<div class="flex flex-wrap items-end gap-3">${cfgFields}</div>
+</div>`;
+}
 if (b.tipo === "superset" && Array.isArray(b.esercizi)) {
 const subHtml = b.esercizi
 .map((e, sidx) => {
@@ -806,7 +954,7 @@ const tplHtml = state.templates.length
 .map(
 (t) => `<div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/60 border border-slate-800" data-fw-template-row="${t.id}">
 <div>
-<div class="text-xs font-semibold text-white">${esc(t.name)}</div>
+<div class="text-xs font-semibold text-white flex items-center gap-1.5">${esc(t.name)}${t.source === "coach" ? `<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-200 text-[10px] font-bold">Dal Coach</span>` : ""}</div>
 <div class="text-[11px] text-slate-400">${(t.payload && t.payload.blocks ? t.payload.blocks.length : 0)} esercizi · ~${esc((t.payload && t.payload.est_min) || 0)} min</div>
 </div>
 <div class="flex items-center gap-1.5">
@@ -872,17 +1020,38 @@ state.targetMinutes === d
 </div>
 </div>
 </div>
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300">
+<label class="flex flex-col gap-1">Riscaldamento / Prehab (3.4)
+<select id="fw-warmup-mod" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+<option value="">Standard 5 min</option>
+${state.mobilityModules.map((mm) => `<option value="${esc(mm.id)}" ${state.warmupModule === mm.id ? "selected" : ""}>${mm.recommended ? "💡 " : ""}${esc(mm.nome)}</option>`).join("")}
+</select>
+</label>
+<label class="flex flex-col gap-1">Defaticamento / Mobilità (3.4)
+<select id="fw-cooldown-mod" class="bg-slate-950 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white">
+<option value="">Standard 5 min</option>
+${state.mobilityModules.map((mm) => `<option value="${esc(mm.id)}" ${state.cooldownModule === mm.id ? "selected" : ""}>${mm.recommended ? "💡 " : ""}${esc(mm.nome)}</option>`).join("")}
+</select>
+</label>
+</div>
 <div class="flex flex-wrap items-center gap-4 text-xs text-slate-300">
 <label class="inline-flex items-center gap-2 cursor-pointer">
 <input id="fw-warmup-cb" type="checkbox" ${state.warmupOn ? "checked" : ""} class="accent-amber-400">
-<span>Riscaldamento 5 min</span>
+<span>Riscaldamento attivo</span>
 </label>
 <label class="inline-flex items-center gap-2 cursor-pointer">
 <input id="fw-cooldown-cb" type="checkbox" ${state.cooldownOn ? "checked" : ""} class="accent-amber-400">
-<span>Defaticamento 5 min</span>
+<span>Defaticamento attivo</span>
 </label>
+<div class="flex flex-wrap items-center gap-1.5 ml-auto">
+<span class="text-slate-400">Blocco a tempo:</span>
+<button type="button" data-fw-action="add-timed" data-fw-kind="emom" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-semibold">+ EMOM</button>
+<button type="button" data-fw-action="add-timed" data-fw-kind="tabata" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-semibold">+ Tabata</button>
+<button type="button" data-fw-action="add-timed" data-fw-kind="amrap" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 font-semibold">+ AMRAP</button>
+</div>
 </div>
 ${statusBox}
+${readinessBanner}
 ${durationBanner}
 ${stepsWarning}
 <div class="space-y-2.5" id="fw-blocks-list">${blocksHtml}</div>
@@ -927,9 +1096,90 @@ ${Object.entries(PLACE_LABELS).map(([k, v]) => `<option value="${k}" ${state.fil
 ${renderStrengthTestsCard()}
 ${renderProgressionsCard()}
 ${renderStrengthHistoryCard()}
+${renderChallengesCard()}
+${renderSpecialtyWorkoutsCard()}
+${renderVolumeReportCard()}
 </div>
 `;
 bindEvents(root);
+}
+function renderChallengesCard() {
+if (!state.challengePresets.length && !state.challenges.length) return "";
+const presetsHtml = state.challengePresets
+.map(
+(p) => `<button type="button" data-fw-action="start-challenge" data-fw-preset="${esc(p.preset_id)}" ${state.busy ? "disabled" : ""} class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200">+ ${esc(p.title)}</button>`
+)
+.join("");
+const activeHtml = state.challenges.length
+? state.challenges
+.map(
+(c) => `<div class="rounded-xl border border-slate-800 bg-slate-950/70 p-3 space-y-2" data-challenge-card="${c.id}">
+<div class="flex flex-wrap items-center justify-between gap-2">
+<div class="text-xs font-bold text-white">${esc(c.title)} · Oggi: <span class="font-mono text-emerald-300">${esc(c.today_amount)}/${esc(c.daily_target)}</span> (cap ${esc(c.daily_cap)})</div>
+<span class="text-[11px] font-mono text-amber-300">🔥 Streak: ${esc(c.current_streak)} gg</span>
+</div>
+${
+c.suspended
+? `<div class="text-xs text-amber-300">⚠️ ${esc(c.suspend_reason)}</div>`
+: c.is_rest_day_today
+? `<div class="text-xs text-sky-300">🧘 Oggi giorno di pausa obbligatorio per recupero tendineo.</div>`
+: `<div class="flex flex-wrap gap-1.5">
+${[5, 10, 25].map((inc) => `<button type="button" data-fw-action="log-challenge" data-fw-cid="${c.id}" data-fw-inc="${inc}" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 border border-emerald-400/40">+${inc}</button>`).join("")}
+</div>`
+}
+</div>`
+)
+.join("")
+: `<div class="text-xs text-slate-400">Nessuna sfida attiva. Avviane una con i pulsanti qui sopra (con cap giornaliero e pausa obbligatoria).</div>`;
+return `<div id="challenges-card" class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-3">
+<h3 class="text-base font-bold text-white">🔥 Sfide &amp; Streak mensili</h3>
+<div class="flex flex-wrap gap-1.5">${presetsHtml}</div>
+${state.challengeStatusMsg ? `<div id="ch-status-banner" class="text-xs text-emerald-200 bg-emerald-950/50 border border-emerald-500/30 rounded-xl px-3 py-2">${esc(state.challengeStatusMsg)}</div>` : ""}
+<div class="space-y-2">${activeHtml}</div>
+</div>`;
+}
+function renderSpecialtyWorkoutsCard() {
+if (!state.specialtyCatalog) return "";
+const stations = Array.isArray(state.specialtyCatalog.hyrox_stations) ? state.specialtyCatalog.hyrox_stations : [];
+const stBtns = stations
+.map((s) => `<button type="button" data-fw-action="send-hyrox-station" data-fw-sid="${esc(s.id)}" ${state.busy ? "disabled" : ""} class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-950 hover:bg-slate-800 border border-amber-500/30 text-amber-200">🏁 ${esc(s.nome.split("(")[0].trim())}</button>`)
+.join("");
+return `<div id="specialty-workouts-card" class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-3">
+<div>
+<h3 class="text-base font-bold text-white">⚡ Sedute speciali &amp; Stazioni HYROX → Garmin</h3>
+<p class="text-xs text-slate-400 mt-0.5">Invio 1-click su Garmin: stazioni HYROX singole, cardio a basso impatto, corsa/camminata (C25K/10K), corsa tecnica e pliometria (solo a VAS = 0).</p>
+</div>
+${state.specialtyStatusMsg ? `<div id="sp-status-banner" class="text-xs text-slate-200 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2">${esc(state.specialtyStatusMsg)}</div>` : ""}
+<div class="space-y-1.5">
+<div class="text-[11px] font-semibold text-slate-400 uppercase">Stazioni HYROX singole (3.7)</div>
+<div class="flex flex-wrap gap-1.5">${stBtns}</div>
+</div>
+<div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-800">
+<button type="button" data-fw-action="send-specialty" data-fw-sp-kind="run_walk" data-fw-sp-arg="c25k" class="px-3 py-1.5 rounded-lg text-xs bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200">🏃 C25K Sett. 1</button>
+<button type="button" data-fw-action="send-specialty" data-fw-sp-kind="non_run_cardio" data-fw-sp-arg="bici" class="px-3 py-1.5 rounded-lg text-xs bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200">🚴 Bici Z2 40'</button>
+<button type="button" data-fw-action="send-specialty" data-fw-sp-kind="non_run_cardio" data-fw-sp-arg="vogatore" class="px-3 py-1.5 rounded-lg text-xs bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200">🚣 Vogatore Z2 40'</button>
+<button type="button" data-fw-action="send-specialty" data-fw-sp-kind="running_drills" data-fw-sp-arg="andature" class="px-3 py-1.5 rounded-lg text-xs bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200">👟 Corsa tecnica (Andature)</button>
+<button type="button" data-fw-action="send-specialty" data-fw-sp-kind="plyometrics" data-fw-sp-arg="1" class="px-3 py-1.5 rounded-lg text-xs bg-slate-950 hover:bg-slate-800 border border-slate-700 text-slate-200">🦘 Pliometria L1 (VAS=0)</button>
+</div>
+</div>`;
+}
+function renderVolumeReportCard() {
+if (!state.volumeReport) return "";
+const tot = state.volumeReport.totals || {};
+const muscles = Array.isArray(state.volumeReport.muscle_volume) ? state.volumeReport.muscle_volume.slice(0, 8) : [];
+const mHtml = muscles.length
+? muscles.map((m) => `<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200">${esc(m.muscle)}: <strong>${esc(m.sets)} serie</strong>${m.tonnage_kg ? ` (${esc(m.tonnage_kg)} kg)` : ""}</span>`).join("")
+: `<span class="text-xs text-slate-400">Nessun volume forza registrato negli ultimi 30 giorni.</span>`;
+return `<div id="volume-report-card" class="rounded-2xl border border-slate-800 bg-slate-900/80 p-4 sm:p-5 space-y-3">
+<h3 class="text-base font-bold text-white">📊 Report attività &amp; volume (ultimi ${esc(state.volumeReport.days || 30)} gg)</h3>
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono">
+<div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5"><div class="text-slate-400">Sedute</div><div class="text-base font-bold text-white">${esc(tot.sessions || 0)}</div></div>
+<div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5"><div class="text-slate-400">Distanza</div><div class="text-base font-bold text-emerald-300">${esc(tot.distance_km || 0)} km</div></div>
+<div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5"><div class="text-slate-400">Dislivello</div><div class="text-base font-bold text-amber-300">+${esc(tot.elevation_m || 0)} m</div></div>
+<div class="rounded-xl bg-slate-950 border border-slate-800 p-2.5"><div class="text-slate-400">Tempo</div><div class="text-base font-bold text-sky-300">${esc(tot.duration_min || 0)} min</div></div>
+</div>
+<div class="flex flex-wrap gap-1.5">${mHtml}</div>
+</div>`;
 }
 function renderStrengthHistoryCard() {
 const rowsHtml = state.strengthHistory.length
@@ -1124,6 +1374,12 @@ const wuEl = root.querySelector("#fw-warmup-cb");
 if (wuEl) wuEl.addEventListener("change", (e) => { state.warmupOn = e.target.checked; render(); });
 const cdEl = root.querySelector("#fw-cooldown-cb");
 if (cdEl) cdEl.addEventListener("change", (e) => { state.cooldownOn = e.target.checked; render(); });
+const wuModEl = root.querySelector("#fw-warmup-mod");
+if (wuModEl) wuModEl.addEventListener("change", (e) => { state.warmupModule = e.target.value; render(); });
+const cdModEl = root.querySelector("#fw-cooldown-mod");
+if (cdModEl) cdModEl.addEventListener("change", (e) => { state.cooldownModule = e.target.value; render(); });
+const rdCbEl = root.querySelector("#fw-auto-readiness-cb");
+if (rdCbEl) rdCbEl.addEventListener("change", (e) => { state.autoAdaptReadiness = e.target.checked; });
 const sEl = root.querySelector("#fw-lib-search");
 if (sEl) sEl.addEventListener("input", (e) => { state.filterSearch = e.target.value; render(); });
 const cEl = root.querySelector("#fw-lib-cat");
@@ -1166,6 +1422,7 @@ btn.addEventListener("click", () => {
 const act = btn.getAttribute("data-fw-action");
 const idx = Number(btn.getAttribute("data-fw-idx"));
 if (act === "add-ex") addExerciseById(btn.getAttribute("data-fw-ex-id"));
+else if (act === "add-timed") addTimedBlock(btn.getAttribute("data-fw-kind"));
 else if (act === "merge-superset") mergeSuperset(idx);
 else if (act === "split-superset") splitSuperset(idx);
 else if (act === "move-up") moveBlock(idx, -1);
@@ -1207,6 +1464,19 @@ else if (act === "create-prog") createProgression();
 else if (act === "log-prog") logProgressionFeedback(btn.getAttribute("data-fw-pid"), btn.getAttribute("data-fw-fb"));
 else if (act === "send-prog-garmin") sendProgressionGarmin(btn.getAttribute("data-fw-pid"));
 else if (act === "del-prog") deleteProgression(btn.getAttribute("data-fw-pid"));
+else if (act === "start-challenge") createChallenge(btn.getAttribute("data-fw-preset"));
+else if (act === "log-challenge") logChallengeInc(btn.getAttribute("data-fw-cid"), btn.getAttribute("data-fw-inc"));
+else if (act === "send-hyrox-station") sendSpecialtyQuick("send_hyrox_station_to_garmin", { station_id: btn.getAttribute("data-fw-sid") });
+else if (act === "send-specialty") {
+const k = btn.getAttribute("data-fw-sp-kind");
+const a = btn.getAttribute("data-fw-sp-arg");
+const b = { kind: k };
+if (k === "run_walk") { b.program_id = a; b.week = 1; }
+else if (k === "non_run_cardio") { b.discipline = a; b.mode = "aerobic_z2"; b.duration_min = 40; }
+else if (k === "running_drills") { b.focus = a; }
+else if (k === "plyometrics") { b.level = Number(a || 1); }
+sendSpecialtyQuick("send_specialty_workout_to_garmin", b);
+}
 });
 });
 }
