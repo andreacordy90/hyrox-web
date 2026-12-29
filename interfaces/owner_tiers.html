@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="it" class="dark">
 <head>
-  <meta name="build-sha" content="3fafc721559a">
+  <meta name="build-sha" content="e51e65c9fcf6">
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Owner — Gestione Livelli Standard &amp; Premium</title>
   <link rel="stylesheet" href="assets/tailwind.min.css">
   <link rel="stylesheet" href="assets/theme.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <script src="assets/ui-feedback.js"></script>
   <script src="assets/portal-common.js"></script>
   <style>
@@ -57,7 +58,7 @@
   </main>
 
   <script>
-    const API_URL = (typeof localStorage !== "undefined" && localStorage.getItem("hyrox_api_url")) || "https://hyroxutmbcoach.duckdns.org";
+    const API_URL = (typeof localStorage !== "undefined" && localStorage.getItem("hyrox_api_url")) || "https://script.google.com/macros/s/TEST_DEPLOYMENT_ID/exec";
     const esc = (v) => (window.PortalCommon ? window.PortalCommon.escapeHtml(v) : String(v || ""));
 
     function getCoachToken() {

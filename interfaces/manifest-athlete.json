@@ -1,0 +1,40 @@
+{
+  "name": "HYROX & UTMB Athlete HQ",
+  "short_name": "AthleteHQ",
+  "description": "Portale Atleta per preparazione Hyrox e Ultratrail UTMB",
+  "start_url": "athlete_portal.html",
+  "display": "standalone",
+  "background_color": "#12171e",
+  "theme_color": "#12171e",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "assets/logo/00-192.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/logo/00.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/logo/10.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "assets/logo/20.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "assets/logo/30.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ],
+  "scope": "./"
+}

@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="it" class="dark" data-theme="dark">
 <head>
-  <meta name="build-sha" content="3fafc721559a">
+  <meta name="build-sha" content="e51e65c9fcf6">
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
   <script>
@@ -22,7 +23,7 @@
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="assets/tailwind.min.css">
   <style>:root{--brand-surface:#161c24;--brand-card:#161c24;}</style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="assets/ui-feedback.css">
   <link rel="stylesheet" href="assets/theme.css">
   <link rel="manifest" href="manifest.json">
@@ -49,7 +50,7 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-base font-bold text-white tracking-wide truncate">Hybrid Performance Hub</h1>
-          <p class="text-xs text-slate-300 truncate">Head Coach <strong class="text-[var(--ds-accent)]">Coach</strong></p>
+          <p class="text-xs text-slate-300 truncate">Head Coach <strong class="text-[var(--ds-accent)]">Coach Test</strong></p>
         </div>
       </div>
 
@@ -77,7 +78,7 @@
         </div>
         <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Candidatura Nuovo Atleta</h2>
         <p class="text-xs text-slate-300 leading-relaxed">
-          Inserisci i tuoi dati anagrafici e di contatto per inviare la richiesta a <strong class="text-white">Coach Coach</strong>.
+          Inserisci i tuoi dati anagrafici e di contatto per inviare la richiesta a <strong class="text-white">Coach Coach Test</strong>.
         </p>
       </div>
 
@@ -212,7 +213,7 @@
           <button
             type="submit"
             id="btn-submit-onboarding"
-            aria-label="Invia candidatura al Coach "
+            aria-label="Invia candidatura al Coach Coach"
             class="btn-tactical btn-tactical--primary w-full text-sm font-extrabold min-h-[44px]"
           >
             <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>
@@ -232,7 +233,7 @@
           </span>
           <h3 class="text-xl font-bold text-white">Candidatura Inviata con Successo!</h3>
           <p id="success-summary" class="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
-            La tua richiesta è stata recapitata a <strong class="text-white">Coach Coach</strong>.
+            La tua richiesta è stata recapitata a <strong class="text-white">Coach Coach Test</strong>.
           </p>
         </div>
 
@@ -243,7 +244,7 @@
           </div>
           <a
             id="btn-connect-telegram"
-            href="https://t.me/andrea_hyrox_coach_bot?start=cand_pending"
+            href="https://t.me/coach_test_bot?start=cand_pending"
             target="_blank"
             rel="noopener noreferrer"
             class="btn-tactical btn-tactical--primary w-full text-xs font-extrabold min-h-[44px] flex items-center justify-center gap-2"
@@ -286,12 +287,12 @@
 
   <!-- FOOTER -->
   <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-400 bg-[#12171e]">
-    <p>Hybrid Performance Hub • Head Coach Coach</p>
+    <p>Hybrid Performance Hub • Head Coach Coach Test</p>
   </footer>
 
   <script>
-    const WEBHOOK_URL = "https://hyroxutmbcoach.duckdns.org";
-    const BOT_HANDLE = "andrea_hyrox_coach_bot";
+    const WEBHOOK_URL = "https://script.google.com/macros/s/TEST_DEPLOYMENT_ID/exec";
+    const BOT_HANDLE = "coach_test_bot";
 
     function setFieldError(inputId, errorId, hasError, customMessage) {
       const inputEl = document.getElementById(inputId);
@@ -476,7 +477,7 @@
         strongName.className = "text-white";
         strongName.textContent = fullName;
         summaryEl.appendChild(strongName);
-        summaryEl.appendChild(document.createTextNode(": la tua candidatura è stata recapitata a Coach Coach."));
+        summaryEl.appendChild(document.createTextNode(": la tua candidatura è stata recapitata a Coach Coach Test."));
       }
 
       const tgBtn = document.getElementById("btn-connect-telegram");

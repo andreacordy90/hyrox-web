@@ -1,8 +1,9 @@
-const CACHE_NAME = 'coach-hq-v2';
+const CACHE_NAME = 'coach-hq-v3';
 const ASSETS_TO_CACHE = [
   './athlete_portal.html',
   './coach_dashboard.html',
   './manifest.json',
+  './manifest-athlete.json',
   './assets/tailwind.min.css',
   './assets/theme.css',
   './assets/ui-feedback.css',
@@ -37,37 +38,22 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  const isHtml = req.mode === 'navigate' || url.pathname.endsWith('.html') || url.pathname.endsWith('/');
+  if (url.origin !== self.location.origin) return;
 
-  if (isHtml) {
-    // Network-First per HTML: garantisce UI sempre aggiornata post-deploy, con fallback cache offline
-    event.respondWith(
-      fetch(req)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.ok && url.origin === self.location.origin) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          }
-          return networkResponse;
-        })
-        .catch(() => caches.match(req).then((cached) => cached || caches.match('./athlete_portal.html')))
-    );
-    return;
-  }
+  // La chiave di cache non contiene mai la query: i link magici portano il token.
+  const cacheKey = url.origin + url.pathname;
+  const fallback = url.pathname.includes('coach') ? './coach_dashboard.html' : './athlete_portal.html';
 
-  // Stale-While-Revalidate per asset statici same-origin
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(req).then((cachedResponse) => {
-        const fetchPromise = fetch(req).then((networkResponse) => {
-          if (networkResponse && networkResponse.ok) {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          }
-          return networkResponse;
-        }).catch(() => cachedResponse);
-        return cachedResponse || fetchPromise;
+  // Network-First ovunque: dopo un deploy non si servono HTML o asset vecchi; la cache serve solo offline.
+  event.respondWith(
+    fetch(req)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.ok) {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
+        }
+        return networkResponse;
       })
-    );
-  }
+      .catch(() => caches.match(cacheKey).then((cached) => cached || (req.mode === 'navigate' ? caches.match(fallback) : Response.error())))
+  );
 });
