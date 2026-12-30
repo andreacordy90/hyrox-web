@@ -82,7 +82,7 @@ bodyEl.className = 'ui-toast-body';
 const safeHtml = String(message == null ? '' : message)
 .replace(/<\s*(script|iframe|object|embed|svg|style)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '')
 .replace(/<\s*(script|iframe|object|embed|svg|style)[^>]*\/?>/gi, '')
-.replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+.replace(/[\s\x2F\x22\x27]on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
 .replace(/javascript\s*:/gi, '');
 bodyEl.innerHTML = safeHtml;
 contentEl.appendChild(bodyEl);

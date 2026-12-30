@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="it" class="dark" data-theme="dark">
 <head>
-  <meta name="build-sha" content="be36a2364e69">
+  <meta name="build-sha" content="f482f0019266">
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
   <script>
@@ -22,7 +23,7 @@
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="assets/tailwind.min.css">
   <style>:root{--brand-surface:#161c24;--brand-card:#161c24;}</style>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="assets/ui-feedback.css">
   <link rel="stylesheet" href="assets/theme.css">
   <link rel="manifest" href="manifest.json">
@@ -207,6 +208,21 @@
           </ol>
         </div>
 
+        <!-- CONSENSO -->
+        <div class="space-y-2.5">
+          <label for="at-adult" class="flex items-start gap-3 min-h-[44px] cursor-pointer text-slate-200">
+            <input type="checkbox" id="at-adult" required aria-required="true" class="mt-0.5 h-4 w-4 shrink-0 accent-[#b1cc5b]">
+            <span>Dichiaro di avere almeno 18 anni. <span class="text-[var(--ds-accent)]">*</span></span>
+          </label>
+          <label for="at-consent" class="flex items-start gap-3 min-h-[44px] cursor-pointer text-slate-200">
+            <input type="checkbox" id="at-consent" required aria-required="true" class="mt-0.5 h-4 w-4 shrink-0 accent-[#b1cc5b]">
+            <span>Ho letto l'<a href="privacy.html" target="_blank" rel="noopener" class="underline text-[var(--ds-accent)]">informativa privacy</a> e acconsento al trattamento dei miei dati, compresi quelli sulla salute. <span class="text-[var(--ds-accent)]">*</span></span>
+          </label>
+          <span id="err-at-consent" class="text-red-400 text-xs hidden block" role="alert">
+            Per inviare la candidatura servono entrambe le conferme.
+          </span>
+        </div>
+
         <!-- SUBMIT -->
         <div class="pt-2">
           <button
@@ -349,6 +365,12 @@
       setFieldError("at-city", "err-at-city", invalidCity);
       if (invalidCity && !firstInvalidEl) firstInvalidEl = cityEl;
 
+      const adultEl = document.getElementById("at-adult");
+      const consentEl = document.getElementById("at-consent");
+      const invalidConsent = !adultEl.checked || !consentEl.checked;
+      document.getElementById("err-at-consent").classList.toggle("hidden", !invalidConsent);
+      if (invalidConsent && !firstInvalidEl) firstInvalidEl = adultEl.checked ? consentEl : adultEl;
+
       if (firstInvalidEl) {
         firstInvalidEl.focus();
         if (window.UIFeedback) {
@@ -423,6 +445,8 @@
         contact: phone || email,
         city: city,
         candidature_token: candToken,
+        adult_confirmed: true,
+        privacy_consent: true,
         submitted_at: new Date().toISOString()
       };
 

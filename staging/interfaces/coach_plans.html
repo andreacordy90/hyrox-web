@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="be36a2364e69">
+  <meta name="build-sha" content="f482f0019266">
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Piani & Macrocicli Atleti | Coach</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="assets/tailwind.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="assets/ui-feedback.css">
   <link rel="stylesheet" href="assets/theme.css">
   <meta name="theme-color" content="#0b1120">
@@ -241,6 +242,14 @@
       RACE: "bg-fuchsia-500/20 text-fuchsia-300 border border-fuchsia-500/40",
       RECOVERY: "bg-teal-500/20 text-teal-300 border border-teal-500/40"
     };
+
+    // Argomento stringa dentro un handler inline (onclick="f('...')"): l'escape HTML non basta,
+    // il parser decodifica le entità prima di eseguire il JS. Qui ogni carattere pericoloso
+    // diventa una sequenza \uXXXX, innocua sia per l'HTML sia per il JS.
+    function jsArg(value) {
+      return String(value === undefined || value === null ? "" : value)
+        .replace(/[\\'"`<>&\r\n\u2028\u2029]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+    }
 
     function escapeHtml(raw) {
       return String(raw === undefined || raw === null ? "" : raw)
@@ -654,43 +663,6 @@
     function renderGoalGapAnalysisHtml(realPlan, key, isIdealMode) {
       const gga = realPlan && realPlan.goal_gap_analysis ? realPlan.goal_gap_analysis : null;
       if (!gga) return "";
-      const st = String(gga.status || "OTTIMALE");
-      const badgeCls = st === "OTTIMALE"
-        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-        : (st === "FATTIBILE_CON_COMPROMESSI"
-          ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
-          : "bg-rose-500/20 text-rose-300 border-rose-500/40");
-      const idealPct = gga.ideal_success_pct !== undefined ? Number(gga.ideal_success_pct) : (gga.ideal_feasible ? 95 : 0);
-      const athPct = gga.athlete_success_pct !== undefined ? Number(gga.athlete_success_pct) : Number(gga.feasibility_score || 0);
-      const cmp = gga.ideal_vs_actual || {};
-      const fmtRow = (label, obj, unit) => {
-        if (!obj || (obj.ideal === null && obj.actual === null)) return "";
-        const idTxt = obj.ideal !== null && obj.ideal !== undefined ? `${obj.ideal}${unit}` : "—";
-        const acTxt = obj.actual !== null && obj.actual !== undefined ? `${obj.actual}${unit}` : "—";
-        const gapVal = Number(obj.gap || 0);
-        const gapCls = gapVal < 0 ? "text-amber-300" : "text-emerald-300";
-        const gapTxt = obj.gap !== null && obj.gap !== undefined ? `${gapVal >= 0 ? "+" : ""}${obj.gap}${unit}` : "—";
-        return `<tr class="border-t border-slate-800/80">
-          <td class="py-1 pr-2 text-slate-300">${escapeHtml(label)}</td>
-          <td class="py-1 px-2 font-mono text-cyan-300">${escapeHtml(idTxt)}</td>
-          <td class="py-1 px-2 font-mono text-white">${escapeHtml(acTxt)}</td>
-          <td class="py-1 pl-2 font-mono font-semibold ${gapCls}">${escapeHtml(gapTxt)}</td>
-        </tr>`;
-      };
-      const blockers = Array.isArray(gga.ideal_blockers) ? gga.ideal_blockers : [];
-      const recs = Array.isArray(gga.practical_recommendations) ? gga.practical_recommendations : [];
-      const blockersHtml = blockers.length
-        ? `<div class="rounded-lg border border-rose-500/40 bg-rose-950/35 p-2.5 space-y-1 text-xs text-rose-200">
-            <div class="font-bold">🚫 Obiettivo irraggiungibile anche con Piano Ideale (0%):</div>
-            ${blockers.map((b) => `<div>• ${escapeHtml((b && b.message) || String(b))}</div>`).join("")}
-          </div>`
-        : "";
-      const recsHtml = recs.length
-        ? `<div class="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5 space-y-1 text-xs text-slate-300">
-            <div class="font-semibold text-cyan-300">💡 Consigli pratici per chiudere il gap:</div>
-            ${recs.slice(0, 4).map((r) => `<div>• ${escapeHtml(r)}</div>`).join("")}
-          </div>`
-        : "";
       const idealBanner = isIdealMode
         ? `<div class="rounded-lg border border-amber-500/50 bg-amber-500/15 px-3 py-2 text-xs text-amber-200 font-medium">
             📐 <strong>Modalità Anteprima: Piano Ideale senza vincoli di calendario</strong> (7/7, budget pieno, senza ferie — sola lettura, non salvato sull'atleta).
@@ -700,38 +672,105 @@
       const toggleCls = isIdealMode
         ? "bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold"
         : "bg-cyan-600/25 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/40 font-semibold";
-      return `<section data-goal-gap-card="true" class="rounded-xl border border-slate-800 bg-slate-950/75 p-3 space-y-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+
+      const renderSingleRaceBlock = (item) => {
+        const st = String(item.status || "OTTIMALE");
+        const badgeCls = st === "OTTIMALE"
+          ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+          : (st === "FATTIBILE_CON_COMPROMESSI"
+            ? "bg-amber-500/20 text-amber-300 border-amber-500/40"
+            : "bg-rose-500/20 text-rose-300 border-rose-500/40");
+        const idealPct = item.ideal_success_pct !== undefined ? Number(item.ideal_success_pct) : (item.ideal_feasible ? 95 : 0);
+        const athPct = item.athlete_success_pct !== undefined ? Number(item.athlete_success_pct) : Number(item.feasibility_score || 0);
+        const cmp = item.ideal_vs_actual || {};
+        const fmtRow = (label, obj, unit) => {
+          if (!obj || (obj.ideal === null && obj.actual === null)) return "";
+          const idTxt = obj.ideal !== null && obj.ideal !== undefined ? `${obj.ideal}${unit}` : "—";
+          const acTxt = obj.actual !== null && obj.actual !== undefined ? `${obj.actual}${unit}` : "—";
+          const gapVal = Number(obj.gap || 0);
+          const gapCls = gapVal < 0 ? "text-amber-300" : "text-emerald-300";
+          const gapTxt = obj.gap !== null && obj.gap !== undefined ? `${gapVal >= 0 ? "+" : ""}${obj.gap}${unit}` : "—";
+          return `<tr class="border-t border-slate-800/80">
+            <td class="py-1 pr-2 text-slate-300">${escapeHtml(label)}</td>
+            <td class="py-1 px-2 font-mono text-cyan-300">${escapeHtml(idTxt)}</td>
+            <td class="py-1 px-2 font-mono text-white">${escapeHtml(acTxt)}</td>
+            <td class="py-1 pl-2 font-mono font-semibold ${gapCls}">${escapeHtml(gapTxt)}</td>
+          </tr>`;
+        };
+        const blockers = Array.isArray(item.ideal_blockers) ? item.ideal_blockers : [];
+        const recs = Array.isArray(item.practical_recommendations) ? item.practical_recommendations : [];
+        const breakdown = Array.isArray(item.score_breakdown) ? item.score_breakdown : [];
+        const breakdownHtml = breakdown.length
+          ? `<div class="flex flex-wrap items-center gap-1.5 text-xs">
+              <span class="text-slate-400 font-medium">Dettaglio calcolo %:</span>
+              <span class="px-2 py-0.5 rounded-md bg-slate-800 text-cyan-300 font-mono">Base Ideale ${idealPct}%</span>
+              ${breakdown.map((it) => {
+                const dVal = Number((it && it.delta) || 0);
+                const dCls = dVal < 0 ? "bg-rose-500/15 text-rose-300 border border-rose-500/35" : "bg-emerald-500/15 text-emerald-300 border border-emerald-500/35";
+                const sign = dVal >= 0 ? "+" : "";
+                return `<span class="px-2 py-0.5 rounded-md font-mono ${dCls}">${escapeHtml(String((it && it.label) || ""))}: ${sign}${dVal}%</span>`;
+              }).join("")}
+            </div>`
+          : "";
+        const blockersHtml = blockers.length
+          ? `<div class="rounded-lg border border-rose-500/40 bg-rose-950/35 p-2.5 space-y-1 text-xs text-rose-200">
+              <div class="font-bold">🚫 Obiettivo irraggiungibile anche con Piano Ideale (0%):</div>
+              ${blockers.map((b) => `<div>• ${escapeHtml((b && b.message) || String(b))}</div>`).join("")}
+            </div>`
+          : "";
+        const recsHtml = recs.length
+          ? `<div class="rounded-lg border border-slate-800 bg-slate-950/70 p-2.5 space-y-1 text-xs text-slate-300">
+              <div class="font-semibold text-cyan-300">💡 Consigli pratici per chiudere il gap:</div>
+              ${recs.slice(0, 4).map((r) => `<div>• ${escapeHtml(r)}</div>`).join("")}
+            </div>`
+          : "";
+        const rTitle = item.race_name
+          ? `🏁 ${escapeHtml(item.race_name)}${item.race_date ? ` (${escapeHtml(item.race_date)})` : ""}${item.distance_km ? ` · ${escapeHtml(String(item.distance_km))} km` : ""}${item.elevation_gain_m ? ` / +${escapeHtml(String(item.elevation_gain_m))}m D+` : ""}`
+          : "🎯 Obiettivo Generale";
+        return `<div data-goal-gap-race="true" class="rounded-lg border border-slate-800/90 bg-slate-900/60 p-2.5 space-y-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="text-xs font-bold text-white">🎯 Piano Ideale vs Piano Atleta</span>
+            <span class="text-xs font-bold text-white">${rTitle}</span>
             <span class="px-2 py-0.5 rounded-md border text-xs font-mono font-bold ${badgeCls}">${escapeHtml(st)}</span>
             <span class="text-xs font-mono text-cyan-300">Ideale: <strong>${idealPct}%</strong></span>
             <span class="text-xs font-mono text-white">Atleta: <strong>${athPct}%</strong></span>
-            ${gga.recent_avg_score ? `<span class="text-xs font-mono text-slate-300">Voto medio: ${escapeHtml(String(gga.recent_avg_score))}/10</span>` : ""}
+            ${item.recent_avg_score ? `<span class="text-xs font-mono text-slate-300">Voto medio: ${escapeHtml(String(item.recent_avg_score))}/10</span>` : ""}
           </div>
-          <button type="button" data-toggle-ideal-plan="${escapeHtml(key)}" onclick="toggleIdealUnconstrainedPlan('${escapeHtml(key)}')" class="min-h-[36px] px-3 py-1 rounded-lg text-xs transition ${toggleCls}">${toggleLabel}</button>
+          ${breakdownHtml}
+          ${blockersHtml}
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left">
+              <thead>
+                <tr class="text-slate-400">
+                  <th class="py-1 pr-2 font-medium">Parametro</th>
+                  <th class="py-1 px-2 font-medium">Piano Ideale</th>
+                  <th class="py-1 px-2 font-medium">Piano Atleta</th>
+                  <th class="py-1 pl-2 font-medium">Scostamento</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${fmtRow("Giorni / settimana", cmp.days_per_week, " gg")}
+                ${fmtRow("Minuti / settimana", cmp.weekly_minutes, " min")}
+                ${fmtRow("Lungo massimo", cmp.longest_day_min, " min")}
+                ${fmtRow("Settimane preparazione", cmp.prep_weeks, " sett")}
+              </tbody>
+            </table>
+          </div>
+          ${recsHtml}
+        </div>`;
+      };
+
+      const racesA = (Array.isArray(gga.races_a_analysis) && gga.races_a_analysis.length > 0)
+        ? gga.races_a_analysis
+        : [gga];
+      return `<section data-goal-gap-card="true" class="rounded-xl border border-slate-800 bg-slate-950/75 p-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold text-white">🎯 Fattibilità Gare A — Piano Ideale vs Piano Atleta (${racesA.length})</span>
+          </div>
+          <button type="button" data-toggle-ideal-plan="${escapeHtml(key)}" onclick="toggleIdealUnconstrainedPlan('${jsArg(key)}')" class="min-h-[36px] px-3 py-1 rounded-lg text-xs transition ${toggleCls}">${toggleLabel}</button>
         </div>
         ${idealBanner}
-        ${blockersHtml}
-        <div class="overflow-x-auto">
-          <table class="w-full text-xs text-left">
-            <thead>
-              <tr class="text-slate-400">
-                <th class="py-1 pr-2 font-medium">Parametro</th>
-                <th class="py-1 px-2 font-medium">Piano Ideale</th>
-                <th class="py-1 px-2 font-medium">Piano Atleta</th>
-                <th class="py-1 pl-2 font-medium">Scostamento</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${fmtRow("Giorni / settimana", cmp.days_per_week, " gg")}
-              ${fmtRow("Minuti / settimana", cmp.weekly_minutes, " min")}
-              ${fmtRow("Lungo massimo", cmp.longest_day_min, " min")}
-              ${fmtRow("Settimane preparazione", cmp.prep_weeks, " sett")}
-            </tbody>
-          </table>
-        </div>
-        ${recsHtml}
+        <div class="space-y-2">${racesA.map(renderSingleRaceBlock).join("")}</div>
       </section>`;
     }
 
@@ -922,7 +961,7 @@
         const cls = active
           ? "bg-cyan-600 text-white border-cyan-400"
           : (loaded ? "bg-slate-800 text-slate-100 border-emerald-500/40" : "bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800");
-        return `<button type="button" onclick="focusAthleteKey('${escapeHtml(key)}')" class="chip-btn shrink-0 px-2.5 py-1 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition ${cls}">
+        return `<button type="button" onclick="focusAthleteKey('${jsArg(key)}')" class="chip-btn shrink-0 px-2.5 py-1 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 transition ${cls}">
           <span>${dot}</span><span>${escapeHtml(a.name || "Atleta")}</span>${loaded ? '<span class="text-emerald-400 font-bold">✓</span>' : ""}
         </button>`;
       }).join("");
@@ -1100,10 +1139,10 @@
               <strong>ℹ️ Differenza con il Piano Salvato (${syncSum.diff_days}/${syncSum.sheet_days} giorni):</strong> sopra vedi l'anteprima <em>Nuovo Piano Motore</em>; sotto in <span class="text-cyan-300 font-semibold">💾 Salvato</span> ciò che è attualmente salvato nel sistema.
             </div>
             ${athleteKey ? `<div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-              <button type="button" onclick="setCardViewMode('${escapeHtml(athleteKey)}', 'sheet')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/35 text-xs font-semibold">📋 Vedi Piano Salvato</button>
+              <button type="button" onclick="setCardViewMode('${jsArg(athleteKey)}', 'sheet')" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/35 text-xs font-semibold">📋 Vedi Piano Salvato</button>
               ${role === "current"
-                ? `<button type="button" onclick="quickGenerateCurrentWeek('${escapeHtml(athleteKey)}')" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">⚡ Allinea Sett. Corrente</button>`
-                : `<button type="button" onclick="quickGenerateFromNextWeek('${escapeHtml(athleteKey)}')" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-semibold">📅 Genera da Sett. Prossima</button>`}
+                ? `<button type="button" onclick="quickGenerateCurrentWeek('${jsArg(athleteKey)}')" class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold">⚡ Allinea Sett. Corrente</button>`
+                : `<button type="button" onclick="quickGenerateFromNextWeek('${jsArg(athleteKey)}')" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-semibold">📅 Genera da Sett. Prossima</button>`}
             </div>` : ""}
           </div>`
         : "";
@@ -1534,7 +1573,7 @@
             </div>
             <div class="rounded-lg bg-slate-900/70 border border-slate-800 p-2.5 space-y-1">
               <div class="text-xs text-slate-400 font-semibold uppercase">Baseline 4 Settimane</div>
-              <div class="text-slate-100 font-semibold">${ctx.recent_weekly_hours ? `${escapeHtml(ctx.recent_weekly_hours)} h/sett` : "Ore N/D"} · Lungo: ${ctx.longest_run_last_4w_km ? `${escapeHtml(ctx.longest_run_last_4w_km)} km` : "N/D"}</div>
+              <div class="text-slate-100 font-semibold">${ctx.recent_weekly_hours != null && ctx.recent_weekly_hours !== "" ? `${escapeHtml(ctx.recent_weekly_hours)} h/sett` : "Ore N/D"} · Lungo: ${ctx.longest_run_last_4w_km ? `${escapeHtml(ctx.longest_run_last_4w_km)} km` : "N/D"}</div>
               <div class="text-xs text-slate-300">Z2: ${escapeHtml(z2Parts.length ? z2Parts.join(" · ") : "N/D")}</div>
               ${indexParts.length ? `<div class="text-xs text-amber-300 font-mono">${escapeHtml(indexParts.join(" · "))}</div>` : ""}
             </div>
@@ -1785,7 +1824,7 @@
             ${disciplines.map((d) => `<span class="pill-badge px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300">${escapeHtml(d)}</span>`).join("")}
             ${ctx.pain_vas ? `<span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/35 text-xs text-rose-300">VAS ${escapeHtml(ctx.pain_vas)}/10</span>` : ""}
             ${ctx.weight_kg ? `<span class="pill-badge px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-xs text-slate-300">⚖️ ${escapeHtml(ctx.weight_kg)} kg</span>` : ""}
-            ${det && det.ok !== false ? `<button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'dossier')" class="px-2 py-0.5 rounded bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/35 text-xs text-cyan-300 transition" title="Apri Dossier Atleta (Gare, Ferie e Storico Attività)">🏁 ${racesCount} Gare · 🏖️ ${vacsCount} Ferie · 📊 ${actsCount} Attività${histCount ? ` · 🏅 ${histCount}` : ""}</button>` : ""}
+            ${det && det.ok !== false ? `<button type="button" onclick="setCardViewMode('${jsArg(key)}', 'dossier')" class="px-2 py-0.5 rounded bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/35 text-xs text-cyan-300 transition" title="Apri Dossier Atleta (Gare, Ferie e Storico Attività)">🏁 ${racesCount} Gare · 🏖️ ${vacsCount} Ferie · 📊 ${actsCount} Attività${histCount ? ` · 🏅 ${histCount}` : ""}</button>` : ""}
           </div>
         </div>
       `;
@@ -1797,16 +1836,16 @@
       const headerRight = `
         <div class="flex flex-wrap items-center gap-2 shrink-0">
           ${plan ? `<span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold ${phaseCls}">Sett. ${plan.current_week_number}/${plan.total_weeks} · ${escapeHtml(plan.current_phase)}</span>` : ""}
-          <button type="button" ${isLoading ? "disabled" : ""} onclick="loadSingleAthletePlan(rosterAthletes.find(x => String(x.chat_id || x.user_id || x.sheet_id || x.name || '') === '${escapeHtml(key)}'), true)" class="chip-btn min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isLoading ? "opacity-75 cursor-wait" : ""}">
+          <button type="button" ${isLoading ? "disabled" : ""} onclick="loadSingleAthletePlan(rosterAthletes.find(x => String(x.chat_id || x.user_id || x.sheet_id || x.name || '') === '${jsArg(key)}'), true)" class="chip-btn min-h-[36px] px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isLoading ? "opacity-75 cursor-wait" : ""}">
             ${isLoading ? '<i class="fa-solid fa-circle-notch fa-spin text-cyan-400" aria-hidden="true"></i> Caricamento...' : (det ? "🔄 Aggiorna" : "📥 Carica Piano")}
           </button>
-          <button type="button" ${isGenerating ? "disabled" : ""} onclick="quickGenerateCurrentWeek('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGenerating ? "opacity-75 cursor-wait" : ""}" title="Rigenera e salva nel sistema solo la settimana corrente">
+          <button type="button" ${isGenerating ? "disabled" : ""} onclick="quickGenerateCurrentWeek('${jsArg(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGenerating ? "opacity-75 cursor-wait" : ""}" title="Rigenera e salva nel sistema solo la settimana corrente">
             ${isGenerating ? '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Genero...' : "⚡ Genera Sett."}
           </button>
-          <button type="button" ${isGenerating ? "disabled" : ""} onclick="quickGenerateFromNextWeek('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGenerating ? "opacity-75 cursor-wait" : ""}" title="Preserva storico e settimana corrente e genera il piano completo da lunedì prossimo">
+          <button type="button" ${isGenerating ? "disabled" : ""} onclick="quickGenerateFromNextWeek('${jsArg(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGenerating ? "opacity-75 cursor-wait" : ""}" title="Preserva storico e settimana corrente e genera il piano completo da lunedì prossimo">
             ${isGenerating ? '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i>' : "📅 Da Sett. Prossima"}
           </button>
-          <button type="button" onclick="quickSyncGarminAthlete('${escapeHtml(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGarminOutOfSync ? "bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/50 shadow-sm animate-pulse" : "bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35"}" title="${isGarminOutOfSync ? "Garmin NON allineato al piano attuale: clicca per inviare gli allenamenti ora" : "Garmin allineato — clicca per forzare la sincronizzazione"}">
+          <button type="button" onclick="quickSyncGarminAthlete('${jsArg(key)}')" class="min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition ${isGarminOutOfSync ? "bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/50 shadow-sm animate-pulse" : "bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/35"}" title="${isGarminOutOfSync ? "Garmin NON allineato al piano attuale: clicca per inviare gli allenamenti ora" : "Garmin allineato — clicca per forzare la sincronizzazione"}">
             ${isGarminOutOfSync ? "⚠️ Allinea Garmin" : "⌚ Sync Garmin"}
           </button>
         </div>
@@ -1843,7 +1882,7 @@
               ${dqAlerts.map((al) => {
                 const isCrit = al.severity === "critical";
                 const editBtn = (al.code === "missing_race_metrics" && al.race_id)
-                  ? `<button type="button" onclick="coachQuickEditRaceMetrics('${escapeHtml(key)}', ${Number(al.race_id)}, '${escapeHtml(String(al.race_name || "Gara").replace(/'/g, ""))}', ${Number(al.distance_km || 0)}, ${Number(al.elevation_gain_m || 0)})" class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 text-amber-100 border border-amber-400/50 font-semibold shrink-0 transition">✏️ Inserisci km / D+</button>`
+                  ? `<button type="button" onclick="coachQuickEditRaceMetrics('${jsArg(key)}', ${Number(al.race_id)}, '${jsArg(al.race_name || "Gara")}', ${Number(al.distance_km || 0)}, ${Number(al.elevation_gain_m || 0)})" class="px-2.5 py-1 rounded-lg bg-amber-500/25 hover:bg-amber-500/35 text-amber-100 border border-amber-400/50 font-semibold shrink-0 transition">✏️ Inserisci km / D+</button>`
                   : "";
                 return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 rounded-lg ${isCrit ? "bg-rose-950/50 border border-rose-500/45 text-rose-100" : "bg-slate-900/70 border border-amber-500/30 text-amber-100"}">
                   <span class="break-words leading-snug">${isCrit ? "🚨 " : "⚠️ "}${escapeHtml(al.message || "")}</span>
@@ -1861,9 +1900,9 @@
 
         const cardTabs = `<div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="inline-flex rounded-lg border border-slate-700 overflow-hidden flex-wrap">
-            <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'sheet')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'sheet' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">📋 Piano Salvato (${(det.sheet_weeks || []).length} sett.)</button>
-            <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'cycle')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'cycle' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🔭 Anteprima Motore (${(plan && plan.total_weeks) || 0}w)</button>
-            <button type="button" onclick="setCardViewMode('${escapeHtml(key)}', 'dossier')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'dossier' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🗂️ Dossier (${racesCount}G · ${vacsCount}F · ${actsCount}A)</button>
+            <button type="button" onclick="setCardViewMode('${jsArg(key)}', 'sheet')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'sheet' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">📋 Piano Salvato (${(det.sheet_weeks || []).length} sett.)</button>
+            <button type="button" onclick="setCardViewMode('${jsArg(key)}', 'cycle')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'cycle' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🔭 Anteprima Motore (${(plan && plan.total_weeks) || 0}w)</button>
+            <button type="button" onclick="setCardViewMode('${jsArg(key)}', 'dossier')" class="chip-btn px-2.5 py-1 text-xs font-semibold ${viewMode === 'dossier' ? 'bg-cyan-600 text-white is-active' : 'bg-slate-800 text-slate-300'}">🗂️ Dossier (${racesCount}G · ${vacsCount}F · ${actsCount}A)</button>
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             ${det.plan_generation_id ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 text-xs font-mono font-semibold" title="Codice progressivo univoco dell'ultima generazione piano">🆔 Piano ${escapeHtml(det.plan_generation_id)}</span>` : ""}

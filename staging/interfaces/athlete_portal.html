@@ -10,8 +10,9 @@
 <!DOCTYPE html>
 <html lang="it" data-theme="dark" class="dark">
 <head>
-  <meta name="build-sha" content="be36a2364e69">
+  <meta name="build-sha" content="f482f0019266">
   <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://telegram.org https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#b1cc5b">
   <script>
@@ -35,10 +36,18 @@
   <meta name="twitter:image" content="https://andreacordy90.github.io/hyrox-web/staging/assets/logo/00.jpeg">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <link rel="stylesheet" href="assets/tailwind.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer">
   <link rel="stylesheet" href="assets/ui-feedback.css">
   <link rel="stylesheet" href="assets/theme.css">
-  <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest-athlete.json">
+  <script>
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('service_worker.js')
+          .catch(err => console.warn('Registrazione Service Worker fallita:', err));
+      });
+    }
+  </script>
   <link rel="icon" type="image/jpeg" href="assets/logo/00.jpeg">
   <link rel="apple-touch-icon" href="assets/logo/00.jpeg">
   <script src="assets/ui-feedback.js"></script>
@@ -2602,6 +2611,83 @@
                   <p class="text-xs text-slate-300 mt-0.5">Sviluppo forza massimale, prevenzione articolare e conditioning.</p>
                 </div>
               </button>
+
+              <button type="button" data-q-focus="Ciclismo" onclick="toggleQuestionnaireDiscipline('Ciclismo')" aria-pressed="false" class="hud-choice-card">
+                <div class="flex items-center justify-between w-full">
+                  <span class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-400/35 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-bicycle" aria-hidden="true"></i>
+                  </span>
+                  <span class="font-mono text-xs font-bold text-slate-400">BIKE // FC &amp; RPM</span>
+                </div>
+                <div>
+                  <div class="text-base font-bold text-white">Ciclismo</div>
+                  <p class="text-xs text-slate-300 mt-0.5">Strada, Granfondo, Gravel/MTB o Rulli Indoor (zone FC e cadenza).</p>
+                </div>
+              </button>
+
+              <button type="button" data-q-focus="Triathlon" onclick="toggleQuestionnaireDiscipline('Triathlon')" aria-pressed="false" class="hud-choice-card">
+                <div class="flex items-center justify-between w-full">
+                  <span class="w-10 h-10 rounded-xl bg-cyan-500/15 text-cyan-400 border border-cyan-400/35 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-person-swimming" aria-hidden="true"></i>
+                  </span>
+                  <span class="font-mono text-xs font-bold text-slate-400">SWIM // BIKE // RUN</span>
+                </div>
+                <div>
+                  <div class="text-base font-bold text-white">Triathlon</div>
+                  <p class="text-xs text-slate-300 mt-0.5">Sprint, Olimpico, 70.3 e Ironman con nuoto in vasca e brick.</p>
+                </div>
+              </button>
+
+              <button type="button" data-q-focus="Duathlon" onclick="toggleQuestionnaireDiscipline('Duathlon')" aria-pressed="false" class="hud-choice-card">
+                <div class="flex items-center justify-between w-full">
+                  <span class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-400/35 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-route" aria-hidden="true"></i>
+                  </span>
+                  <span class="font-mono text-xs font-bold text-slate-400">RUN // BIKE // RUN</span>
+                </div>
+                <div>
+                  <div class="text-base font-bold text-white">Duathlon</div>
+                  <p class="text-xs text-slate-300 mt-0.5">Corsa + Bici + Corsa con transizioni brick senza nuoto.</p>
+                </div>
+              </button>
+
+              <button type="button" data-q-focus="Padel" onclick="toggleQuestionnaireDiscipline('Padel')" aria-pressed="false" class="hud-choice-card">
+                <div class="flex items-center justify-between w-full">
+                  <span class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-400/35 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-table-tennis-paddle-ball" aria-hidden="true"></i>
+                  </span>
+                  <span class="font-mono text-xs font-bold text-slate-400">COURT // PREHAB</span>
+                </div>
+                <div>
+                  <div class="text-base font-bold text-white">Padel</div>
+                  <p class="text-xs text-slate-300 mt-0.5">Condizionamento modulare, agilità e prehab gomito/caviglia.</p>
+                </div>
+              </button>
+            </div>
+
+            <div id="wizard-new-disciplines-opts" class="mt-3 p-3.5 rounded-xl bg-[#10151c]/70 border border-brand-border space-y-2.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-200">Opzioni Specifiche (Ciclismo / Triathlon / Padel)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                <label class="flex items-center gap-2 text-slate-200 cursor-pointer">
+                  <input type="checkbox" id="q-has-bike-access" checked onchange="questionnaireDraft.hasBikeAccess = this.checked" class="rounded">
+                  <span>🚴 Ho accesso a bici / rulli</span>
+                </label>
+                <label class="flex items-center gap-2 text-slate-200 cursor-pointer">
+                  <input type="checkbox" id="q-bike-indoor-only" onchange="questionnaireDraft.bikeIndoorOnly = this.checked" class="rounded">
+                  <span>🏠 Solo rulli indoor (no uscite strada)</span>
+                </label>
+                <label class="flex items-center gap-2 text-slate-200 cursor-pointer">
+                  <input type="checkbox" id="q-padel-allow-run" checked onchange="questionnaireDraft.padelAllowRunning = this.checked" class="rounded">
+                  <span>🏃 Padel: includi corsa nel piano</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <label for="q-pool-length" class="text-slate-300 shrink-0">🏊 Vasca:</label>
+                  <select id="q-pool-length" onchange="questionnaireDraft.poolLengthM = Number(this.value) === 50 ? 50 : 25" class="auth-hud-input py-1 px-2 text-xs">
+                    <option value="25">25 m</option>
+                    <option value="50">50 m</option>
+                  </select>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -2724,6 +2810,19 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
               <div>
+                <label for="q-fitness-level" class="block text-xs font-semibold text-slate-300 mb-1">Livello atletico</label>
+                <select id="q-fitness-level" onchange="questionnaireDraft.fitnessLevel = this.value" class="auth-hud-input py-2 px-3 text-xs">
+                  <option value="">Non indicato</option>
+                  <option value="Principiante">Principiante</option>
+                  <option value="Intermedio">Intermedio</option>
+                  <option value="Avanzato">Avanzato</option>
+                </select>
+              </div>
+              <div>
+                <label for="q-recent-km" title="Se Garmin è collegato, il valore viene calcolato dalle attività importate" class="block text-xs font-semibold text-slate-300 mb-1">Km di corsa medi/sett (4 sett.)</label>
+                <input type="number" id="q-recent-km" min="0" max="300" step="1" placeholder="es. 30" oninput="questionnaireDraft.recentWeeklyKm = this.value" class="auth-hud-input py-2 px-3 text-xs font-mono">
+              </div>
+              <div>
                 <label for="q-recent-hours" class="block text-xs font-semibold text-slate-300 mb-1">Ore medie/sett (4 sett.)</label>
                 <input type="number" id="q-recent-hours" min="0" max="40" step="0.5" placeholder="es. 6.0" oninput="questionnaireDraft.recentWeeklyHours = this.value" class="auth-hud-input py-2 px-3 text-xs font-mono">
               </div>
@@ -2751,7 +2850,7 @@
               </div>
               <div>
                 <label for="q-age-years" class="block text-xs font-semibold text-slate-300 mb-1">Età <span class="text-slate-400 font-normal">(opz.)</span></label>
-                <input type="number" id="q-age-years" min="14" max="99" step="1" placeholder="es. 38" oninput="questionnaireDraft.ageYears = this.value" class="auth-hud-input py-2 px-3 text-xs font-mono">
+                <input type="number" id="q-age-years" min="18" max="99" step="1" placeholder="es. 38" oninput="questionnaireDraft.ageYears = this.value" class="auth-hud-input py-2 px-3 text-xs font-mono">
               </div>
               <div>
                 <label for="q-weight-kg" class="block text-xs font-semibold text-slate-300 mb-1">Peso kg <span class="text-slate-400 font-normal">(da bilancia/opz.)</span></label>
@@ -2843,6 +2942,21 @@
               <button type="button" data-q-gym-type="home" onclick="selectQuestionnaireGymType('home')" aria-checked="false" role="radio" class="hud-choice-card">
                 <div class="text-sm font-bold text-white">Home Gym</div>
                 <p class="text-xs text-slate-300 mt-0.5">Attrezzatura personale in garage o casa: totale disponibilità.</p>
+              </button>
+            </div>
+            <span class="block text-xs text-slate-300 pt-1">In palestra puoi alternare corsa e stazioni nella stessa seduta (spazio e organizzazione)?</span>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="radiogroup" aria-label="Corsa e stazioni nella stessa seduta">
+              <button type="button" data-q-combine="" onclick="selectQuestionnaireCombine('')" aria-checked="false" role="radio" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">In base alla palestra</div>
+                <p class="text-xs text-slate-300 mt-0.5">Pubblica: separate. Box o Home Gym: combinate.</p>
+              </button>
+              <button type="button" data-q-combine="yes" onclick="selectQuestionnaireCombine('yes')" aria-checked="false" role="radio" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">Sì, posso</div>
+                <p class="text-xs text-slate-300 mt-0.5">Corsa (fuori o tapis) e stazioni nella stessa seduta.</p>
+              </button>
+              <button type="button" data-q-combine="no" onclick="selectQuestionnaireCombine('no')" aria-checked="false" role="radio" class="hud-choice-card">
+                <div class="text-sm font-bold text-white">No, non posso</div>
+                <p class="text-xs text-slate-300 mt-0.5">Corsa e stazioni sempre separate.</p>
               </button>
             </div>
           </div>
@@ -3523,6 +3637,7 @@
               <button type="button" data-q-vas="9" onclick="selectQuestionnaireVas(9)" class="hud-toggle-pill px-1 text-xs font-mono font-bold">9</button>
               <button type="button" data-q-vas="10" onclick="selectQuestionnaireVas(10)" class="hud-toggle-pill px-1 text-xs font-mono font-bold">10</button>
             </div>
+            <p id="q-vas-advice" class="text-xs text-slate-200" aria-live="polite"></p>
             <div id="q-vas-details-wrap" class="space-y-3 pt-2 hidden">
               <div>
                 <label for="q-pain-zone" class="block text-xs font-bold uppercase tracking-wider text-slate-200 mb-1">
@@ -3539,6 +3654,20 @@
               <p class="text-xs text-amber-300/90 font-mono">
                 ℹ️ Avendo un dolore attivo (VAS &gt; 0), il Sabato mattina riceverai un check-in per aggiornare l'intensità o confermare la remissione.
               </p>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-[#10151c]/70 border border-brand-border space-y-2.5">
+            <p class="text-xs font-bold text-slate-100" id="q-medical-label">Hai una condizione medica: cardiopatia, pressione alta o bassa, svenimenti, divieto del medico sugli sforzi intensi o simili?</p>
+            <div class="flex gap-2.5" role="radiogroup" aria-labelledby="q-medical-label">
+              <button type="button" data-q-medical="yes" onclick="selectQuestionnaireMedical('yes')" role="radio" aria-checked="false" class="hud-toggle-pill"><span>Sì</span></button>
+              <button type="button" data-q-medical="no" onclick="selectQuestionnaireMedical('no')" role="radio" aria-checked="false" class="hud-toggle-pill"><span>No</span></button>
+            </div>
+            <div id="q-medical-clearance-wrap" class="hidden">
+              <label class="flex items-center gap-3 min-h-[44px] cursor-pointer text-xs text-slate-200">
+                <input type="checkbox" id="q-medical-clearance" onchange="questionnaireDraft.medicalClearance = this.checked" class="w-4 h-4 accent-[#2dd4bf] rounded shrink-0">
+                <span>Un medico mi ha autorizzato ad allenarmi (senza questo consenso il piano resta bloccato).</span>
+              </label>
             </div>
           </div>
 
@@ -4522,6 +4651,10 @@
               <option value="Spartan Race">Spartan Race</option>
               <option value="Trail / Montagna">Trail / Montagna</option>
               <option value="Corsa su Strada">Corsa su Strada</option>
+              <option value="Ciclismo">Ciclismo</option>
+              <option value="Triathlon">Triathlon</option>
+              <option value="Duathlon">Duathlon</option>
+              <option value="Padel">Padel</option>
               <option value="Altro">Altro</option>
             </select>
           </div>
@@ -4615,6 +4748,11 @@
           <label for="race-form-url" class="race-field-label">Link Gara (opzionale)</label>
           <input type="url" id="race-form-url" name="race_url" maxlength="500" placeholder="es. https://it.spartan.com/... oppure sito ufficiale della gara" class="auth-hud-input py-2.5 px-3.5">
         </div>
+        <div>
+          <label for="race-form-target-time" class="race-field-label">⏱️ Tempo obiettivo (opzionale)</label>
+          <input type="text" id="race-form-target-time" name="race_target_time" maxlength="30" placeholder="es. 1:30:00 o 3h30 (lascia vuoto per 'finire la gara')" class="auth-hud-input py-2 px-3.5 font-mono text-xs">
+        </div>
+
         <div>
           <label for="race-form-notes" class="race-field-label">Note</label>
           <textarea id="race-form-notes" name="race_notes" rows="2" maxlength="500" placeholder="Obiettivo cronometrico, logistica o note per il Coach..." class="auth-hud-input py-2.5 px-3.5 resize-none"></textarea>
@@ -4999,8 +5137,8 @@
           <span>Verranno eliminati da Garmin Connect i soli allenamenti futuri pianificati dal Coach (gli allenamenti personali e le attività svolte resteranno intatti).</span>
         </li>
         <li class="flex items-start gap-2">
-          <i class="fa-solid fa-table text-emerald-400 mt-0.5 shrink-0" aria-hidden="true"></i>
-          <span><strong>Conservazione dati:</strong> lo storico dei tuoi allenamenti non viene eliminato ma rimane archiviato per il Coach.</span>
+          <i class="fa-solid fa-trash text-red-400 mt-0.5 shrink-0" aria-hidden="true"></i>
+          <span><strong>Cancellazione dati:</strong> tutti i tuoi dati (profilo, allenamenti, salute) vengono eliminati definitivamente. L'operazione non è reversibile.</span>
         </li>
       </ul>
 
@@ -5076,6 +5214,8 @@
               VAS: 0 (Nessun dolore)
             </span>
           </div>
+
+          <p id="wp-vas-advice" class="text-xs text-slate-200 mb-2" aria-live="polite"></p>
 
           <div class="grid grid-cols-6 sm:grid-cols-11 gap-1 text-center" role="group" aria-label="Scala VAS dolore settimanale da 0 a 10">
             <button type="button" data-wp-vas="0" onclick="selectWeeklyPlanVas(0)" aria-pressed="true" aria-label="VAS 0" class="hud-toggle-pill min-h-[40px] px-1 text-xs font-mono font-bold is-selected">0</button>
@@ -5707,6 +5847,10 @@
     }
 
     function logoutAthlete() {
+      const oldToken = getAthleteToken();
+      if (oldToken) {
+        fetch(GAS_API_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, keepalive: true, body: JSON.stringify({ action: "logout", athlete_token: oldToken }) }).catch(() => {});
+      }
       setAthleteToken(null);
       try { sessionStorage.removeItem(ATHLETE_ID_KEY); } catch (e) {}
       try { localStorage.removeItem(ATHLETE_ID_KEY); } catch (e) {}
@@ -5961,7 +6105,7 @@
         optTabsEl.innerHTML = `<span class="text-xs text-slate-400 mr-1">Imposta tutto il giorno:</span>` + cur.options.map((opt, oIdx) => {
           const isSel = oIdx === selIdx;
           const cls = isSel ? "btn-tactical btn-tactical--primary px-2.5 py-1 text-xs" : "btn-tactical btn-tactical--secondary px-2.5 py-1 text-xs";
-          return `<button type="button" onclick="confirmMealPlanOption('${escapeHtml(cur.date_iso)}', ${oIdx})" class="${cls}">${escapeHtml(opt.label || `Opzione ${oIdx + 1}`)}</button>`;
+          return `<button type="button" onclick="confirmMealPlanOption('${jsArg(cur.date_iso)}', ${oIdx})" class="${cls}">${escapeHtml(opt.label || `Opzione ${oIdx + 1}`)}</button>`;
         }).join("") + `<span class="text-xs font-mono ${cur.confirmed ? "text-emerald-300" : "text-slate-400"}">${cur.confirmed ? "✓ Scelta salvata (puoi cambiare anche singolo pasto)" : "Confronta A/B/C qui sotto e scegli per ogni pasto"}</span>`;
       }
       if (metaEl) {
@@ -5986,7 +6130,7 @@
             <span class="text-slate-200">${escapeHtml(it.name)}</span>
             <span class="font-mono font-bold text-amber-300 shrink-0">${Number(it.grams || 0)}g</span>
           </li>`).join("");
-          return `<button type="button" onclick="confirmMealPlanOption('${escapeHtml(cur.date_iso)}', ${optIdx}, '${escapeHtml(m.meal_type)}')" class="text-left p-2.5 rounded-lg border transition-colors flex flex-col justify-between gap-2 ${cardCls}">
+          return `<button type="button" onclick="confirmMealPlanOption('${jsArg(cur.date_iso)}', ${optIdx}, '${jsArg(m.meal_type)}')" class="text-left p-2.5 rounded-lg border transition-colors flex flex-col justify-between gap-2 ${cardCls}">
             <div class="space-y-1.5 w-full">
               <div class="flex items-center justify-between gap-1">
                 <span class="font-bold text-amber-200 text-xs">${escapeHtml(alt.label || `Opzione ${optIdx + 1}`)}</span>
@@ -6183,7 +6327,7 @@
       grid.innerHTML = filtered.map((e) => {
         const url = `assets/exercises/${e.slug}.webp`;
         return `<div class="p-3 rounded-xl bg-[#10151c] border border-brand-border space-y-2">
-          <img src="${url}" alt="${escapeHtml(e.name)}" onclick="openExerciseWebpModal('${escapeHtml(e.name.replace(/'/g, ""))}','${url}','${escapeHtml(e.cue.replace(/'/g, ""))}')" class="w-full h-36 object-contain rounded-lg bg-[#0b0e14] border border-brand-border/60 cursor-pointer">
+          <img src="${url}" alt="${escapeHtml(e.name)}" onclick="openExerciseWebpModal('${jsArg(e.name)}','${jsArg(url)}','${jsArg(e.cue)}')" class="w-full h-36 object-contain rounded-lg bg-[#0b0e14] border border-brand-border/60 cursor-pointer">
           <div class="text-sm font-bold text-white">${escapeHtml(e.name)}</div>
           <div class="text-xs text-slate-300 leading-relaxed">${escapeHtml(e.cue)}</div>
         </div>`;
@@ -6207,7 +6351,7 @@
         const wVal = ex.weight_kg !== null && ex.weight_kg !== undefined && ex.weight_kg !== "" ? Number(ex.weight_kg) : null;
         const wLabel = wVal !== null && !Number.isNaN(wVal) ? `${wVal} kg` : "-- kg";
         const thumbHtml = allowWebp && ex.webp_url
-          ? `<img src="${escapeHtml(ex.webp_url)}" alt="${escapeHtml(String(ex.name || ""))}" onclick="event.preventDefault();openExerciseWebpModal('${escapeHtml(String(ex.name || "").replace(/'/g, ""))}','${escapeHtml(ex.webp_url)}','${escapeHtml(String(ex.sets || 3))}x${escapeHtml(String(ex.reps || "8"))}')" class="w-14 h-10 object-cover rounded border border-brand-border cursor-pointer shrink-0 bg-[#0b0e14]" title="Vedi animazione esercizio">`
+          ? `<img src="${escapeHtml(ex.webp_url)}" alt="${escapeHtml(String(ex.name || ""))}" onclick="event.preventDefault();openExerciseWebpModal('${jsArg(String(ex.name || ""))}','${jsArg(ex.webp_url)}','${jsArg(`${ex.sets || 3}x${ex.reps || "8"}`)}')" class="w-14 h-10 object-cover rounded border border-brand-border cursor-pointer shrink-0 bg-[#0b0e14]" title="Vedi animazione esercizio">`
           : "";
         const controls = needsW
           ? `<div class="flex items-center gap-1.5 shrink-0">
@@ -6686,12 +6830,13 @@
         const dqList = Array.isArray(data.data_quality_alerts) ? data.data_quality_alerts : [];
         if (dqList.length > 0) {
           const dqOpen = dqList.some((al) => al.severity === "critical") ? " open" : "";
-          dqBanner.innerHTML = `<details${dqOpen}><summary class="dq-summary font-bold text-amber-200"><i class="fa-solid fa-triangle-exclamation text-amber-400" aria-hidden="true"></i> Dati da completare per calibrare il tuo piano (${dqList.length})</summary><div class="space-y-2 pt-2">`
+          dqBanner.innerHTML = `<details${dqOpen}><summary class="dq-summary font-bold text-amber-200"><i class="fa-solid fa-triangle-exclamation text-amber-400" aria-hidden="true"></i> Avvisi sul tuo piano (${dqList.length})</summary><div class="space-y-2 pt-2">`
             + dqList.map((al) => {
               const isCrit = al.severity === "critical";
-              const ctaHtml = al.code === "missing_race_metrics"
-                ? `<button type="button" onclick="switchPortalTab('races')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 border border-amber-400/40 font-semibold shrink-0 transition">✏️ Completa in Gare</button>`
-                : `<button type="button" onclick="switchPortalTab('questionnaire')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 border border-rose-400/40 font-semibold shrink-0 transition">⚙️ Aggiorna Disponibilità</button>`;
+              const isProfileCta = ["plan_blocked", "missing_medical_answer", "unknown_current_form", "missing_combine_stations_answer", "contradictory_athlete_data"].includes(al.code);
+              const ctaHtml = ["missing_race_metrics", "second_a_race_not_prepared", "short_preparation"].includes(al.code)
+                ? `<button type="button" onclick="switchPortalTab('races')" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-100 border border-amber-400/40 font-semibold shrink-0 transition">✏️ Apri Gare</button>`
+                : `<button type="button" onclick="switchPortalTab('questionnaire')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-100 border border-rose-400/40 font-semibold shrink-0 transition">${isProfileCta ? "🩺 Apri Profilo" : "⚙️ Aggiorna Disponibilità"}</button>`;
               return `<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl ${isCrit ? 'bg-rose-950/40 border border-rose-500/40 text-rose-100' : 'bg-[#10151c]/70 border border-amber-500/30 text-amber-100'}">
                 <span class="leading-snug break-words">${escapeHtml(al.message || "")}</span>
                 ${ctaHtml}
@@ -6764,13 +6909,13 @@
             const isYesterdayDay = Boolean(itemDateIso && yesterdayIso && itemDateIso === yesterdayIso);
             const moveBtnHtml = (!isRestDay && itemDateIso && weekBounds.todayIso)
               ? (isYesterdayDay
-                ? `<button type="button" data-week-recover-btn="${escapeHtml(itemDateIso)}" onclick="moveAthleteWorkout('${escapeHtml(itemDateIso)}', '${escapeHtml(weekBounds.todayIso)}')" aria-label="Recupera oggi l'allenamento di ieri" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/35 text-xs font-semibold shrink-0 transition">🔄 Recupera oggi</button>`
+                ? `<button type="button" data-week-recover-btn="${escapeHtml(itemDateIso)}" onclick="moveAthleteWorkout('${jsArg(itemDateIso)}', '${jsArg(weekBounds.todayIso)}')" aria-label="Recupera oggi l'allenamento di ieri" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border border-amber-500/35 text-xs font-semibold shrink-0 transition">🔄 Recupera oggi</button>`
                 : (!isPastDay
-                  ? `<button type="button" data-week-move-btn="${escapeHtml(itemDateIso)}" onclick="toggleWeekDayMovePanel('${rowUid}', '${escapeHtml(itemDateIso)}')" aria-label="Sposta allenamento di ${escapeHtml(parsed.dateLabel)}" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[#1e252f] hover:bg-slate-700 text-slate-200 border border-brand-border text-xs font-semibold shrink-0 transition">📅 Sposta</button>`
+                  ? `<button type="button" data-week-move-btn="${escapeHtml(itemDateIso)}" onclick="toggleWeekDayMovePanel('${jsArg(rowUid)}', '${jsArg(itemDateIso)}')" aria-label="Sposta allenamento di ${escapeHtml(parsed.dateLabel)}" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-[#1e252f] hover:bg-slate-700 text-slate-200 border border-brand-border text-xs font-semibold shrink-0 transition">📅 Sposta</button>`
                   : ""))
               : "";
             const routeBtnHtml = isRunOrTrailDay
-              ? `<button type="button" data-week-route-btn="${escapeHtml(itemDateIso)}" onclick="openWeekDayRoutePanel('${escapeHtml(itemDateIso)}', '${escapeHtml(parsed.dateLabel)}')" aria-label="Percorso Komoot e fattibilità per ${escapeHtml(parsed.dateLabel)}" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/35 text-xs font-semibold shrink-0 transition">🗺️ Percorso</button>`
+              ? `<button type="button" data-week-route-btn="${escapeHtml(itemDateIso)}" onclick="openWeekDayRoutePanel('${jsArg(itemDateIso)}', '${jsArg(parsed.dateLabel)}')" aria-label="Percorso Komoot e fattibilità per ${escapeHtml(parsed.dateLabel)}" class="min-h-[40px] px-2.5 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/35 text-xs font-semibold shrink-0 transition">🗺️ Percorso</button>`
               : "";
 
             div.id = `${rowUid}-row`;
@@ -6789,7 +6934,7 @@
                 <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end ml-auto">
                   ${routeBtnHtml}
                   ${moveBtnHtml}
-                  <button type="button" data-week-expand-btn="${rowUid}" onclick="toggleWeekDayExpand('${rowUid}')" aria-expanded="false" aria-controls="${rowUid}-body" aria-label="Espandi dettagli allenamento ${escapeHtml(parsed.dateLabel)}" class="min-h-[40px] min-w-[40px] px-2 py-1.5 rounded-lg bg-[#1e252f] hover:bg-slate-700 text-slate-200 border border-brand-border flex items-center justify-center transition">
+                  <button type="button" data-week-expand-btn="${rowUid}" onclick="toggleWeekDayExpand('${jsArg(rowUid)}')" aria-expanded="false" aria-controls="${rowUid}-body" aria-label="Espandi dettagli allenamento ${escapeHtml(parsed.dateLabel)}" class="min-h-[40px] min-w-[40px] px-2 py-1.5 rounded-lg bg-[#1e252f] hover:bg-slate-700 text-slate-200 border border-brand-border flex items-center justify-center transition">
                     <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200" data-week-chevron="${rowUid}" aria-hidden="true"></i>
                   </button>
                 </div>
@@ -6798,11 +6943,11 @@
                 <span class="text-amber-200 font-semibold shrink-0">Sposta / Scambia con:</span>
                 <input type="date" id="${rowUid}-move-date" aria-label="Nuova data allenamento" class="auth-hud-input py-1 px-2 text-xs font-mono">
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="confirmWeekDayMove('${rowUid}', '${escapeHtml(itemDateIso)}')" class="min-h-[34px] px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">✅ Conferma</button>
-                  <button type="button" onclick="toggleWeekDayMovePanel('${rowUid}', '${escapeHtml(itemDateIso)}', false)" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">Annulla</button>
+                  <button type="button" onclick="confirmWeekDayMove('${jsArg(rowUid)}', '${jsArg(itemDateIso)}')" class="min-h-[34px] px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">✅ Conferma</button>
+                  <button type="button" onclick="toggleWeekDayMovePanel('${jsArg(rowUid)}', '${jsArg(itemDateIso)}', false)" class="min-h-[34px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition">Annulla</button>
                 </div>
               </div>
-              <div id="${rowUid}-body" data-week-workout-body="true" class="w-full min-w-0 pl-0.5 cursor-pointer" onclick="toggleWeekDayExpand('${rowUid}')">
+              <div id="${rowUid}-body" data-week-workout-body="true" class="w-full min-w-0 pl-0.5 cursor-pointer" onclick="toggleWeekDayExpand('${jsArg(rowUid)}')">
                 <p data-week-workout-text="${rowUid}" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;" class="font-semibold text-sm text-white leading-snug break-words">${escapeHtml(parsed.objective)}</p>
                 ${formatWorkoutBlocksHtml(parsed.objective).replace(/^<span class="wk-title">.*?<\/span>/s, "")}
                 <div data-week-workout-extra="${rowUid}" class="hidden mt-2 pt-2 border-t border-brand-border/60 space-y-1 text-xs text-slate-300">
@@ -6816,12 +6961,20 @@
           const strip = document.createElement("nav");
           strip.className = "wk-strip";
           strip.setAttribute("aria-label", "Giorni della settimana");
-          strip.innerHTML = weekStrip.map((d) => `<button type="button" class="wk-day${d.isToday ? " is-today" : ""}${d.isPastDay ? " is-past" : ""}" onclick="document.getElementById('${d.id}').scrollIntoView({behavior:'smooth',block:'center'})"><span>${escapeHtml(String(d.label).split(" ").pop())}</span><i class="fa-solid ${d.icon}" aria-hidden="true"></i></button>`).join("");
+          strip.innerHTML = weekStrip.map((d) => `<button type="button" class="wk-day${d.isToday ? " is-today" : ""}${d.isPastDay ? " is-past" : ""}" onclick="document.getElementById('${jsArg(d.id)}').scrollIntoView({behavior:'smooth',block:'center'})"><span>${escapeHtml(String(d.label).split(" ").pop())}</span><i class="fa-solid ${d.icon}" aria-hidden="true"></i></button>`).join("");
           if (typeof progContainer.prepend === "function") progContainer.prepend(strip);
         } else {
           progContainer.innerHTML = '<div class="p-4 rounded-xl bg-[#10151c]/70 border border-brand-border text-xs text-slate-300 text-center">Nessuna sessione pianificata nella settimana corrente (Lunedì – Domenica).</div>';
         }
       }
+    }
+
+    // Argomento stringa dentro un handler inline (onclick="f('...')"): l'escape HTML non basta,
+    // il parser decodifica le entità prima di eseguire il JS. Qui ogni carattere pericoloso
+    // diventa una sequenza \uXXXX, innocua sia per l'HTML sia per il JS.
+    function jsArg(value) {
+      return String(value === undefined || value === null ? "" : value)
+        .replace(/[\\'"`<>&\r\n\u2028\u2029]/g, (c) => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
     }
 
     function escapeHtml(str) {
@@ -7155,7 +7308,7 @@
       if (extraWrap) {
         const extras = times.filter((t) => !WATER_QUICK_CHIP_SLOTS.includes(t));
         extraWrap.innerHTML = extras.map((t) => (
-          `<button type="button" onclick="removeCustomWaterTime('${escapeHtml(t)}')" class="btn-tactical btn-tactical--primary min-h-[44px] px-2.5 py-1 text-xs font-mono" aria-label="Rimuovi orario ${escapeHtml(t)}">${escapeHtml(t)} ✕</button>`
+          `<button type="button" onclick="removeCustomWaterTime('${jsArg(t)}')" class="btn-tactical btn-tactical--primary min-h-[44px] px-2.5 py-1 text-xs font-mono" aria-label="Rimuovi orario ${escapeHtml(t)}">${escapeHtml(t)} ✕</button>`
         )).join("");
       }
       if (typeof renderNotificationSettingsUI === "function") {
@@ -8203,7 +8356,7 @@
         const cls = isActive
           ? "bg-cyan-500/20 text-cyan-200 border-cyan-400/60 font-semibold"
           : "bg-[#0d1420] text-slate-300 border-slate-700/70 hover:border-slate-500 hover:text-white";
-        return `<button type="button" data-race-type-filter="${d.key}" onclick="setRaceTypeFilter('${d.key}')" aria-pressed="${isActive ? "true" : "false"}" class="px-2.5 py-1.5 rounded-full text-xs border transition-colors ${cls}">${d.label} <span class="opacity-75">(${d.count})</span></button>`;
+        return `<button type="button" data-race-type-filter="${d.key}" onclick="setRaceTypeFilter('${jsArg(d.key)}')" aria-pressed="${isActive ? "true" : "false"}" class="px-2.5 py-1.5 rounded-full text-xs border transition-colors ${cls}">${d.label} <span class="opacity-75">(${d.count})</span></button>`;
       }).join("");
     }
 
@@ -8624,7 +8777,7 @@
               <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-white font-bold">${seg.to_km} km</div><div class="text-xs text-slate-400">+${seg.seg_km} km</div></td>
               <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-amber-300">+${seg.seg_d_plus}m</div><div class="text-xs text-slate-400">-${seg.seg_d_minus}m</div></td>
               <td class="px-2.5 py-2.5"><span class="px-2 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-xs text-slate-200 whitespace-nowrap">${escapeHtml(seg.band_label)}</span></td>
-              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-cyan-200 font-semibold">${escapeHtml(seg.seg_duration_label)}</div><div class="text-xs text-slate-400">${escapeHtml(seg.seg_pace_label)}</div></td>
+              <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><div class="text-cyan-200 font-semibold">${escapeHtml(seg.seg_duration_label)}</div><div class="text-xs text-slate-400">${escapeHtml(seg.seg_pace_label)} · ${seg.pace_source === "measured" ? "misurato" : "stimato"}</div></td>
               <td class="px-2.5 py-2.5 font-mono whitespace-nowrap"><span class="text-sm font-extrabold text-white">${escapeHtml(seg.eta_clock)}</span>${seg.is_night ? ' <span title="Tratto notturno: frontale">🔦</span>' : ""}</td>
               <td class="px-2.5 py-2.5 font-mono text-xs whitespace-nowrap">${cutBadge}</td>
               <td class="px-3 py-2.5 font-mono text-xs whitespace-nowrap"><div class="text-emerald-300 font-semibold">🍬 ${seg.cho_g}g CHO</div><div class="text-cyan-300/90">💧 ${seg.water_l} L</div></td>
@@ -8831,7 +8984,11 @@
         handleRaceDisciplineChange(false);
         selectRacePriority(existing.priority || "A - Target Principale");
         if (urlInput) urlInput.value = existing.url || "";
-        if (notesInput) notesInput.value = existing.notes || "";
+        const ttInput = document.getElementById("race-form-target-time");
+        const rawNotesEx = String(existing.notes || "");
+        const ttMatchEx = rawNotesEx.match(/(?:^|\|\s*)Target:\s*([^\s|]+)/i);
+        if (ttInput) ttInput.value = existing.target_time || (ttMatchEx ? ttMatchEx[1] : "");
+        if (notesInput) notesInput.value = rawNotesEx;
       } else {
         raceDistAutoFilled = false;
         raceElevAutoFilled = false;
@@ -8904,7 +9061,11 @@
         document.getElementById("race-form-url")?.focus();
         return;
       }
-      const notes = (document.getElementById("race-form-notes")?.value || "").trim();
+      const rawNotesSubmit = (document.getElementById("race-form-notes")?.value || "").trim();
+      const targetTimeVal = (document.getElementById("race-form-target-time")?.value || "").trim();
+      const notes = (targetTimeVal && !/target:/i.test(rawNotesSubmit))
+        ? (rawNotesSubmit ? `${rawNotesSubmit} | Target: ${targetTimeVal}` : `Target: ${targetTimeVal}`)
+        : rawNotesSubmit;
 
       if (!name) {
         showToast("⚠️ Il nome della gara è obbligatorio.", "warning");
@@ -9789,6 +9950,8 @@
         raceImprovementGoal: "",
         strengthExperience: "",
         recentWeeklyHours: "",
+        recentWeeklyKm: "",
+        fitnessLevel: "",
         longestRun4wKm: "",
         z2RoadPace: "",
         z2TrailPace: "",
@@ -9798,6 +9961,9 @@
         physiologyContext: "",
         equipment: [],
         gymType: "public",
+        medicalCondition: "",
+        medicalClearance: false,
+        canCombine: "",
         strengthGoals: [],
         gymSessionsPerWeek: "",
         daysPerWeek: 4,
@@ -9828,7 +9994,11 @@
         painZone: "",
         painNotes: "",
         mobilityRoutine: true,
-        conservativeSwap: false
+        conservativeSwap: false,
+        hasBikeAccess: true,
+        bikeIndoorOnly: false,
+        poolLengthM: 25,
+        padelAllowRunning: true
       };
     }
 
@@ -10317,7 +10487,7 @@
       const checklistHtml = (Array.isArray(raceDay.checklist_items) ? raceDay.checklist_items : []).map((item, idx) => {
         const checked = Boolean(savedChecks[idx]);
         return `<label class="flex items-center gap-2 text-xs text-slate-200 cursor-pointer select-none">
-          <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleRaceDayChecklistItem('${escapeHtml(rid)}', ${idx}, this.checked)" class="w-4 h-4 accent-amber-400 rounded cursor-pointer">
+          <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleRaceDayChecklistItem('${jsArg(rid)}', ${idx}, this.checked)" class="w-4 h-4 accent-amber-400 rounded cursor-pointer">
           <span class="${checked ? "line-through text-slate-400" : ""}">${escapeHtml(item)}</span>
         </label>`;
       }).join("");
@@ -12304,6 +12474,10 @@
         if (tok.includes("trail") || tok.includes("utmb") || tok.includes("montagna")) addIfMissing("Trail Running (UTMB)");
         if (tok.includes("strada") || tok.includes("corsa")) addIfMissing("Corsa su Strada");
         if (tok.includes("forza") || tok.includes("palestra") || tok.includes("ibrid") || tok.includes("fitness")) addIfMissing("Forza Ibrida");
+        if (tok.includes("ciclism") || tok.includes("bike") || tok.includes("granfondo")) addIfMissing("Ciclismo");
+        if (tok.includes("triath") || tok.includes("ironman") || tok.includes("70.3")) addIfMissing("Triathlon");
+        if (tok.includes("duath")) addIfMissing("Duathlon");
+        if (tok.includes("padel")) addIfMissing("Padel");
       });
       return out;
     }
@@ -12373,12 +12547,10 @@
       const tokens = _splitListValue(rawQ.injury_zones).map((t) => t.toLowerCase());
       const out = [];
       tokens.forEach((tok) => {
-        if (tok.includes("ginocch")) out.push("Ginocchia");
-        else if (tok.includes("achille") || tok.includes("tendin")) out.push("Tendini d'Achille");
-        else if (tok.includes("schiena") || tok.includes("lombar")) out.push("Schiena/Lombare");
-        else if (tok.includes("spall")) out.push("Spalle");
-        else if (tok.includes("pied")) out.push("Piedi");
-        else if (tok.includes("nessun")) out.push("Nessuno fastidio");
+        if (/nessun/.test(tok)) out.push("Nessuno fastidio");
+        else if (/bracc|spall|gomit|pols/.test(tok)) out.push("Braccia");
+        else if (/schien|lombar/.test(tok)) out.push("Schiena");
+        else if (/gamb|ginocch|achille|tendin|pied|cavigli|polpacc|cosc|anca/.test(tok)) out.push("Gambe");
       });
       const deduped = [...new Set(out)];
       if (deduped.length === 0 && String(rawQ.injuries || "").trim().toLowerCase() === "nessuno") {
@@ -12439,8 +12611,8 @@
       }
       let rawGymEnv = rawQ.gym_environment || "public";
       let gymType = "public";
-      if (typeof rawGymEnv === "object" && rawGymEnv !== null) gymType = rawGymEnv.type || "public";
-      else if (typeof rawGymEnv === "string") {
+      if (typeof rawGymEnv === "object" && rawGymEnv !== null) rawGymEnv = String(rawGymEnv.type || "public");
+      if (typeof rawGymEnv === "string") {
         if (rawGymEnv.includes("private") || rawGymEnv.includes("studio") || rawGymEnv.includes("box")) gymType = "private";
         else if (rawGymEnv.includes("home")) gymType = "home";
         else gymType = "public";
@@ -12469,11 +12641,13 @@
       return {
         disciplines: _mapDisciplinesFromRaw(rawQ),
         hyroxCategory: _mapHyroxCategoryFromRaw(rawQ),
-        crossTrainingVolume: Array.isArray(rawCross) ? rawCross : [],
+        crossTrainingVolume: Array.isArray(rawCross) ? [...rawCross] : [],
         pastRaceCategories: _mapPastRaceCategoriesFromRaw(rawQ),
         raceImprovementGoal: String(rawQ.race_improvement_goal || "").trim(),
         strengthExperience: String(rawQ.strength_experience || "").trim(),
         recentWeeklyHours: (rawQ.recent_weekly_hours !== undefined && rawQ.recent_weekly_hours !== null && rawQ.recent_weekly_hours !== "") ? String(rawQ.recent_weekly_hours) : "",
+        recentWeeklyKm: (rawQ.recent_weekly_volume_km !== undefined && rawQ.recent_weekly_volume_km !== null && rawQ.recent_weekly_volume_km !== "") ? String(rawQ.recent_weekly_volume_km) : "",
+        fitnessLevel: String(rawQ.fitness_level || "").trim(),
         longestRun4wKm: (rawQ.longest_run_last_4w_km !== undefined && rawQ.longest_run_last_4w_km !== null && rawQ.longest_run_last_4w_km !== "") ? String(rawQ.longest_run_last_4w_km) : "",
         z2RoadPace: String(rawQ.z2_road_pace || "").trim(),
         z2TrailPace: String(rawQ.z2_trail_pace || "").trim(),
@@ -12483,6 +12657,7 @@
         physiologyContext: String(rawQ.physiology_context || "").trim(),
         equipment: _mapEquipmentFromRaw(rawQ),
         gymType: gymType,
+        canCombine: rawQ.can_combine_run_stations || "",
         strengthGoals: (Array.isArray(rawQ.strength_goal)
           ? rawQ.strength_goal
           : String(rawQ.strength_goal || "").split(/[,;|]+/))
@@ -12493,7 +12668,8 @@
           : ""),
         daysPerWeek,
         timeSlot: _mapTimeSlotFromRaw(rawQ.habitual_time),
-        weeklySchedule: sched || defaultSched,
+        // Copia: modificare la bozza non deve toccare la risposta salvata (serve al confronto)
+        weeklySchedule: sched ? JSON.parse(JSON.stringify(sched)) : defaultSched,
         variableSchedule: Boolean(rawQ.variable_schedule),
         longRunDay: String(rawQ.long_run_day || "").trim().toLowerCase(),
         restDay: String(rawQ.preferred_rest_day || "").trim().toLowerCase(),
@@ -12506,12 +12682,18 @@
         deviceBasic: String(rawQ.device_profile || "").trim().toLowerCase() === "basic",
         nutrition: String(rawQ.nutrition || "").trim(),
         injuryZones: _mapInjuryZonesFromRaw(rawQ),
+        medicalCondition: ["yes", "no"].includes(String(rawQ.medical_condition || "")) ? String(rawQ.medical_condition) : "",
+        medicalClearance: rawQ.medical_clearance === true,
         injuries: rawInjuries.toLowerCase() === "nessuno" ? "" : rawInjuries,
         painVas: painVas,
         painZone: String(rawQ.pain_zone || "").trim(),
         painNotes: String(rawQ.pain_notes || "").trim(),
         mobilityRoutine: rawQ.mobility_routine !== false,
-        conservativeSwap: Boolean(rawQ.conservative_cardio_swap)
+        conservativeSwap: Boolean(rawQ.conservative_cardio_swap),
+        hasBikeAccess: rawQ.has_bike_access !== false,
+        bikeIndoorOnly: Boolean(rawQ.bike_indoor_only),
+        poolLengthM: Number(rawQ.pool_length_m) === 50 ? 50 : 25,
+        padelAllowRunning: rawQ.padel_allow_running !== false
       };
     }
 
@@ -12858,6 +13040,11 @@
       syncWizardControls();
     }
 
+    function selectQuestionnaireCombine(value) {
+      questionnaireDraft.canCombine = value || "";
+      syncWizardControls();
+    }
+
     function selectQuestionnaireGymType(type) {
       questionnaireDraft.gymType = type || "public";
       syncWizardControls();
@@ -13084,6 +13271,10 @@
       });
       const recHrsEl = document.getElementById("q-recent-hours");
       if (recHrsEl && recHrsEl.value !== (questionnaireDraft.recentWeeklyHours || "")) recHrsEl.value = questionnaireDraft.recentWeeklyHours || "";
+      const recKmEl = document.getElementById("q-recent-km");
+      if (recKmEl && recKmEl.value !== (questionnaireDraft.recentWeeklyKm || "")) recKmEl.value = questionnaireDraft.recentWeeklyKm || "";
+      const fitEl = document.getElementById("q-fitness-level");
+      if (fitEl && fitEl.value !== (questionnaireDraft.fitnessLevel || "")) fitEl.value = questionnaireDraft.fitnessLevel || "";
       const lng4wEl = document.getElementById("q-longest-4w");
       if (lng4wEl && lng4wEl.value !== (questionnaireDraft.longestRun4wKm || "")) lng4wEl.value = questionnaireDraft.longestRun4wKm || "";
       const z2RoadEl = document.getElementById("q-z2-road");
@@ -13104,6 +13295,14 @@
         const active = questionnaireDraft.equipment.includes(val);
         btn.classList.toggle("is-selected", active);
         btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+
+      syncQuestionnaireMedicalUI();
+
+      document.querySelectorAll("[data-q-combine]").forEach((btn) => {
+        const active = (questionnaireDraft.canCombine || "") === btn.getAttribute("data-q-combine");
+        btn.classList.toggle("is-selected", active);
+        btn.setAttribute("aria-checked", active ? "true" : "false");
       });
 
       document.querySelectorAll("[data-q-gym-type]").forEach((btn) => {
@@ -13209,6 +13408,8 @@
         btn.classList.toggle("is-selected", active);
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
+      const vasAdvice = document.getElementById("q-vas-advice");
+      if (vasAdvice) vasAdvice.textContent = painAdvice(vasVal);
       const vasBadge = document.getElementById("q-vas-value-badge");
       if (vasBadge) {
         if (vasVal === 0) {
@@ -13257,6 +13458,14 @@
       if (devBasicEl) devBasicEl.checked = Boolean(questionnaireDraft.deviceBasic);
       const swapEl = document.getElementById("q-conservative-swap");
       if (swapEl) swapEl.checked = Boolean(questionnaireDraft.conservativeSwap);
+      const bikeAccEl = document.getElementById("q-has-bike-access");
+      if (bikeAccEl) bikeAccEl.checked = questionnaireDraft.hasBikeAccess !== false;
+      const bikeIndEl = document.getElementById("q-bike-indoor-only");
+      if (bikeIndEl) bikeIndEl.checked = Boolean(questionnaireDraft.bikeIndoorOnly);
+      const padelRunEl = document.getElementById("q-padel-allow-run");
+      if (padelRunEl) padelRunEl.checked = questionnaireDraft.padelAllowRunning !== false;
+      const poolLenEl = document.getElementById("q-pool-length");
+      if (poolLenEl) poolLenEl.value = String(Number(questionnaireDraft.poolLengthM) === 50 ? 50 : 25);
     }
 
     async function fetchAthleteQuestionnaire() {
@@ -13311,78 +13520,125 @@
       }
     }
 
-    function buildQuestionnairePayload(mergedNotes, injuryText, gymAccessLabel, effectiveHyroxCategory) {
-      const val = (id) => {
-        const el = document.getElementById(id);
-        return el ? el.value.trim() : "";
-      };
-      const recHrs = val("q-recent-hours");
-      const lng4w = val("q-longest-4w");
-      const z2Road = val("q-z2-road");
-      const z2Trail = val("q-z2-trail");
-      if (recHrs) questionnaireDraft.recentWeeklyHours = recHrs;
-      if (lng4w) questionnaireDraft.longestRun4wKm = lng4w;
-      if (z2Road) questionnaireDraft.z2RoadPace = z2Road;
-      if (z2Trail) questionnaireDraft.z2TrailPace = z2Trail;
-      const sx = val("q-athlete-sex");
-      const ag = val("q-age-years");
-      const wt = val("q-weight-kg");
-      const ph = val("q-physiology-context");
-      questionnaireDraft.athleteSex = sx;
-      questionnaireDraft.ageYears = ag;
-      questionnaireDraft.weightKg = wt;
-      questionnaireDraft.physiologyContext = ph;
-      const gType = questionnaireDraft.gymType || "public";
+    function showPlanSafetyToast(safety) {
+      if (!safety || !safety.blocked) return;
+      showToast("🛑 <strong>Piano bloccato:</strong> " + (safety.reasons || []).map(escapeHtml).join(" "), "warning");
+    }
+
+    function selectQuestionnaireMedical(answer) {
+      questionnaireDraft.medicalCondition = answer;
+      if (answer !== "yes") questionnaireDraft.medicalClearance = false;
+      syncQuestionnaireMedicalUI();
+    }
+
+    function syncQuestionnaireMedicalUI() {
+      document.querySelectorAll("[data-q-medical]").forEach((btn) => {
+        const active = questionnaireDraft.medicalCondition === btn.getAttribute("data-q-medical");
+        btn.classList.toggle("is-selected", active);
+        btn.setAttribute("aria-checked", active ? "true" : "false");
+      });
+      const wrap = document.getElementById("q-medical-clearance-wrap");
+      if (wrap) wrap.classList.toggle("hidden", questionnaireDraft.medicalCondition !== "yes");
+      const box = document.getElementById("q-medical-clearance");
+      if (box) box.checked = Boolean(questionnaireDraft.medicalClearance);
+    }
+
+    function buildQuestionnairePayload(draft, rawQ) {
+      const hasGymBox = draft.equipment.includes("Accesso Palestra/Box");
+      const gymAccessLabel = hasGymBox
+        ? "Palestra attrezzata / Box"
+        : (draft.equipment.length > 0 ? "Home Gym / Outdoor" : "Solo corpo libero / Outdoor");
+      const injuryText = draft.injuries || (draft.injuryZones.includes("Nessuno fastidio") ? "Nessuno" : "");
+      const existingNotes = String((rawQ && rawQ.notes) || "")
+        .replace(/(?:^|\s*\|\s*)Sonno medio:\s*[\d.,]+\s*h\/notte/gi, "")
+        .replace(/^\s*\|\s*/, "")
+        .trim();
+      const sleepNote = `Sonno medio: ${draft.sleepHours.toFixed(1)} h/notte`;
+      const mergedNotes = existingNotes ? `${sleepNote} | ${existingNotes}` : sleepNote;
+      const effectiveHyroxCategory = draft.disciplines.includes("Hyrox") ? draft.hyroxCategory : "";
+      const gType = draft.gymType || "public";
       const gNotes = gType === "public" ? "Palestra pubblica/affollata" : (gType === "private" ? "Box/Studio privato" : "Home Gym");
       const payload = {
-        focus: questionnaireDraft.disciplines.join(" + "),
-        disciplines: [...questionnaireDraft.disciplines],
-        cross_training_volume: questionnaireDraft.crossTrainingVolume || [],
-        past_race_categories: Array.isArray(questionnaireDraft.pastRaceCategories) ? [...questionnaireDraft.pastRaceCategories] : [],
-        race_improvement_goal: questionnaireDraft.raceImprovementGoal || "",
-        strength_experience: questionnaireDraft.strengthExperience || "",
-        recent_weekly_hours: questionnaireDraft.recentWeeklyHours || "",
-        longest_run_last_4w_km: questionnaireDraft.longestRun4wKm || "",
-        z2_road_pace: questionnaireDraft.z2RoadPace || "",
-        z2_trail_pace: questionnaireDraft.z2TrailPace || "",
-        athlete_sex: questionnaireDraft.athleteSex || "",
-        age_years: questionnaireDraft.ageYears || "",
-        weight_kg: questionnaireDraft.weightKg || "",
-        physiology_context: questionnaireDraft.physiologyContext || "",
+        focus: draft.disciplines.join(" + "),
+        disciplines: [...draft.disciplines],
+        cross_training_volume: draft.crossTrainingVolume || [],
+        past_race_categories: Array.isArray(draft.pastRaceCategories) ? [...draft.pastRaceCategories] : [],
+        race_improvement_goal: draft.raceImprovementGoal || "",
+        strength_experience: draft.strengthExperience || "",
+        recent_weekly_hours: draft.recentWeeklyHours || "",
+        recent_weekly_volume_km: draft.recentWeeklyKm || "",
+        ...(draft.fitnessLevel ? { fitness_level: draft.fitnessLevel } : {}),
+        longest_run_last_4w_km: draft.longestRun4wKm || "",
+        z2_road_pace: draft.z2RoadPace || "",
+        z2_trail_pace: draft.z2TrailPace || "",
+        athlete_sex: draft.athleteSex || "",
+        age_years: draft.ageYears || "",
+        weight_kg: draft.weightKg || "",
+        physiology_context: draft.physiologyContext || "",
         goals: effectiveHyroxCategory ? `Categoria Hyrox: ${effectiveHyroxCategory}` : "",
-        equipment: questionnaireDraft.equipment.length > 0 ? [...questionnaireDraft.equipment] : "",
+        equipment: draft.equipment.length > 0 ? [...draft.equipment] : "",
         gym_access: gymAccessLabel,
         gym_environment: { type: gType, notes: gNotes },
-        strength_goal: Array.isArray(questionnaireDraft.strengthGoals) ? questionnaireDraft.strengthGoals.join(", ") : "",
-        gym_sessions_per_week: questionnaireDraft.gymSessionsPerWeek || "",
-        days_per_week: questionnaireDraft.daysPerWeek,
-        habitual_time: questionnaireDraft.timeSlot,
-        weekly_schedule: questionnaireDraft.weeklySchedule,
-        variable_schedule: Boolean(questionnaireDraft.variableSchedule),
-        long_run_day: questionnaireDraft.longRunDay || "",
-        preferred_rest_day: questionnaireDraft.restDay || "",
-        hydration_tracking: questionnaireDraft.hydrationTracking !== false && questionnaireDraft.waterTargetMode !== "off",
-        water_target_mode: questionnaireDraft.waterTargetMode || "physio",
-        habitual_water_liters: questionnaireDraft.waterLiters,
-        water_liters: questionnaireDraft.waterLiters,
-        sleep_tracking: Boolean(questionnaireDraft.watchAllDay),
-        sleep_hours: questionnaireDraft.sleepHours,
-        smart_scale: questionnaireDraft.smartScale,
-        device_profile: questionnaireDraft.deviceBasic ? "basic" : "full_telemetry",
-        nutrition: questionnaireDraft.nutrition || "",
-        injury_zones: questionnaireDraft.injuryZones.length > 0 ? [...questionnaireDraft.injuryZones] : "",
+        can_combine_run_stations: draft.canCombine || "",
+        strength_goal: Array.isArray(draft.strengthGoals) ? draft.strengthGoals.join(", ") : "",
+        gym_sessions_per_week: draft.gymSessionsPerWeek || "",
+        days_per_week: draft.daysPerWeek,
+        habitual_time: draft.timeSlot,
+        weekly_schedule: draft.weeklySchedule,
+        variable_schedule: Boolean(draft.variableSchedule),
+        long_run_day: draft.longRunDay || "",
+        preferred_rest_day: draft.restDay || "",
+        hydration_tracking: draft.hydrationTracking !== false && draft.waterTargetMode !== "off",
+        water_target_mode: draft.waterTargetMode || "physio",
+        habitual_water_liters: draft.waterLiters,
+        water_liters: draft.waterLiters,
+        sleep_tracking: Boolean(draft.watchAllDay),
+        sleep_hours: draft.sleepHours,
+        smart_scale: draft.smartScale,
+        device_profile: draft.deviceBasic ? "basic" : "full_telemetry",
+        nutrition: draft.nutrition || "",
+        injury_zones: draft.injuryZones.length > 0 ? [...draft.injuryZones] : "",
         injuries: injuryText,
-        pain_vas: questionnaireDraft.painVas || 0,
-        pain_zone: questionnaireDraft.painZone || "",
-        pain_notes: questionnaireDraft.painNotes || "",
-        mobility_routine: questionnaireDraft.mobilityRoutine !== false,
-        conservative_cardio_swap: Boolean(questionnaireDraft.conservativeSwap),
+        pain_vas: draft.painVas || 0,
+        pain_zone: draft.painZone || "",
+        pain_notes: draft.painNotes || "",
+        medical_condition: draft.medicalCondition || "",
+        medical_clearance: Boolean(draft.medicalClearance),
+        mobility_routine: draft.mobilityRoutine !== false,
+        conservative_cardio_swap: Boolean(draft.conservativeSwap),
+        has_bike_access: draft.hasBikeAccess !== false,
+        bike_indoor_only: Boolean(draft.bikeIndoorOnly),
+        pool_length_m: Number(draft.poolLengthM) === 50 ? 50 : 25,
+        padel_allow_running: draft.padelAllowRunning !== false,
         notes: mergedNotes
       };
       if (effectiveHyroxCategory) {
         payload.hyrox_category = { division: effectiveHyroxCategory };
       }
       return payload;
+    }
+
+    // Risalvare senza toccare nulla non deve scrivere default come risposte né cancellare campi.
+    function changedQuestionnaireFields(rawQ) {
+      const saved = rawQ || {};
+      const current = buildQuestionnairePayload(questionnaireDraft, saved);
+      const baseline = buildQuestionnairePayload(parseQuestionnaireFromBackend(saved), saved);
+      const changed = {};
+      Object.keys(current).forEach((key) => {
+        if (JSON.stringify(current[key]) !== JSON.stringify(baseline[key])) changed[key] = current[key];
+      });
+      // Al primo invio disciplina e disponibilità mostrate sono la risposta dell'atleta
+      if (!saved.submitted_at) {
+        ["disciplines", "focus", "weekly_schedule", "days_per_week"].forEach((key) => { changed[key] = current[key]; });
+      }
+      if ("pain_vas" in changed || "pain_zone" in changed || "injury_zones" in changed) {
+        changed.pain_vas = current.pain_vas;
+        changed.pain_zone = current.pain_zone;
+      }
+      // "goals" scritto altrove (coach, bot) non va sovrascritto dalla categoria Hyrox
+      const goals = String(saved.goals || "");
+      if (goals && !goals.startsWith("Categoria Hyrox:")) delete changed.goals;
+      return changed;
     }
 
     async function saveAthleteQuestionnaire() {
@@ -13415,24 +13671,6 @@
       const clinEl = document.getElementById("q-clinical-notes");
       if (clinEl) questionnaireDraft.injuries = clinEl.value.trim();
 
-      const hasGymBox = questionnaireDraft.equipment.includes("Accesso Palestra/Box");
-      const gymAccessLabel = hasGymBox
-        ? "Palestra attrezzata / Box"
-        : (questionnaireDraft.equipment.length > 0 ? "Home Gym / Outdoor" : "Solo corpo libero / Outdoor");
-
-      const injuryText = questionnaireDraft.injuries
-        || (questionnaireDraft.injuryZones.includes("Nessuno fastidio") ? "Nessuno" : "");
-
-      const existingNotes = String((athleteQuestionnaire && athleteQuestionnaire.notes) || "")
-        .replace(/(?:^|\s*\|\s*)Sonno medio:\s*[\d.,]+\s*h\/notte/gi, "")
-        .replace(/^\s*\|\s*/, "")
-        .trim();
-      const sleepNote = `Sonno medio: ${questionnaireDraft.sleepHours.toFixed(1)} h/notte`;
-      const mergedNotes = existingNotes ? `${sleepNote} | ${existingNotes}` : sleepNote;
-
-      const hasHyrox = questionnaireDraft.disciplines.includes("Hyrox");
-      const effectiveHyroxCategory = hasHyrox ? questionnaireDraft.hyroxCategory : "";
-
       const pZoneEl = document.getElementById("q-pain-zone");
       if (pZoneEl) questionnaireDraft.painZone = pZoneEl.value.trim();
       const pNotesEl = document.getElementById("q-pain-notes");
@@ -13440,12 +13678,31 @@
       const impGoalInput = document.getElementById("q-race-improvement-goal");
       if (impGoalInput) questionnaireDraft.raceImprovementGoal = impGoalInput.value.trim();
 
-      const questionnairePayload = buildQuestionnairePayload(
-        mergedNotes,
-        injuryText,
-        gymAccessLabel,
-        effectiveHyroxCategory
-      );
+      const val = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : "";
+      };
+      const recHrs = val("q-recent-hours");
+      const recKm = val("q-recent-km");
+      const fitLvl = val("q-fitness-level");
+      if (recKm) questionnaireDraft.recentWeeklyKm = recKm;
+      if (fitLvl) questionnaireDraft.fitnessLevel = fitLvl;
+      const lng4w = val("q-longest-4w");
+      const z2Road = val("q-z2-road");
+      const z2Trail = val("q-z2-trail");
+      if (recHrs) questionnaireDraft.recentWeeklyHours = recHrs;
+      if (lng4w) questionnaireDraft.longestRun4wKm = lng4w;
+      if (z2Road) questionnaireDraft.z2RoadPace = z2Road;
+      if (z2Trail) questionnaireDraft.z2TrailPace = z2Trail;
+      const sx = val("q-athlete-sex");
+      const ag = val("q-age-years");
+      const wt = val("q-weight-kg");
+      const ph = val("q-physiology-context");
+      questionnaireDraft.athleteSex = sx;
+      questionnaireDraft.ageYears = ag;
+      questionnaireDraft.weightKg = wt;
+      questionnaireDraft.physiologyContext = ph;
+      const questionnairePayload = changedQuestionnaireFields(athleteQuestionnaire);
 
       const saveBtn = document.getElementById("wizard-save-btn");
       setButtonLoading(saveBtn, true, "Salvataggio...");
@@ -13468,7 +13725,7 @@
         if (res.status === "ok") {
           athleteQuestionnaire = (res.questionnaire && typeof res.questionnaire === "object")
             ? res.questionnaire
-            : questionnairePayload;
+            : { ...athleteQuestionnaire, ...questionnairePayload };
           questionnaireEditing = false;
           renderQuestionnaireView();
           athleteHydrationSettings.tracking_enabled = questionnaireDraft.hydrationTracking !== false && questionnaireDraft.waterTargetMode !== "off";
@@ -13477,6 +13734,7 @@
             loadAthleteData(true);
           }
           showToast("💾 <strong>Profilo Tecnico salvato!</strong> Il Coach utilizzerà questi dati per le tue schede.", "success");
+          showPlanSafetyToast(res.plan_safety);
           didSaveQ = true;
         } else if (res.status === "unauthorized") {
           logoutAthlete();
@@ -14253,6 +14511,8 @@
         btn.classList.toggle("is-selected", active);
         btn.setAttribute("aria-pressed", active ? "true" : "false");
       });
+      const vasAdvice = document.getElementById("wp-vas-advice");
+      if (vasAdvice) vasAdvice.textContent = painAdvice(vasVal);
       const vasBadge = document.getElementById("weekly-plan-vas-badge");
       if (vasBadge) {
         if (vasVal === 0) {
@@ -14269,6 +14529,13 @@
           vasBadge.textContent = `VAS: ${vasVal} (Acuto / Limitante)`;
         }
       }
+    }
+
+    function painAdvice(vas) {
+      if (vas >= 7) return "Riposo obbligatorio: non allenarti e senti un medico o un fisioterapista.";
+      if (vas >= 4) return "Meglio ridurre i carichi e non stressare la zona dolente. Decidi tu.";
+      if (vas >= 1) return "Puoi allenarti, fermati se il dolore peggiora. Decidi tu.";
+      return "";
     }
 
     function _syncWeeklyPlanInjuryUI() {
@@ -14365,7 +14632,7 @@
         schedule: {},
         painVas: parsed.painVas || 0,
         injuryZones: finalZones,
-        painNotes: parsed.painNotes || parsed.injuries || ""
+        painNotes: parsed.painNotes || ""
       };
 
       const rangeEl = document.getElementById("weekly-plan-date-range");
@@ -14382,11 +14649,18 @@
           const startTime = String(item.start_time || (day.dayKey === "saturday" || day.dayKey === "sunday" ? "09:00" : "18:00"));
           const maxDur = parseInt(item.max_duration_min, 10) || 60;
 
+          const second = item.second_session || null;
           weeklyPlanningDraft.schedule[day.dayKey] = {
             enabled,
             start_time: startTime,
-            max_duration_min: maxDur
+            max_duration_min: maxDur,
+            second_session: second
           };
+          const secondMin = second ? parseInt(second.max_duration_min, 10) || 30 : 30;
+          const secondMinOpts = [...new Set([20, 30, 45, 60, 90, secondMin])].sort((a, b) => a - b)
+            .map((m) => `<option value="${m}"${m === secondMin ? " selected" : ""}>${m} min</option>`).join("");
+          const secondDiscOpts = [["", "Automatica"], ["Palestra", "Palestra"], ["Nuoto", "Nuoto"], ["Ciclismo", "Ciclismo"], ["Corsa", "Corsa"]]
+            .map(([v, t]) => `<option value="${v}"${v === String((second && second.discipline) || "") ? " selected" : ""}>${t}</option>`).join("");
 
           const budgetOpts = WEEKLY_PLAN_BUDGET_OPTIONS.includes(maxDur)
             ? WEEKLY_PLAN_BUDGET_OPTIONS
@@ -14407,7 +14681,7 @@
             `<div class="grid grid-cols-1 md:grid-cols-12 items-center gap-2.5 p-3 rounded-xl bg-[#10151c]/80 border border-brand-border ${enabled ? "" : "opacity-75"}" data-wp-day="${day.dayKey}" data-wp-date="${day.isoDate}">`,
             `<div class="md:col-span-5 flex items-center justify-between gap-2 flex-wrap">`,
             `<div class="flex items-center gap-2.5">`,
-            `<input type="checkbox" id="wp-day-enabled-${day.dayKey}" ${enabled ? "checked" : ""} onchange="updateWeeklyPlanDay('${day.dayKey}')" aria-label="Attiva allenamento ${escapeHtml(day.displayDate)}" class="w-4 h-4 rounded accent-[var(--ds-accent)] cursor-pointer">`,
+            `<input type="checkbox" id="wp-day-enabled-${day.dayKey}" ${enabled ? "checked" : ""} onchange="updateWeeklyPlanDay('${jsArg(day.dayKey)}')" aria-label="Attiva allenamento ${escapeHtml(day.displayDate)}" class="w-4 h-4 rounded accent-[var(--ds-accent)] cursor-pointer">`,
             `<label for="wp-day-enabled-${day.dayKey}" class="text-xs font-bold text-white font-mono cursor-pointer">${escapeHtml(day.displayDate)}</label>`,
             `</div>`,
             `<div class="flex items-center gap-1.5 flex-wrap">`,
@@ -14417,13 +14691,23 @@
             `</div>`,
             `<div class="md:col-span-3 flex items-center gap-1.5">`,
             `<span class="text-xs text-slate-300 font-mono">Ora:</span>`,
-            `<input type="time" id="wp-day-time-${day.dayKey}" value="${escapeHtml(startTime)}" ${enabled ? "" : "disabled"} onchange="updateWeeklyPlanDay('${day.dayKey}')" aria-label="Orario inizio ${escapeHtml(day.displayDate)}" class="auth-hud-input py-1.5 px-2 text-xs font-mono">`,
+            `<input type="time" id="wp-day-time-${day.dayKey}" value="${escapeHtml(startTime)}" ${enabled ? "" : "disabled"} onchange="updateWeeklyPlanDay('${jsArg(day.dayKey)}')" aria-label="Orario inizio ${escapeHtml(day.displayDate)}" class="auth-hud-input py-1.5 px-2 text-xs font-mono">`,
             `</div>`,
             `<div class="md:col-span-4 flex items-center gap-1.5">`,
             `<span class="text-xs text-slate-300 font-mono">Budget:</span>`,
-            `<select id="wp-day-duration-${day.dayKey}" ${enabled ? "" : "disabled"} onchange="updateWeeklyPlanDay('${day.dayKey}')" aria-label="Budget minuti ${escapeHtml(day.displayDate)}" class="auth-hud-input py-1.5 px-2 text-xs font-mono">`,
+            `<select id="wp-day-duration-${day.dayKey}" ${enabled ? "" : "disabled"} onchange="updateWeeklyPlanDay('${jsArg(day.dayKey)}')" aria-label="Budget minuti ${escapeHtml(day.displayDate)}" class="auth-hud-input py-1.5 px-2 text-xs font-mono">`,
             optionsHtml,
             `</select>`,
+            `</div>`,
+            `<div class="md:col-span-12 flex items-center gap-2 flex-wrap">`,
+            `<label class="flex items-center gap-1.5 text-xs text-slate-300 font-mono cursor-pointer">`,
+            `<input type="checkbox" id="wp-day-second-${day.dayKey}" ${second ? "checked" : ""} onchange="document.getElementById('wp-day-second-fields-${day.dayKey}').classList.toggle('hidden', !this.checked)" class="w-4 h-4 rounded accent-[var(--ds-accent)] cursor-pointer">Seconda seduta</label>`,
+            `<div id="wp-day-second-fields-${day.dayKey}" class="${second ? "" : "hidden "}flex items-center gap-1.5 flex-wrap">`,
+            `<input type="time" id="wp-day-second-time-${day.dayKey}" value="${escapeHtml(String((second && second.start_time) || "07:00"))}" aria-label="Orario seconda seduta ${escapeHtml(day.displayDate)}" class="auth-hud-input py-1 px-2 text-xs font-mono">`,
+            `<select id="wp-day-second-duration-${day.dayKey}" aria-label="Minuti seconda seduta ${escapeHtml(day.displayDate)}" class="auth-hud-input py-1 px-2 text-xs font-mono">${secondMinOpts}</select>`,
+            `<select id="wp-day-second-disc-${day.dayKey}" aria-label="Disciplina seconda seduta ${escapeHtml(day.displayDate)}" class="auth-hud-input py-1 px-2 text-xs font-mono">${secondDiscOpts}</select>`,
+            `<label class="flex items-center gap-1 text-xs text-slate-300 font-mono cursor-pointer"><input type="checkbox" id="wp-day-second-brick-${day.dayKey}" ${second && second.is_brick ? "checked" : ""} class="w-4 h-4 rounded accent-[var(--ds-accent)]">Brick (subito dopo)</label>`,
+            `</div>`,
             `</div>`,
             `<div class="md:col-span-12 flex items-center gap-2 pt-1 border-t border-brand-border/40">`,
             `<label for="wp-day-fixed-${day.dayKey}" class="text-xs text-amber-300/90 font-mono shrink-0">📌 Attività esterna:</label>`,
@@ -14482,8 +14766,17 @@
         const maxDur = durEl ? (parseInt(durEl.value, 10) || 60) : (parseInt(fallback.max_duration_min, 10) || 60);
         const fixedLabel = fixedEl ? String(fixedEl.value || "").trim() : String(fallback.fixed_label || fallback.external_label || "").trim();
 
+        const val = (id) => document.getElementById(`wp-day-second${id}-${day.dayKey}`);
+        const secondSession = val("") && val("").checked ? {
+          start_time: String(val("-time").value || ""),
+          max_duration_min: parseInt(val("-duration").value, 10) || 30,
+          discipline: String(val("-disc").value || ""),
+          is_brick: Boolean(val("-brick").checked)
+        } : null;
+
         if (enabled) enabledCount++;
         weeklySchedulePayload[day.dayKey] = {
+          second_session: secondSession,
           enabled,
           start_time: startTime,
           max_duration_min: maxDur,
@@ -14546,6 +14839,7 @@
           }
           closeWeeklyPlanningModal();
           showToast("💾 <strong>Pianificazione settimana entrante salvata!</strong><br><span class=\"text-xs text-slate-200\">Orari e monitoraggio dolori aggiornati per il Coach.</span>", "success");
+          showPlanSafetyToast(res.plan_safety);
         } else if (!res || res.status !== "unauthorized") {
           showToast((res && res.message) || "Impossibile salvare la pianificazione settimanale.", "error");
         }
@@ -14631,10 +14925,14 @@
           link.id = "leaflet-css-cdn";
           link.rel = "stylesheet";
           link.href = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";
+          link.integrity = "sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==";
+          link.crossOrigin = "anonymous";
           document.head.appendChild(link);
         }
         const script = document.createElement("script");
         script.src = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js";
+        script.integrity = "sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==";
+        script.crossOrigin = "anonymous";
         script.async = true;
         script.onload = () => resolve(window.L || null);
         script.onerror = () => resolve(null);
@@ -15130,7 +15428,7 @@
           ? `${iso}: ${c.fixed_label || c.only_discipline || "Auto"} ${c.start_time} (${c.max_duration_min}m)`
           : `${iso}: Riposo`;
         cells.push(
-          `<button type="button" onclick="openScheduleCalendarDay('${iso}')" title="${escapeHtml(titleTxt)}" class="${clsParts.join(" ")}">`
+          `<button type="button" onclick="openScheduleCalendarDay('${jsArg(iso)}')" title="${escapeHtml(titleTxt)}" class="${clsParts.join(" ")}">`
           + `<div class="sp-cal-day-top"><span class="sp-cal-daynum">${dayNum}</span>${dotHtml}</div>`
           + `<div class="sp-cal-sub">${subHtml}</div>`
           + `</button>`
